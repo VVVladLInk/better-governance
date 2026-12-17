@@ -1,0 +1,91 @@
+﻿# 地区事务：任一民族争取自治或脱离的通用日志。
+# 触发：国内出现有分量的非主流文化少数派运动（由 bg_regional_affairs_on_action 每月检查并激活）。
+# 结局：自治达成（设立民族自治区）／离心失控（激进派大增）／诉求平息（整合成功）。
+
+je_bg_regional_self_rule = {
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+
+	group = je_group_bg_local_administration
+	context = country
+
+	activation_description = {
+		always = yes
+	}
+
+	# 潜在列表始终可见（与地区行政组的日志一致），便于玩家知道有此机制；实际激活仍由下方 possible 触发。
+	is_shown_when_inactive = {
+		is_player = yes
+	}
+
+	possible = {
+		bg_regional_movement_candidate_trigger = yes
+	}
+
+	immediate = {
+		bg_regional_pick_culture_effect = yes
+		bg_regional_refresh_effect = yes
+	}
+
+	on_monthly_pulse = {
+		effect = {
+			bg_regional_refresh_effect = yes
+		}
+	}
+
+	scripted_progress_bar = bg_regional_autonomy_bar
+	scripted_progress_bar = bg_regional_unrest_bar
+
+	# 结局一：自治达成。
+	outcome = {
+		header = je_standard_completion_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_bg_regional_autonomy_conclusion_desc
+		trigger = {
+			scope:journal_entry = {
+				"scripted_bar_progress(bg_regional_autonomy_bar)" >= 100
+			}
+			scope:journal_entry = {
+				"scripted_bar_progress(bg_regional_unrest_bar)" < 60
+			}
+		}
+		effect = {
+			bg_regional_grant_autonomy_effect = yes
+		}
+	}
+
+	# 结局二：诉求平息。
+	outcome = {
+		header = je_standard_completion_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_bg_regional_integration_conclusion_desc
+		trigger = {
+			scope:journal_entry = {
+				"scripted_bar_progress(bg_regional_autonomy_bar)" <= 0
+			}
+		}
+		effect = {
+			set_variable = { name = bg_regional_cooldown years = 10 }
+		}
+	}
+
+	# 结局三：离心失控。
+	outcome = {
+		header = je_standard_failure_header
+		effect_header = je_standard_on_failure_header
+		color = "blue_negative"
+		conclusion_desc = je_bg_regional_secession_conclusion_desc
+		trigger = {
+			scope:journal_entry = {
+				"scripted_bar_progress(bg_regional_unrest_bar)" >= 100
+			}
+		}
+		effect = {
+			bg_regional_escalate_effect = yes
+		}
+	}
+
+	weight = 800
+	should_be_pinned_by_default_uninvolved_or_context = yes
+}

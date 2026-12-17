@@ -1,0 +1,18 @@
+﻿colors = {
+	# 地区行政地图：利益集团代表色。
+	# 取自 common/interest_groups 的 hsv 颜色，换算为 hsv360（色相 0-360、饱和度/明度 0-100）。
+	bg_map_ig_landowners = hsv360{ 227 40 69 }
+	bg_map_ig_rural_folk = hsv360{ 115 45 47 }
+	bg_map_ig_petty_bourgeoisie = hsv360{ 234 54 52 }
+	bg_map_ig_intelligentsia = hsv360{ 47 64 99 }
+	bg_map_ig_industrialists = hsv360{ 22 60 89 }
+	bg_map_ig_trade_unions = hsv360{ 0 56 58 }
+	bg_map_ig_devout = hsv360{ 180 30 67 }
+	bg_map_ig_armed_forces = hsv360{ 32 29 39 }
+
+	# 无地方长官的州
+	bg_map_ig_none = hsv360{ 0 0 62 }
+
+	# 民族自治区 / 特别行政区的斜条纹
+	bg_map_region_stripe = hsv360{ 0 0 96 }
+}

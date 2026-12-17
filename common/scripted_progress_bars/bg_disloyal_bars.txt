@@ -1,0 +1,176 @@
+﻿# 「不忠的地方」两条进度条。所有数值均为每月变化量。
+# 数值来自 bg_disloyal_refresh_effect 写入的国家变量。
+
+# 地方—中央对抗：越高越接近中央压服地方。仿大博弈的对抗式进度条。
+bg_disloyal_balance_bar = {
+	name = "bg_disloyal_balance_bar"
+	desc = "bg_disloyal_balance_bar_local_desc"
+	second_desc = "bg_disloyal_balance_bar_center_desc"
+
+	left_icon = "gfx/interface/icons/generic_icons/state.dds"
+	right_icon = "gfx/interface/icons/generic_icons/government_building_icon.dds"
+
+	progress_texture = "gfx/interface/progressbar/progressbar_green.dds"
+	background_texture = "gfx/interface/progressbar/progressbar_bad.dds"
+	glow_texture = "gfx/interface/progressbar/progressbar_green_glow.dds"
+	glow_line_texture = "gfx/interface/progressbar/progressbar_green_glow_line.dds"
+	marker = yes
+
+	start_value = 50
+	min_value = 0
+	max_value = 100
+
+	monthly_progress = {
+		# 合法性：(合法性 - 50) / 100，范围 -0.50 至 +0.50。
+		add = {
+			desc = "bg_disloyal_monthly_legitimacy"
+			value = legitimacy
+			subtract = 50
+			divide = 100
+			max = 0.50
+			min = -0.50
+		}
+
+		# 内务机构：每高于/低于 3 级一级，+/-0.10；未设立视为 0 级。
+		progress_condition = {
+			limit = { has_institution = institution_home_affairs }
+			add = {
+				desc = "bg_disloyal_monthly_home_affairs"
+				value = "institution_investment_level(institution_home_affairs)"
+				subtract = 3
+				multiply = 0.10
+			}
+		}
+		progress_condition = {
+			limit = { NOT = { has_institution = institution_home_affairs } }
+			add = {
+				desc = "bg_disloyal_monthly_home_affairs"
+				value = -0.30
+			}
+		}
+
+		# 警察机构：每高于/低于 3 级一级，+/-0.10；未设立视为 0 级。
+		progress_condition = {
+			limit = { has_institution = institution_police }
+			add = {
+				desc = "bg_disloyal_monthly_police"
+				value = "institution_investment_level(institution_police)"
+				subtract = 3
+				multiply = 0.10
+			}
+		}
+		progress_condition = {
+			limit = { NOT = { has_institution = institution_police } }
+			add = {
+				desc = "bg_disloyal_monthly_police"
+				value = -0.30
+			}
+		}
+
+		# 单一制法律：+0.20。
+		progress_condition = {
+			limit = { has_law = law_type:law_state_unitary }
+			add = {
+				desc = "bg_disloyal_monthly_unitary"
+				value = 0.20
+			}
+		}
+
+		# 不忠长官数量：每州 -0.10，最多 -0.50。
+		add = {
+			desc = "bg_disloyal_monthly_officials"
+			value = var:bg_disloyal_count
+			multiply = -0.10
+			max = 0
+			min = -0.50
+		}
+
+		# 辖区激进派比例之和：每 100% -0.30，最多 -0.60。
+		add = {
+			desc = "bg_disloyal_monthly_radicals"
+			value = var:bg_disloyal_radicals_sum
+			multiply = -0.30
+			max = 0
+			min = -0.60
+		}
+
+		# 辖区动乱之和：每 100% -0.30，最多 -0.60。
+		add = {
+			desc = "bg_disloyal_monthly_turmoil"
+			value = var:bg_disloyal_turmoil_sum
+			multiply = -0.30
+			max = 0
+			min = -0.60
+		}
+
+		# 反对派放弃对抗（已无不忠长官）：中央不再受阻，对抗条每月大幅偏向中央。
+		progress_condition = {
+			limit = { NOT = { has_variable = bg_disloyal_exists } }
+			add = {
+				desc = "bg_disloyal_monthly_no_opposition"
+				value = 20
+			}
+		}
+	}
+}
+
+# 地方诉求：决定不忠地方最终走哪条路。
+# 低于 40：寻求自治；40-69：政变；70 及以上：内战。
+bg_disloyal_demand_bar = {
+	name = "bg_disloyal_demand_bar"
+	desc = "bg_disloyal_demand_bar_desc"
+
+	default_bad = yes
+
+	start_value = 20
+	min_value = 0
+	max_value = 100
+
+	monthly_progress = {
+		# 不忠深度：忠诚之和每 -1 点 +0.15，最多 +2.00。
+		add = {
+			desc = "bg_disloyal_monthly_loyalty"
+			value = var:bg_disloyal_loyalty_sum
+			multiply = -0.15
+			max = 2.00
+			min = 0
+		}
+
+		# 辖区激进派比例之和：每 100% +0.50，最多 +1.50。
+		add = {
+			desc = "bg_disloyal_monthly_radicals"
+			value = var:bg_disloyal_radicals_sum
+			multiply = 0.50
+			max = 1.50
+			min = 0
+		}
+
+		# 辖区动乱之和：每 100% +0.50，最多 +0.75。
+		add = {
+			desc = "bg_disloyal_monthly_turmoil"
+			value = var:bg_disloyal_turmoil_sum
+			multiply = 0.50
+			max = 0.75
+			min = 0
+		}
+
+		# 合法性不足：(50 - 合法性) / 100，范围 -0.50 至 +0.50。
+		add = {
+			desc = "bg_disloyal_monthly_legitimacy"
+			value = 50
+			subtract = legitimacy
+			divide = 100
+			max = 0.50
+			min = -0.50
+		}
+
+		# 存在有分量的政治运动：+0.25。
+		progress_condition = {
+			limit = { var:bg_disloyal_movement = 1 }
+			add = {
+				desc = "bg_disloyal_monthly_movement"
+				value = 0.25
+			}
+		}
+	}
+}

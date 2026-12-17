@@ -1,0 +1,12 @@
+﻿# 地方长官相关脚本值。
+
+# Country scope: 本国还需要补建地方长官的州数。
+# 用于全局月度补全：按此值从多到少排序，优先整国补齐大国；
+# 同时作为当月名额（bg_gov_init_budget）的扣减量。
+bg_state_needs_governor_count = {
+	value = 0
+	every_scope_state = {
+		limit = { bg_state_needs_governor_initialization_trigger = yes }
+		add = 1
+	}
+}

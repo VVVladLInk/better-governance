@@ -1,0 +1,354 @@
+﻿# 西藏事务的三条进度条。所有数值均为每月变化量。
+
+bg_tibet_central_authority_bar = {
+	name = "bg_tibet_ca_bar"
+	desc = "bg_tibet_ca_bar_desc"
+
+	default = yes
+
+	start_value = 40
+	min_value = 0
+	max_value = 100
+
+	monthly_progress = {
+		# 主流文化地方长官：+0.30。
+		progress_condition = {
+			limit = {
+				var:bg_tibet_governor_char ?= {
+					this.culture = { is_primary_culture_of = ROOT }
+				}
+			}
+			add = {
+				desc = "bg_tibet_monthly_mainstream_governor"
+				value = 0.30
+			}
+		}
+
+		# 生效的藏族民族自治区：+0.20。直接引用西藏三州，避免遍历本国全部州再过滤。
+		progress_condition = {
+			limit = {
+				OR = {
+					s:STATE_LHASA.var:bg_autonomy_culture ?= { this = cu:tibetan }
+					s:STATE_NGARI.var:bg_autonomy_culture ?= { this = cu:tibetan }
+					s:STATE_EASTERN_HIMALAYAS.var:bg_autonomy_culture ?= { this = cu:tibetan }
+				}
+			}
+			add = {
+				desc = "bg_tibet_monthly_autonomy"
+				value = 0.20
+			}
+		}
+
+		# 单一制法律：+0.20。
+		progress_condition = {
+			limit = { has_law = law_type:law_state_unitary }
+			add = {
+				desc = "bg_tibet_monthly_unitary"
+				value = 0.20
+			}
+		}
+
+		# 内务机构：每高于/低于 3 级一级，+/-0.10；未设立视为 0 级。
+		progress_condition = {
+			limit = { has_institution = institution_home_affairs }
+			add = {
+				desc = "bg_tibet_monthly_home_affairs"
+				value = "institution_investment_level(institution_home_affairs)"
+				subtract = 3
+				multiply = 0.10
+			}
+		}
+		progress_condition = {
+			limit = { NOT = { has_institution = institution_home_affairs } }
+			add = {
+				desc = "bg_tibet_monthly_home_affairs"
+				value = -0.30
+			}
+		}
+
+		# 警察机构：每高于/低于 3 级一级，+/-0.10；未设立视为 0 级。
+		progress_condition = {
+			limit = { has_institution = institution_police }
+			add = {
+				desc = "bg_tibet_monthly_police"
+				value = "institution_investment_level(institution_police)"
+				subtract = 3
+				multiply = 0.10
+			}
+		}
+		progress_condition = {
+			limit = { NOT = { has_institution = institution_police } }
+			add = {
+				desc = "bg_tibet_monthly_police"
+				value = -0.30
+			}
+		}
+
+		# 合法性：(合法性 - 50) / 100，范围 -0.50 至 +0.50。
+		add = {
+			desc = "bg_tibet_monthly_legitimacy"
+			value = legitimacy
+			subtract = 50
+			divide = 100
+			max = 0.50
+			min = -0.50
+		}
+
+		# 任一战争的战争支持度低于 50：-0.25，不随战争数量叠乘。
+		progress_condition = {
+			limit = {
+				any_scope_war = {
+					has_war_support = { target = ROOT value < 50 }
+				}
+			}
+			add = {
+				desc = "bg_tibet_monthly_low_war_support"
+				value = -0.25
+			}
+		}
+
+		# 活跃的藏族民族分离运动：-0.25。
+		progress_condition = {
+			limit = {
+				any_political_movement = {
+					is_political_movement_type = movement_cultural_minority
+					culture = cu:tibetan
+				}
+			}
+			add = {
+				desc = "bg_tibet_monthly_separatist_movement"
+				value = -0.25
+			}
+		}
+
+		# 藏族民族热情：每点 -0.01，最多 -1.00。
+		add = {
+			desc = "bg_tibet_monthly_fervor"
+			value = cu:tibetan.culture_current_fervor
+			multiply = -0.01
+			max = 0
+			min = -1.00
+		}
+		# 喇嘛传承动荡（早逝/掣签偏离史实）：中央权威每月下降。
+		progress_condition = {
+			limit = { has_variable = bg_tibet_succession_crisis }
+			add = {
+				desc = "bg_tibet_monthly_succession_crisis"
+				value = var:bg_tibet_succession_crisis
+				multiply = -0.30
+				min = -1.00
+			}
+		}
+
+	}
+}
+
+bg_tibet_local_power_bar = {
+	name = "bg_tibet_lp_bar"
+	desc = "bg_tibet_lp_bar_desc"
+
+	default_bad = yes
+
+	start_value = 60
+	min_value = 0
+	max_value = 100
+
+	monthly_progress = {
+		# 生效的藏族民族自治区：+0.25；无生效自治区：-0.25。直接引用西藏三州。
+		progress_condition = {
+			limit = {
+				OR = {
+					s:STATE_LHASA.var:bg_autonomy_culture ?= { this = cu:tibetan }
+					s:STATE_NGARI.var:bg_autonomy_culture ?= { this = cu:tibetan }
+					s:STATE_EASTERN_HIMALAYAS.var:bg_autonomy_culture ?= { this = cu:tibetan }
+				}
+			}
+			add = {
+				desc = "bg_tibet_monthly_autonomy"
+				value = 0.25
+			}
+		}
+		progress_condition = {
+			limit = {
+				NOT = {
+					OR = {
+						s:STATE_LHASA.var:bg_autonomy_culture ?= { this = cu:tibetan }
+						s:STATE_NGARI.var:bg_autonomy_culture ?= { this = cu:tibetan }
+						s:STATE_EASTERN_HIMALAYAS.var:bg_autonomy_culture ?= { this = cu:tibetan }
+					}
+				}
+			}
+			add = {
+				desc = "bg_tibet_monthly_autonomy"
+				value = -0.25
+			}
+		}
+
+		# 西藏三州 GDP 占全国比重：占比% / 4，纯正面，范围 0 至 +0.50。
+		add = {
+			desc = "bg_tibet_monthly_gdp_share"
+			value = 0
+			add = s:STATE_LHASA.gdp
+			add = s:STATE_NGARI.gdp
+			add = s:STATE_EASTERN_HIMALAYAS.gdp
+			multiply = 100
+			divide = {
+				value = gdp
+				min = 1
+			}
+			divide = 4
+			max = 0.50
+			min = 0
+		}
+
+		# 英国在东南亚（中南半岛）、华南、华北、中亚的利益：每处 +0.10，最多 +0.40。
+		# 仅当英清关系低于 0 时生效。
+		progress_condition = {
+			limit = {
+				c:GBR ?= { has_interest_marker_in_region = sr:region_indochina }
+				c:GBR ?= { relations:root < 0 }
+			}
+			add = { desc = "bg_tibet_monthly_british_interest" value = 0.10 }
+		}
+		progress_condition = {
+			limit = {
+				c:GBR ?= { has_interest_marker_in_region = sr:region_south_china }
+				c:GBR ?= { relations:root < 0 }
+			}
+			add = { desc = "bg_tibet_monthly_british_interest" value = 0.10 }
+		}
+		progress_condition = {
+			limit = {
+				c:GBR ?= { has_interest_marker_in_region = sr:region_north_china }
+				c:GBR ?= { relations:root < 0 }
+			}
+			add = { desc = "bg_tibet_monthly_british_interest" value = 0.10 }
+		}
+		progress_condition = {
+			limit = {
+				c:GBR ?= { has_interest_marker_in_region = sr:region_central_asia }
+				c:GBR ?= { relations:root < 0 }
+			}
+			add = { desc = "bg_tibet_monthly_british_interest" value = 0.10 }
+		}
+
+		# 分离运动支持度：(支持度 - 25%) × 2，范围 -0.50 至 +0.75。
+		progress_condition = {
+			limit = {
+				any_political_movement = {
+					is_political_movement_type = movement_cultural_minority
+					culture = cu:tibetan
+				}
+			}
+			add = {
+				desc = "bg_tibet_monthly_movement_support"
+				value = 0
+				every_political_movement = {
+					limit = {
+						is_political_movement_type = movement_cultural_minority
+						culture = cu:tibetan
+					}
+					add = {
+						value = this.political_movement_support
+						subtract = 0.25
+						multiply = 2
+					}
+				}
+				max = 0.75
+				min = -0.50
+			}
+		}
+		progress_condition = {
+			limit = {
+				NOT = {
+					any_political_movement = {
+						is_political_movement_type = movement_cultural_minority
+						culture = cu:tibetan
+					}
+				}
+			}
+			add = {
+				desc = "bg_tibet_monthly_no_separatist_movement"
+				value = -0.50
+			}
+		}
+		# 喇嘛传承动荡：地方势力每月上升。
+		progress_condition = {
+			limit = { has_variable = bg_tibet_succession_crisis }
+			add = {
+				desc = "bg_tibet_monthly_succession_crisis_local"
+				value = var:bg_tibet_succession_crisis
+				multiply = 0.30
+				max = 1.00
+			}
+		}
+
+	}
+}
+
+bg_tibet_local_favor_bar = {
+	name = "bg_tibet_favor_bar"
+	desc = "bg_tibet_favor_bar_desc"
+
+	default = yes
+
+	start_value = 50
+	min_value = 0
+	max_value = 100
+
+	monthly_progress = {
+		# 藏族文化接纳度：(接纳度 - 50) / 100，范围 -0.50 至 +0.50。
+		add = {
+			desc = "bg_tibet_monthly_acceptance"
+			value = "cultural_acceptance_base(cu:tibetan)"
+			subtract = 50
+			divide = 100
+			max = 0.50
+			min = -0.50
+		}
+
+		# 西藏地方长官在日志生效期间始终是本地人，不再按文化/宗教身份加减。
+
+		# 西藏三州平均效忠派比例：每 1% +0.01。
+		add = {
+			desc = "bg_tibet_monthly_loyalists"
+			value = 0
+			add = s:STATE_LHASA.loyalist_fraction
+			add = s:STATE_NGARI.loyalist_fraction
+			add = s:STATE_EASTERN_HIMALAYAS.loyalist_fraction
+			divide = 3
+		}
+
+		# 西藏三州平均激进派比例：每 1% -0.01。
+		add = {
+			desc = "bg_tibet_monthly_radicals"
+			value = 0
+			add = s:STATE_LHASA.radical_fraction
+			add = s:STATE_NGARI.radical_fraction
+			add = s:STATE_EASTERN_HIMALAYAS.radical_fraction
+			divide = 3
+			multiply = -1
+		}
+
+		# 合法性：(合法性 - 50) / 200，范围 -0.25 至 +0.25（原为 /100，现已减半）。
+		add = {
+			desc = "bg_tibet_monthly_legitimacy"
+			value = legitimacy
+			subtract = 50
+			divide = 200
+			max = 0.25
+			min = -0.25
+		}
+		# 喇嘛传承动荡：地方好感每月下降。
+		progress_condition = {
+			limit = { has_variable = bg_tibet_succession_crisis }
+			add = {
+				desc = "bg_tibet_monthly_succession_crisis_favor"
+				value = var:bg_tibet_succession_crisis
+				multiply = -0.30
+				min = -1.00
+			}
+		}
+
+	}
+}

@@ -1,0 +1,450 @@
+﻿# Root = state. 每个特质对应一个独立州修正。
+
+bg_clear_governor_trait_modifiers_effect = {
+	if = { limit = { has_modifier = bg_state_trait_direct } remove_modifier = bg_state_trait_direct }
+	if = { limit = { has_modifier = bg_state_trait_persistent } remove_modifier = bg_state_trait_persistent }
+	if = { limit = { has_modifier = bg_state_trait_cautious } remove_modifier = bg_state_trait_cautious }
+	if = { limit = { has_modifier = bg_state_trait_arrogant } remove_modifier = bg_state_trait_arrogant }
+	if = { limit = { has_modifier = bg_state_trait_bigoted } remove_modifier = bg_state_trait_bigoted }
+	if = { limit = { has_modifier = bg_state_trait_tolerant } remove_modifier = bg_state_trait_tolerant }
+	if = { limit = { has_modifier = bg_state_trait_reckless } remove_modifier = bg_state_trait_reckless }
+	if = { limit = { has_modifier = bg_state_trait_tactful } remove_modifier = bg_state_trait_tactful }
+	if = { limit = { has_modifier = bg_state_trait_ambitious } remove_modifier = bg_state_trait_ambitious }
+	if = { limit = { has_modifier = bg_state_trait_imperious } remove_modifier = bg_state_trait_imperious }
+	if = { limit = { has_modifier = bg_state_trait_wrathful } remove_modifier = bg_state_trait_wrathful }
+	if = { limit = { has_modifier = bg_state_trait_reserved } remove_modifier = bg_state_trait_reserved }
+	if = { limit = { has_modifier = bg_state_trait_cruel } remove_modifier = bg_state_trait_cruel }
+	if = { limit = { has_modifier = bg_state_trait_meticulous } remove_modifier = bg_state_trait_meticulous }
+	if = { limit = { has_modifier = bg_state_trait_charismatic } remove_modifier = bg_state_trait_charismatic }
+	if = { limit = { has_modifier = bg_state_trait_romantic } remove_modifier = bg_state_trait_romantic }
+	if = { limit = { has_modifier = bg_state_trait_brave } remove_modifier = bg_state_trait_brave }
+	if = { limit = { has_modifier = bg_state_trait_innovative } remove_modifier = bg_state_trait_innovative }
+	if = { limit = { has_modifier = bg_state_trait_hedonist } remove_modifier = bg_state_trait_hedonist }
+	if = { limit = { has_modifier = bg_state_trait_pious } remove_modifier = bg_state_trait_pious }
+	if = { limit = { has_modifier = bg_state_trait_imposing } remove_modifier = bg_state_trait_imposing }
+	if = { limit = { has_modifier = bg_state_trait_honorable } remove_modifier = bg_state_trait_honorable }
+	if = { limit = { has_modifier = bg_state_trait_ruthless } remove_modifier = bg_state_trait_ruthless }
+	if = { limit = { has_modifier = bg_state_trait_compliant } remove_modifier = bg_state_trait_compliant }
+	if = { limit = { has_modifier = bg_state_trait_aesthete } remove_modifier = bg_state_trait_aesthete }
+	if = { limit = { has_modifier = bg_state_trait_scandalous } remove_modifier = bg_state_trait_scandalous }
+	if = { limit = { has_modifier = bg_state_trait_erudite } remove_modifier = bg_state_trait_erudite }
+	if = { limit = { has_modifier = bg_state_trait_master_bureaucrat } remove_modifier = bg_state_trait_master_bureaucrat }
+	if = { limit = { has_modifier = bg_state_trait_political_appointee } remove_modifier = bg_state_trait_political_appointee }
+	if = { limit = { has_modifier = bg_state_trait_engineer } remove_modifier = bg_state_trait_engineer }
+	if = { limit = { has_modifier = bg_state_trait_surveyor } remove_modifier = bg_state_trait_surveyor }
+	if = { limit = { has_modifier = bg_state_trait_literary } remove_modifier = bg_state_trait_literary }
+	if = { limit = { has_modifier = bg_state_trait_bandit } remove_modifier = bg_state_trait_bandit }
+	if = { limit = { has_modifier = bg_state_trait_social_bandit } remove_modifier = bg_state_trait_social_bandit }
+	if = { limit = { has_modifier = bg_state_trait_inept } remove_modifier = bg_state_trait_inept }
+	if = { limit = { has_modifier = bg_state_trait_inexperienced } remove_modifier = bg_state_trait_inexperienced }
+	if = { limit = { has_modifier = bg_state_trait_elder } remove_modifier = bg_state_trait_elder }
+	if = { limit = { has_modifier = bg_state_trait_basic_political_operator } remove_modifier = bg_state_trait_basic_political_operator }
+	if = { limit = { has_modifier = bg_state_trait_experienced_political_operator } remove_modifier = bg_state_trait_experienced_political_operator }
+	if = { limit = { has_modifier = bg_state_trait_expert_political_operator } remove_modifier = bg_state_trait_expert_political_operator }
+	if = { limit = { has_modifier = bg_state_trait_inspirational_orator } remove_modifier = bg_state_trait_inspirational_orator }
+	if = { limit = { has_modifier = bg_state_trait_demagogue } remove_modifier = bg_state_trait_demagogue }
+	if = { limit = { has_modifier = bg_state_trait_firebrand } remove_modifier = bg_state_trait_firebrand }
+	if = { limit = { has_modifier = bg_state_trait_explorer } remove_modifier = bg_state_trait_explorer }
+	if = { limit = { has_modifier = bg_state_trait_basic_colonial_administrator } remove_modifier = bg_state_trait_basic_colonial_administrator }
+	if = { limit = { has_modifier = bg_state_trait_experienced_colonial_administrator } remove_modifier = bg_state_trait_experienced_colonial_administrator }
+	if = { limit = { has_modifier = bg_state_trait_expert_colonial_administrator } remove_modifier = bg_state_trait_expert_colonial_administrator }
+	if = { limit = { has_modifier = bg_state_trait_alcoholic } remove_modifier = bg_state_trait_alcoholic }
+	if = { limit = { has_modifier = bg_state_trait_opium_addiction } remove_modifier = bg_state_trait_opium_addiction }
+	if = { limit = { has_modifier = bg_state_trait_cocaine_addiction } remove_modifier = bg_state_trait_cocaine_addiction }
+	if = { limit = { has_modifier = bg_state_trait_cancer } remove_modifier = bg_state_trait_cancer }
+	if = { limit = { has_modifier = bg_state_trait_tuberculosis } remove_modifier = bg_state_trait_tuberculosis }
+	if = { limit = { has_modifier = bg_state_trait_syphilis } remove_modifier = bg_state_trait_syphilis }
+	if = { limit = { has_modifier = bg_state_trait_hemophilia } remove_modifier = bg_state_trait_hemophilia }
+	if = { limit = { has_modifier = bg_state_trait_kidney_stones } remove_modifier = bg_state_trait_kidney_stones }
+	if = { limit = { has_modifier = bg_state_trait_sickly } remove_modifier = bg_state_trait_sickly }
+	if = { limit = { has_modifier = bg_state_trait_senile } remove_modifier = bg_state_trait_senile }
+	if = { limit = { has_modifier = bg_state_trait_wounded } remove_modifier = bg_state_trait_wounded }
+	if = { limit = { has_modifier = bg_state_trait_scarred } remove_modifier = bg_state_trait_scarred }
+	if = { limit = { has_modifier = bg_state_trait_shellshocked } remove_modifier = bg_state_trait_shellshocked }
+	if = { limit = { has_modifier = bg_state_trait_psychological_affliction } remove_modifier = bg_state_trait_psychological_affliction }
+	if = { limit = { has_modifier = bg_state_trait_war_criminal } remove_modifier = bg_state_trait_war_criminal }
+	if = { limit = { has_modifier = bg_state_trait_grifter } remove_modifier = bg_state_trait_grifter }
+	if = { limit = { has_modifier = bg_state_trait_expensive_tastes } remove_modifier = bg_state_trait_expensive_tastes }
+}
+
+bg_refresh_governor_trait_modifiers_effect = {
+	bg_clear_governor_trait_modifiers_effect = yes
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = direct } }
+		add_modifier = { name = bg_state_trait_direct }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = persistent } }
+		add_modifier = { name = bg_state_trait_persistent }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = cautious } }
+		add_modifier = { name = bg_state_trait_cautious }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = arrogant } }
+		add_modifier = { name = bg_state_trait_arrogant }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = bigoted } }
+		add_modifier = { name = bg_state_trait_bigoted }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = tolerant } }
+		add_modifier = { name = bg_state_trait_tolerant }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = reckless } }
+		add_modifier = { name = bg_state_trait_reckless }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = tactful } }
+		add_modifier = { name = bg_state_trait_tactful }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = ambitious } }
+		add_modifier = { name = bg_state_trait_ambitious }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = imperious } }
+		add_modifier = { name = bg_state_trait_imperious }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = wrathful } }
+		add_modifier = { name = bg_state_trait_wrathful }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = reserved } }
+		add_modifier = { name = bg_state_trait_reserved }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = cruel } }
+		add_modifier = { name = bg_state_trait_cruel }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = meticulous } }
+		add_modifier = { name = bg_state_trait_meticulous }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = charismatic } }
+		add_modifier = { name = bg_state_trait_charismatic }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = romantic } }
+		add_modifier = { name = bg_state_trait_romantic }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = brave } }
+		add_modifier = { name = bg_state_trait_brave }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = innovative } }
+		add_modifier = { name = bg_state_trait_innovative }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = hedonist } }
+		add_modifier = { name = bg_state_trait_hedonist }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = pious } }
+		add_modifier = { name = bg_state_trait_pious }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = imposing } }
+		add_modifier = { name = bg_state_trait_imposing }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = honorable } }
+		add_modifier = { name = bg_state_trait_honorable }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = ruthless } }
+		add_modifier = { name = bg_state_trait_ruthless }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = compliant } }
+		add_modifier = { name = bg_state_trait_compliant }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = aesthete } }
+		add_modifier = { name = bg_state_trait_aesthete }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = scandalous } }
+		add_modifier = { name = bg_state_trait_scandalous }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = erudite } }
+		add_modifier = { name = bg_state_trait_erudite }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = master_bureaucrat } }
+		add_modifier = { name = bg_state_trait_master_bureaucrat }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = political_appointee } }
+		add_modifier = { name = bg_state_trait_political_appointee }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = engineer } }
+		add_modifier = { name = bg_state_trait_engineer }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = surveyor } }
+		add_modifier = { name = bg_state_trait_surveyor }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = literary } }
+		add_modifier = { name = bg_state_trait_literary }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = bandit } }
+		add_modifier = { name = bg_state_trait_bandit }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = social_bandit } }
+		add_modifier = { name = bg_state_trait_social_bandit }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = inept } }
+		add_modifier = { name = bg_state_trait_inept }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = inexperienced } }
+		add_modifier = { name = bg_state_trait_inexperienced }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = elder } }
+		add_modifier = { name = bg_state_trait_elder }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = basic_political_operator } }
+		add_modifier = { name = bg_state_trait_basic_political_operator }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = experienced_political_operator } }
+		add_modifier = { name = bg_state_trait_experienced_political_operator }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = expert_political_operator } }
+		add_modifier = { name = bg_state_trait_expert_political_operator }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = inspirational_orator } }
+		add_modifier = { name = bg_state_trait_inspirational_orator }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = demagogue } }
+		add_modifier = { name = bg_state_trait_demagogue }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = firebrand } }
+		add_modifier = { name = bg_state_trait_firebrand }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = explorer } }
+		add_modifier = { name = bg_state_trait_explorer }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = basic_colonial_administrator } }
+		add_modifier = { name = bg_state_trait_basic_colonial_administrator }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = experienced_colonial_administrator } }
+		add_modifier = { name = bg_state_trait_experienced_colonial_administrator }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = expert_colonial_administrator } }
+		add_modifier = { name = bg_state_trait_expert_colonial_administrator }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = alcoholic } }
+		add_modifier = { name = bg_state_trait_alcoholic }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = opium_addiction } }
+		add_modifier = { name = bg_state_trait_opium_addiction }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = cocaine_addiction } }
+		add_modifier = { name = bg_state_trait_cocaine_addiction }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = cancer } }
+		add_modifier = { name = bg_state_trait_cancer }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = tuberculosis } }
+		add_modifier = { name = bg_state_trait_tuberculosis }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = syphilis } }
+		add_modifier = { name = bg_state_trait_syphilis }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = hemophilia } }
+		add_modifier = { name = bg_state_trait_hemophilia }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = kidney_stones } }
+		add_modifier = { name = bg_state_trait_kidney_stones }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = sickly } }
+		add_modifier = { name = bg_state_trait_sickly }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = senile } }
+		add_modifier = { name = bg_state_trait_senile }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = wounded } }
+		add_modifier = { name = bg_state_trait_wounded }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = scarred } }
+		add_modifier = { name = bg_state_trait_scarred }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = shellshocked } }
+		add_modifier = { name = bg_state_trait_shellshocked }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = psychological_affliction } }
+		add_modifier = { name = bg_state_trait_psychological_affliction }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = war_criminal } }
+		add_modifier = { name = bg_state_trait_war_criminal }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = grifter } }
+		add_modifier = { name = bg_state_trait_grifter }
+	}
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = expensive_tastes } }
+		add_modifier = { name = bg_state_trait_expensive_tastes }
+	}
+	# 通用地位修正已停用：不再按辖区州数给地方长官增加显赫度。
+	# bg_refresh_governor_standing_effect = yes
+}
+
+# ==== 任内特质变化的差量同步 ====
+
+# 单条特质：特质与州修正不一致时才增删；一致则什么都不做。
+# 这样年度兜底不会每年清空再重加全部修正（每次增删都会让引擎重算该州修正）。
+# Root = state。
+bg_sync_governor_trait_modifier_effect = {
+	if = {
+		limit = { has_variable = bg_governor var:bg_governor ?= { has_trait = $TRAIT$ } }
+		if = {
+			limit = { NOT = { has_modifier = $MOD$ } }
+			add_modifier = { name = $MOD$ }
+		}
+	}
+	else_if = {
+		limit = { has_modifier = $MOD$ }
+		remove_modifier = $MOD$
+	}
+}
+
+# 年度兜底：捕捉任内被事件新增/移除的特质。Root = state。
+# 换人路径（上任/继任/罢免/并入/拆分）仍走 bg_refresh_governor_trait_modifiers_effect 全量重建。
+bg_sync_governor_trait_modifiers_effect = {
+	bg_sync_governor_trait_modifier_effect = { TRAIT = direct MOD = bg_state_trait_direct }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = persistent MOD = bg_state_trait_persistent }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = cautious MOD = bg_state_trait_cautious }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = arrogant MOD = bg_state_trait_arrogant }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = bigoted MOD = bg_state_trait_bigoted }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = tolerant MOD = bg_state_trait_tolerant }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = reckless MOD = bg_state_trait_reckless }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = tactful MOD = bg_state_trait_tactful }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = ambitious MOD = bg_state_trait_ambitious }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = imperious MOD = bg_state_trait_imperious }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = wrathful MOD = bg_state_trait_wrathful }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = reserved MOD = bg_state_trait_reserved }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = cruel MOD = bg_state_trait_cruel }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = meticulous MOD = bg_state_trait_meticulous }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = charismatic MOD = bg_state_trait_charismatic }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = romantic MOD = bg_state_trait_romantic }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = brave MOD = bg_state_trait_brave }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = innovative MOD = bg_state_trait_innovative }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = hedonist MOD = bg_state_trait_hedonist }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = pious MOD = bg_state_trait_pious }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = imposing MOD = bg_state_trait_imposing }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = honorable MOD = bg_state_trait_honorable }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = ruthless MOD = bg_state_trait_ruthless }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = compliant MOD = bg_state_trait_compliant }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = aesthete MOD = bg_state_trait_aesthete }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = scandalous MOD = bg_state_trait_scandalous }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = erudite MOD = bg_state_trait_erudite }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = master_bureaucrat MOD = bg_state_trait_master_bureaucrat }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = political_appointee MOD = bg_state_trait_political_appointee }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = engineer MOD = bg_state_trait_engineer }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = surveyor MOD = bg_state_trait_surveyor }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = literary MOD = bg_state_trait_literary }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = bandit MOD = bg_state_trait_bandit }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = social_bandit MOD = bg_state_trait_social_bandit }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = inept MOD = bg_state_trait_inept }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = inexperienced MOD = bg_state_trait_inexperienced }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = elder MOD = bg_state_trait_elder }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = basic_political_operator MOD = bg_state_trait_basic_political_operator }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = experienced_political_operator MOD = bg_state_trait_experienced_political_operator }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = expert_political_operator MOD = bg_state_trait_expert_political_operator }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = inspirational_orator MOD = bg_state_trait_inspirational_orator }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = demagogue MOD = bg_state_trait_demagogue }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = firebrand MOD = bg_state_trait_firebrand }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = explorer MOD = bg_state_trait_explorer }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = basic_colonial_administrator MOD = bg_state_trait_basic_colonial_administrator }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = experienced_colonial_administrator MOD = bg_state_trait_experienced_colonial_administrator }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = expert_colonial_administrator MOD = bg_state_trait_expert_colonial_administrator }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = alcoholic MOD = bg_state_trait_alcoholic }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = opium_addiction MOD = bg_state_trait_opium_addiction }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = cocaine_addiction MOD = bg_state_trait_cocaine_addiction }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = cancer MOD = bg_state_trait_cancer }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = tuberculosis MOD = bg_state_trait_tuberculosis }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = syphilis MOD = bg_state_trait_syphilis }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = hemophilia MOD = bg_state_trait_hemophilia }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = kidney_stones MOD = bg_state_trait_kidney_stones }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = sickly MOD = bg_state_trait_sickly }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = senile MOD = bg_state_trait_senile }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = wounded MOD = bg_state_trait_wounded }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = scarred MOD = bg_state_trait_scarred }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = shellshocked MOD = bg_state_trait_shellshocked }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = psychological_affliction MOD = bg_state_trait_psychological_affliction }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = war_criminal MOD = bg_state_trait_war_criminal }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = grifter MOD = bg_state_trait_grifter }
+	bg_sync_governor_trait_modifier_effect = { TRAIT = expensive_tastes MOD = bg_state_trait_expensive_tastes }
+}
+
+# 长官地位（Root = 长官辖区任一州）：每控制一州 +10 名望，最高 +30。
+# 辖区变化（上任/换届/并入/拆分/脱离）都会经由特质刷新触发本效果。
+bg_refresh_governor_standing_effect = {
+	var:bg_governor ?= { save_scope_as = bg_standing_governor }
+	owner = {
+		save_scope_as = bg_standing_country
+		set_variable = { name = bg_standing_count value = 0 }
+		every_scope_state = {
+			limit = { var:bg_governor ?= scope:bg_standing_governor }
+			owner = { change_variable = { name = bg_standing_count add = 1 } }
+		}
+	}
+	scope:bg_standing_governor = {
+		if = { limit = { has_modifier = bg_governor_standing } remove_modifier = bg_governor_standing }
+		if = {
+			limit = { scope:bg_standing_country = { var:bg_standing_count >= 3 } }
+			add_modifier = { name = bg_governor_standing multiplier = 3 }
+		}
+		else_if = {
+			limit = { scope:bg_standing_country = { var:bg_standing_count = 2 } }
+			add_modifier = { name = bg_governor_standing multiplier = 2 }
+		}
+		else_if = {
+			limit = { scope:bg_standing_country = { var:bg_standing_count = 1 } }
+			add_modifier = { name = bg_governor_standing multiplier = 1 }
+		}
+	}
+	scope:bg_standing_country = {
+		remove_variable = bg_standing_count
+	}
+}

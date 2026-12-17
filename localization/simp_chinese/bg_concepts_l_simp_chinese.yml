@@ -1,0 +1,17 @@
+﻿l_simp_chinese:
+ concept_bg_local_governor: "地方长官"
+ concept_bg_local_governor_desc: "地方长官是由国家任命、负责管理一个州或跨州辖区的地方官员。其所属利益集团决定了该辖区在#bold 地区行政#!地图上的颜色；地方长官的忠诚、特质与辖区法律都会影响当地的治理效果。"
+
+ # 地方长官风味称谓词条（各自显示风味名，解释复用地方长官）
+ concept_bg_governor_chi: "巡抚"
+ concept_bg_governor_chi_desc: "地方长官是由国家任命、负责管理一个州或跨州辖区的地方官员。其所属利益集团决定了该辖区在#bold 地区行政#!地图上的颜色；地方长官的忠诚、特质与辖区法律都会影响当地的治理效果。"
+ concept_bg_governor_usa: "州长"
+ concept_bg_governor_usa_desc: "地方长官是由国家任命、负责管理一个州或跨州辖区的地方官员。其所属利益集团决定了该辖区在#bold 地区行政#!地图上的颜色；地方长官的忠诚、特质与辖区法律都会影响当地的治理效果。"
+ concept_bg_governor_jap: "藩主"
+ concept_bg_governor_jap_desc: "地方长官是由国家任命、负责管理一个州或跨州辖区的地方官员。其所属利益集团决定了该辖区在#bold 地区行政#!地图上的颜色；地方长官的忠诚、特质与辖区法律都会影响当地的治理效果。"
+ concept_bg_governor_fra: "省长"
+ concept_bg_governor_fra_desc: "地方长官是由国家任命、负责管理一个州或跨州辖区的地方官员。其所属利益集团决定了该辖区在#bold 地区行政#!地图上的颜色；地方长官的忠诚、特质与辖区法律都会影响当地的治理效果。"
+ concept_bg_governor_gbr: "郡长"
+ concept_bg_governor_gbr_desc: "地方长官是由国家任命、负责管理一个州或跨州辖区的地方官员。其所属利益集团决定了该辖区在#bold 地区行政#!地图上的颜色；地方长官的忠诚、特质与辖区法律都会影响当地的治理效果。"
+ concept_bg_governor_rus: "总督"
+ concept_bg_governor_rus_desc: "地方长官是由国家任命、负责管理一个州或跨州辖区的地方官员。其所属利益集团决定了该辖区在#bold 地区行政#!地图上的颜色；地方长官的忠诚、特质与辖区法律都会影响当地的治理效果。"

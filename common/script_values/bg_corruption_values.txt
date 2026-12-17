@@ -1,0 +1,165 @@
+﻿# 腐败系统数值（国家作用域）。
+# bg_corruption_value 是国家变量（唯一状态，0-100），每周向 bg_corruption_target 收敛；
+# 日志进度条只做显示。
+
+# 读取快照（供脚本值与界面文本使用）。
+bg_corruption = {
+	if = {
+		limit = { has_variable = bg_corruption_value }
+		add = var:bg_corruption_value
+	}
+}
+
+# 税收浪费占总税收的比例（0-1）。税收 <= 0 时按 0 计，避免除零或放大。
+bg_tax_waste_fraction = {
+	value = 0
+	if = {
+		limit = { tax_income > 0 }
+		add = {
+			value = tax_waste
+			divide = tax_income
+		}
+	}
+	min = 0
+	max = 1
+}
+
+# 腐败平衡点：由执政集团、税收浪费比例、法律、内务机构、合法性共同决定，夹在 5-90。
+bg_corruption_target = {
+	value = 20
+
+	# 执政集团影响力：在政府 IG 的 clout 之和（约 1）→ +30。
+	add = {
+		every_interest_group = {
+			limit = { is_in_government = yes }
+			add = ig_clout
+		}
+		multiply = 30
+	}
+
+	# 税收浪费比例：百分比直接计入目标（20% 浪费 → +20），可调 multiply。
+	add = {
+		value = bg_tax_waste_fraction
+		multiply = 100
+	}
+
+	# 法律等来源：各法律通过 country_corruption_target_add 提供（见法律文件中的 modifier 块）。
+	add = modifier:country_corruption_target_add
+
+	# 内务机构：每级 -3。
+	add = {
+		value = 0
+		subtract = {
+			value = "institution_investment_level(institution_home_affairs)"
+			multiply = 3
+		}
+	}
+
+	# 选举信任度（问责）：仅在有选举权时生效。
+	# 信任 1.0 → -10；0.5 → 0；0.0 → +10。无选举国家不加项。
+	if = {
+		limit = { country_has_voting_franchise = yes }
+		add = {
+			value = 0.5
+			subtract = electoral_confidence
+			multiply = 20
+		}
+	}
+
+	# 合法性越低，平衡点越高（合法性 0 → +5，100 → -5）。
+	add = {
+		value = 50
+		subtract = legitimacy
+		multiply = 0.1
+	}
+
+	min = 5
+	max = 90
+}
+
+# 每周移动量：到平衡点差值的 10%。
+# 上移向上取整、下移向下取整（即按幅度取整），保证有限步内精确到达平衡点，不会无限逼近。
+bg_corruption_delta_up = {
+	value = bg_corruption_target
+	subtract = bg_corruption
+	multiply = 0.1
+	ceiling = yes
+	# 不超过差值本身：正好落在平衡点上，不再来回振荡。
+	max = {
+		value = bg_corruption_target
+		subtract = bg_corruption
+	}
+}
+
+bg_corruption_delta_down = {
+	value = bg_corruption_target
+	subtract = bg_corruption
+	multiply = 0.1
+	floor = yes
+	min = {
+		value = bg_corruption_target
+		subtract = bg_corruption
+	}
+}
+
+
+# 静态修正 multiplier：腐败 0-100 → 0-1。
+bg_corruption_multiplier = {
+	value = bg_corruption
+	divide = 100
+}
+
+# 调试用：把 tax_waste 的读取值显示在腐败日志里，和财政面板对照。验证后删除。
+bg_tax_waste_debug = {
+	value = tax_waste
+}
+
+# 政府行政建筑净成本（= 政府工资 + 纸张等商品支出）。国家作用域，逐州汇总。
+# 只在月度缓存时求值一次，不放进高频路径。
+bg_admin_net_expense = {
+	value = 0
+	every_scope_state = {
+		add = {
+			if = {
+				limit = {
+					any_scope_building = {
+						is_building_type = building_government_administration
+					}
+				}
+				value = b:building_government_administration.weekly_profit
+			}
+			else = {
+				value = 0
+			}
+		}
+	}
+	multiply = -1
+}
+
+# 工资捕获倍率：政府工资提高的百分比。
+# = 税收浪费 / 行政建筑净成本（月度缓存值）。
+# 到手 = 倍率 × 政府工资 ≤ 浪费 × (政府工资/净成本) ≤ 浪费，
+# 差额（纸张等非工资支出）就是数学上恒为非负的“损耗”。
+bg_wage_capture_multiplier = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = bg_admin_net_expense_value
+			var:bg_admin_net_expense_value > 0
+		}
+		add = {
+			value = tax_waste
+			divide = var:bg_admin_net_expense_value
+			# 归一化到财政界面的工资档位（及既有工资修正）：
+			# 净成本 D 是按当前工资倍率 (1+L) 计的，而多发工资 = m × 基准工资 W₀。
+			# 由 W₀ ≈ D/(1+L) 得 m = X/W₀ = X × (1+L) / D，故此处是乘不是除。
+			# 旧的分肥修正在求值前已移除，不会把自己算进去。
+			multiply = {
+				value = 1
+				add = modifier:country_government_wages_mult
+				min = 0.1
+			}
+		}
+	}
+	min = 0
+}

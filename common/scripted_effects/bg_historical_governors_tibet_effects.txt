@@ -1,0 +1,128 @@
+﻿# 西藏：首府 LHASA，辖区 LHASA / NGARI / EASTERN_HIMALAYAS，人物 十世达赖喇嘛（楚臣嘉措）。
+# 楚臣嘉措吞并后保持"西藏统治者"身份（见 init 的 transfer_character / set_character_as_ruler），
+# 其 IG（金刚乘佛教僧侣）与头衔（西藏的统治者）因此走西藏显示。
+# 安装顺序：annex 前保存的 ruler scope → 大清角色池特征检索 → 创建回退。
+
+bg_apply_historical_governor_CHI_tibet_effect = {
+	# 拉萨中心州。
+	c:CHI ?= {
+		ordered_scope_state = {
+			limit = { state_region = s:STATE_LHASA }
+			order_by = state_population
+			position = 0
+			check_range_bounds = no
+			save_scope_as = bg_hist_center
+		}
+	}
+	# 1) 首选：楚臣嘉措本人（annex 前保存的 TIB ruler 作用域）。
+	if = {
+		limit = {
+			exists = scope:bg_tibet_ruler
+			scope:bg_tibet_ruler = { is_character_alive = yes }
+		}
+		debug_log = "bg hist tibet ruler reuse"
+		scope:bg_tibet_ruler = { save_scope_as = bg_new_governor }
+	}
+	# 2) 备选：大清角色池中的特征检索（特质与年龄过滤，防止误命中随机角色）。
+	else_if = {
+		limit = { exists = c:CHI }
+		debug_log = "bg hist tibet search"
+		c:CHI ?= {
+			ordered_scope_character = {
+				limit = {
+					is_character_alive = yes
+					culture = cu:tibetan
+					religion = rel:gelugpa
+					has_ideology = ideology:ideology_theocrat
+					has_trait = cautious
+					age < 26
+					NOT = { has_variable = bg_governor_state }
+				}
+				position = 0
+				check_range_bounds = no
+				save_scope_as = bg_new_governor
+			}
+		}
+	}
+	# 3) 兜底：创建十世达赖（固定名字）。
+	else = {
+		debug_log = "bg hist tibet create"
+		c:CHI ?= {
+			create_character = {
+				first_name = Tsultrim
+				last_name = Gyatso
+				historical = yes
+				female = no
+				age = 20
+				culture = cu:tibetan
+				religion = rel:gelugpa
+				interest_group = ig_devout
+				ideology = ideology_theocrat
+				home_region = STATE_LHASA
+				on_created = {
+					add_trait = cautious
+				}
+				save_scope_as = bg_new_governor
+			}
+		}
+	}
+	# 安装（assign_existing：不进 void，保留其西藏统治者身份）。
+	if = {
+		limit = {
+			exists = scope:bg_new_governor
+			exists = scope:bg_hist_center
+		}
+		scope:bg_hist_center = {
+			bg_assign_existing_governor_effect = yes
+		}
+		scope:bg_hist_center = {
+			if = {
+				limit = { var:bg_governor ?= { is_character_alive = yes } }
+				debug_log = "bg hist tibet installed alive"
+			}
+			else = {
+				debug_log = "bg hist tibet install bad"
+			}
+		}
+		c:CHI ?= {
+			bg_historical_attach_region_effect = { SEAT = s:STATE_NGARI CENTER = s:STATE_LHASA }
+			bg_historical_attach_region_effect = { SEAT = s:STATE_EASTERN_HIMALAYAS CENTER = s:STATE_LHASA }
+		}
+		set_global_variable = { name = bg_hist_tibet_done value = 0 }
+	}
+	else = {
+		debug_log = "bg hist tibet no center"
+	}
+}
+
+# ==== 喇嘛接连早逝 + 金瓶掣签事件链（2026-11-24）====
+# Root = 西藏首府州（拉萨）。死亡继任或历史年份兜底时调用：
+# 清掉旧长官辖区引用，写 pending 标记，让大清触发早逝/掣签事件链，而不是走常规随机继任。
+bg_tibet_reincarnation_effect = {
+	save_scope_as = bg_tibet_death_center
+
+	# 清掉本州与全辖区旧长官引用/修正，避免事件期间残留已故喇嘛。
+	bg_clear_governor_trait_modifiers_effect = yes
+	owner = {
+		every_scope_state = {
+			limit = { var:bg_governor_primary_state ?= scope:bg_tibet_death_center }
+			bg_clear_governor_trait_modifiers_effect = yes
+			remove_variable = bg_governor
+			remove_variable = bg_governor_primary
+			remove_variable = bg_governor_heir
+		}
+	}
+	remove_variable = bg_governor
+	remove_variable = bg_governor_primary
+	remove_variable = bg_governor_primary_state
+	remove_variable = bg_governor_heir
+	remove_variable = bg_governor_term
+	remove_variable = bg_governor_elected_serving
+	remove_variable = bg_governor_pending
+
+	# 国家层：设置传承待办标记，触发早逝事件链（后续由掣签事件决定新喇嘛）。
+	c:CHI = {
+		set_variable = { name = bg_tibet_reincarnation_pending value = 1 }
+		trigger_event = { id = bg_tibet.1 days = 0 popup = yes }
+	}
+}

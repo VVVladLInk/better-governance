@@ -1,0 +1,7 @@
+﻿lawgroup_state_centralization = {
+	law_group_category = power_structure
+	affected_by_regime_change = yes
+	base_enactment_days = 150
+	enactment_approval_mult = 2.0
+	ideological_opinion_impact = 0.5
+}

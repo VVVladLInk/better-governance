@@ -1,0 +1,23 @@
+﻿# 宪法“纳入”的法律数量：每部被承认的国体法律、每个受保护法律组（按其现行法律）各计 1。
+# 用于宪法保障：最低合法性 +5 / 部（见 bg_apply_constitution_legitimacy_floor_effect）。
+
+bg_constitution_law_count = {
+	value = 0
+	if = { limit = { has_variable = bg_const_law_chiefdom } add = 1 }
+	if = { limit = { has_variable = bg_const_law_monarchy } add = 1 }
+	if = { limit = { has_variable = bg_const_law_colonial_administration } add = 1 }
+	if = { limit = { has_variable = bg_const_law_presidential_republic } add = 1 }
+	if = { limit = { has_variable = bg_const_law_parliamentary_republic } add = 1 }
+	if = { limit = { has_variable = bg_const_law_theocracy } add = 1 }
+	if = { limit = { has_variable = bg_const_law_council_republic } add = 1 }
+	if = { limit = { has_variable = bg_const_law_corporate_state } add = 1 }
+	if = { limit = { has_variable = bg_const_law_social_monarchy } add = 1 }
+	if = { limit = { has_variable = bg_const_group_state_centralization } add = 1 }
+	if = { limit = { has_variable = bg_const_group_church_and_state } add = 1 }
+	if = { limit = { has_variable = bg_const_group_slavery } add = 1 }
+	if = { limit = { has_variable = bg_const_group_distribution_of_power } add = 1 }
+	if = { limit = { has_variable = bg_const_group_education } add = 1 }
+	if = { limit = { has_variable = bg_const_group_free_speech } add = 1 }
+	if = { limit = { has_variable = bg_const_group_land_reform } add = 1 }
+	if = { limit = { has_variable = bg_const_group_citizenship } add = 1 }
+}

@@ -1,0 +1,117 @@
+﻿### 地区行政：按辖区地方长官所属利益集团着色；民族自治区 / 特别行政区叠加斜条纹。
+
+je_bg_local_administration = {
+	should_be_pinned_by_default_uninvolved_or_context = yes
+	icon = "gfx/interface/icons/invention_icons/centralization.dds"
+
+	group = je_group_bg_local_administration
+	context = country
+
+	is_shown_when_inactive = { is_player = yes }
+	possible = { is_player = yes }
+
+	activation_description = { always = yes }
+
+	# Root = state。按辖区长官的利益集团给本国各州上色。
+	map_color = {
+		if = {
+			limit = {
+				owner = { is_player = yes }
+				var:bg_governor ?= { interest_group ?= { is_interest_group_type = ig_landowners } }
+			}
+			value = "bg_map_ig_landowners"
+		}
+		else_if = {
+			limit = {
+				owner = { is_player = yes }
+				var:bg_governor ?= { interest_group ?= { is_interest_group_type = ig_rural_folk } }
+			}
+			value = "bg_map_ig_rural_folk"
+		}
+		else_if = {
+			limit = {
+				owner = { is_player = yes }
+				var:bg_governor ?= { interest_group ?= { is_interest_group_type = ig_petty_bourgeoisie } }
+			}
+			value = "bg_map_ig_petty_bourgeoisie"
+		}
+		else_if = {
+			limit = {
+				owner = { is_player = yes }
+				var:bg_governor ?= { interest_group ?= { is_interest_group_type = ig_intelligentsia } }
+			}
+			value = "bg_map_ig_intelligentsia"
+		}
+		else_if = {
+			limit = {
+				owner = { is_player = yes }
+				var:bg_governor ?= { interest_group ?= { is_interest_group_type = ig_industrialists } }
+			}
+			value = "bg_map_ig_industrialists"
+		}
+		else_if = {
+			limit = {
+				owner = { is_player = yes }
+				var:bg_governor ?= { interest_group ?= { is_interest_group_type = ig_trade_unions } }
+			}
+			value = "bg_map_ig_trade_unions"
+		}
+		else_if = {
+			limit = {
+				owner = { is_player = yes }
+				var:bg_governor ?= { interest_group ?= { is_interest_group_type = ig_devout } }
+			}
+			value = "bg_map_ig_devout"
+		}
+		else_if = {
+			limit = {
+				owner = { is_player = yes }
+				var:bg_governor ?= { interest_group ?= { is_interest_group_type = ig_armed_forces } }
+			}
+			value = "bg_map_ig_armed_forces"
+		}
+		else_if = {
+			limit = { owner = { is_player = yes } }
+			value = "bg_map_ig_none"
+		}
+	}
+
+	# 民族自治区 / 特别行政区：斜条纹。
+	map_color_second = {
+		if = {
+			limit = {
+				owner = { is_player = yes }
+				OR = {
+					has_variable = bg_autonomy_culture
+					var:bg_governor_primary_state ?= { has_variable = bg_autonomy_culture }
+					# 特别行政区标记（后续新增辖区体制时加在这里）
+				}
+			}
+			value = "bg_map_region_stripe"
+		}
+	}
+
+	map_tooltip = {
+		if = {
+			limit = {
+				owner = { is_player = yes }
+				has_variable = bg_governor
+			}
+			custom_tooltip_no_bullet = bg_map_tt_governor
+		}
+		else_if = {
+			limit = { owner = { is_player = yes } }
+			custom_tooltip_no_bullet = bg_map_tt_no_governor
+		}
+		if = {
+			limit = {
+				owner = { is_player = yes }
+				OR = {
+					has_variable = bg_autonomy_culture
+					var:bg_governor_primary_state ?= { has_variable = bg_autonomy_culture }
+				}
+			}
+			custom_tooltip_no_bullet = bg_map_tt_autonomy
+		}
+	}
+}

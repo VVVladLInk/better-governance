@@ -1,0 +1,129 @@
+﻿# ============================================================
+# 【临时停用】选举间隔日志（含进度条、缩短/延长按钮）整体注释，待机制重做后恢复。
+# 恢复方法：删掉下面的注释符前缀即可。
+# ============================================================
+
+# 选举间隔：问责 vs 治理的钟摆决定全国选举间隔（2-8 年）。
+# 进度条偏问责端（≤30）解锁"缩短间隔"，偏治理端（≥70）解锁"延长间隔"；
+# 放任进度条推进到极限（0/100）时自动 ±1 年并回摆。改间隔即时重排下次选举日。
+
+# je_bg_election_interval = {
+# 	icon = "gfx/interface/icons/event_icons/event_portrait.dds"
+
+# 	group = je_group_bg_election_system
+# 	context = country
+
+# 	activation_description = {
+# 		always = yes
+# 	}
+
+# 	is_shown_when_inactive = {
+# 		has_variable = bg_election_interval
+# 	}
+
+# 	possible = {
+		# 所有国家（含 AI）只要确立过选举间隔就激活：AI 同样走月度钟摆与修正案同步；
+		# 事件选项先设变量再 add_journal_entry，保证选择后立刻激活；
+		# 失去选举制时该变量会被移除（存入 saved），非选举制国家不会激活。
+# 		has_variable = bg_election_interval
+# 	}
+
+# 	widget = {
+# 		gui = "gui/journal_entry_widgets/bg_election_interval_widgets.gui"
+# 		name = "widget_je_bg_election_interval"
+# 		container = "custom_widget_container_je_icon"
+# 	}
+
+# 	scripted_progress_bar = bg_election_accountability_bar
+
+# 	immediate = {
+		# 初始化：无间隔变量则设 5 年（主流基准）；无 swing 则往治理端起步。
+# 		if = {
+# 			limit = { NOT = { has_variable = bg_election_interval } }
+# 			set_variable = { name = bg_election_interval value = 5 }
+# 		}
+# 		if = {
+# 			limit = { NOT = { has_variable = bg_election_swing } }
+# 			set_variable = { name = bg_election_swing value = 3 }
+# 		}
+		# 开局同步当前档位效果（history 已设初值；无初值则上面默认 4 年）。
+# 		bg_election_apply_modifiers_effect = yes
+# 	}
+
+# 	on_monthly_pulse = {
+# 		effect = {
+			# 1) 根据进度条位置设置按钮解锁标记 tilt（1=解锁延长，-1=解锁缩短，0=都不解锁）。
+# 			if = {
+# 				limit = { scope:journal_entry = { "scripted_bar_progress(bg_election_accountability_bar)" >= 70 } }
+# 				set_variable = { name = bg_election_tilt value = 1 }
+# 			}
+# 			else_if = {
+# 				limit = { scope:journal_entry = { "scripted_bar_progress(bg_election_accountability_bar)" <= 30 } }
+# 				set_variable = { name = bg_election_tilt value = -1 }
+# 			}
+# 			else = {
+# 				set_variable = { name = bg_election_tilt value = 0 }
+# 			}
+
+			# 2) 到极限且未达边界时：自动改变间隔并翻转 swing 使其回摆。
+# 			if = {
+# 				limit = {
+# 					scope:journal_entry = { "scripted_bar_progress(bg_election_accountability_bar)" >= 100 }
+# 					var:bg_election_interval < 8
+# 				}
+# 				change_variable = { name = bg_election_interval add = 1 }
+# 				set_variable = { name = bg_election_swing value = -3 }
+# 				bg_election_reschedule_effect = yes
+# 			}
+# 			else_if = {
+# 				limit = {
+# 					scope:journal_entry = { "scripted_bar_progress(bg_election_accountability_bar)" <= 0 }
+# 					var:bg_election_interval > 2
+# 				}
+# 				change_variable = { name = bg_election_interval add = -1 }
+# 				set_variable = { name = bg_election_swing value = 3 }
+# 				bg_election_reschedule_effect = yes
+# 			}
+# 			else = {
+				# 已达边界仍顶在极限：只翻转方向，不再改变间隔（避免卡死在极值）。
+# 				if = {
+# 					limit = { scope:journal_entry = { "scripted_bar_progress(bg_election_accountability_bar)" >= 100 } }
+# 					set_variable = { name = bg_election_swing value = -3 }
+# 				}
+# 				if = {
+# 					limit = { scope:journal_entry = { "scripted_bar_progress(bg_election_accountability_bar)" <= 0 } }
+# 					set_variable = { name = bg_election_swing value = 3 }
+# 				}
+# 			}
+
+			# 3) 兜底：若当前选举法缺失本系列修正案（事件/继承链路失效时），按当前档位补挂。
+# 			if = {
+# 				limit = {
+# 					bg_country_has_election_trigger = yes
+# 					has_variable = bg_election_interval
+# 					NOT = {
+# 						active_law:lawgroup_distribution_of_power ?= {
+# 							any_scope_amendment = {
+# 								limit = {
+# 									OR = {
+# 										type = amendment_type:amendment_bg_election_term_2
+# 										type = amendment_type:amendment_bg_election_term_3
+# 										type = amendment_type:amendment_bg_election_term_4
+# 										type = amendment_type:amendment_bg_election_term_5
+# 										type = amendment_type:amendment_bg_election_term_6
+# 										type = amendment_type:amendment_bg_election_term_7
+# 										type = amendment_type:amendment_bg_election_term_8
+# 									}
+# 								}
+# 							}
+# 						}
+# 					}
+# 				}
+# 				bg_election_apply_modifiers_effect = yes
+# 			}
+# 		}
+# 	}
+
+# 	should_be_pinned_by_default_uninvolved_or_context = yes
+# 	weight = 400
+# }

@@ -1,0 +1,142 @@
+﻿namespace = bg_local_law
+
+bg_local_law.1 = { # 高地位、低忠诚的地方官自行改法
+	type = state_event
+	placement = ROOT
+	title = bg_local_law.1.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				desc = bg_local_law.1.d_education
+				trigger = { var:bg_local_law_last_kind = 1 }
+			}
+			triggered_desc = {
+				desc = bg_local_law.1.d_health
+				trigger = { var:bg_local_law_last_kind = 2 }
+			}
+			triggered_desc = {
+				desc = bg_local_law.1.d_policing
+				trigger = { var:bg_local_law_last_kind = 3 }
+			}
+			triggered_desc = {
+				desc = bg_local_law.1.d_labor
+				trigger = { var:bg_local_law_last_kind = 4 }
+			}
+			triggered_desc = {
+				desc = bg_local_law.1.d_welfare
+				trigger = { var:bg_local_law_last_kind = 5 }
+			}
+			triggered_desc = {
+				desc = bg_local_law.1.d
+			}
+		}
+	}
+	event_image = { video = "unspecific_politicians_arguing" }
+	flavor = bg_local_law.1.f
+	duration = 3
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_portrait.dds"
+
+	trigger = {
+		has_variable = bg_governor_primary
+		has_variable = bg_governor
+		# 只有分权国家才有地方法律（单一制与权力下放不适用）。
+		owner = {
+			OR = {
+				has_law_or_variant = law_type:law_state_federal
+				has_law_or_variant = law_type:law_state_confederation
+				has_law_or_variant = law_type:law_state_loose
+			}
+		}
+		var:bg_governor ?= {
+			prominence > 25
+			loyalty < 50
+		}
+	}
+
+	immediate = {
+		save_scope_as = bg_law_state
+		var:bg_governor ?= {
+			interest_group ?= { save_scope_as = bg_law_actor }
+		}
+		bg_random_supported_local_law_effect = yes
+	}
+
+	option = {
+		name = bg_local_law.1.a
+	}
+}
+
+bg_local_law.2 = { # 高支持度运动在地方推动法律
+	type = state_event
+	placement = ROOT
+	title = bg_local_law.2.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				desc = bg_local_law.2.d_education
+				trigger = { var:bg_local_law_last_kind = 1 }
+			}
+			triggered_desc = {
+				desc = bg_local_law.2.d_health
+				trigger = { var:bg_local_law_last_kind = 2 }
+			}
+			triggered_desc = {
+				desc = bg_local_law.2.d_policing
+				trigger = { var:bg_local_law_last_kind = 3 }
+			}
+			triggered_desc = {
+				desc = bg_local_law.2.d_labor
+				trigger = { var:bg_local_law_last_kind = 4 }
+			}
+			triggered_desc = {
+				desc = bg_local_law.2.d_welfare
+				trigger = { var:bg_local_law_last_kind = 5 }
+			}
+			triggered_desc = {
+				desc = bg_local_law.2.d
+			}
+		}
+	}
+	event_image = { video = "europenorthamerica_political_extremism" }
+	flavor = bg_local_law.2.f
+	duration = 3
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_portrait.dds"
+
+	trigger = {
+		has_variable = bg_governor_primary
+		NOT = { is_capital = yes }
+		owner = {
+			OR = {
+				has_law_or_variant = law_type:law_state_federal
+				has_law_or_variant = law_type:law_state_confederation
+				has_law_or_variant = law_type:law_state_loose
+			}
+			any_political_movement = { political_movement_support > 0.2 }
+		}
+	}
+
+	immediate = {
+		save_scope_as = bg_law_state
+		owner = {
+			random_political_movement = {
+				limit = { political_movement_support > 0.2 }
+				save_scope_as = bg_law_movement
+			}
+		}
+		# 政治运动作用域没有 law_stance：由该州长官所属 IG 代表运动推动法律。
+		var:bg_governor ?= {
+			interest_group ?= { save_scope_as = bg_law_actor }
+		}
+		if = {
+			limit = { NOT = { exists = scope:bg_law_actor } }
+			owner = { random_interest_group = { save_scope_as = bg_law_actor } }
+		}
+		bg_random_supported_local_law_effect = yes
+	}
+
+	option = {
+		name = bg_local_law.2.a
+	}
+}

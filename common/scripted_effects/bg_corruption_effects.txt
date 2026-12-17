@@ -1,0 +1,64 @@
+﻿# 腐败系统效果。Root = country。
+
+# 初始化：腐败值以当前目标为起点。
+bg_corruption_init_effect = {
+	if = {
+		limit = { NOT = { has_variable = bg_corruption_value } }
+		set_variable = { name = bg_corruption_value value = bg_corruption_target }
+	}
+	bg_corruption_apply_modifier_effect = yes
+}
+
+# 每周：国家变量是唯一状态，向目标移动（差值的 10%，按幅度取整、不越过目标），
+# 再把进度条同步为显示值并刷新修正。
+bg_corruption_weekly_effect = {
+	if = {
+		limit = { NOT = { has_variable = bg_corruption_value } }
+		set_variable = { name = bg_corruption_value value = bg_corruption_target }
+	}
+	if = {
+		limit = { bg_corruption < bg_corruption_target }
+		change_variable = { name = bg_corruption_value add = bg_corruption_delta_up }
+	}
+	else_if = {
+		limit = { bg_corruption > bg_corruption_target }
+		change_variable = { name = bg_corruption_value add = bg_corruption_delta_down }
+	}
+	# 进度条只做显示：直接同步到腐败值。
+	scope:journal_entry ?= {
+		set_bar_progress = { value = root.var:bg_corruption_value name = bg_corruption_bar }
+	}
+	# 税收浪费本已从国库扣除：原额收回，避免“浪费 + 增发工资”双重扣款。
+	add_treasury = { value = tax_waste }
+	# 月度缓存行政建筑净成本：避免每周对所有州做一次汇总。
+	if = {
+		limit = { NOT = { has_variable = bg_admin_expense_timer } }
+		set_variable = { name = bg_admin_net_expense_value value = bg_admin_net_expense }
+		set_variable = { name = bg_admin_expense_timer value = 0 months = 1 }
+	}
+	bg_corruption_apply_modifier_effect = yes
+}
+
+# 用当前腐败值重挂静态修正（合法性/吸引力 + 官僚分肥）。
+bg_corruption_apply_modifier_effect = {
+	if = {
+		limit = { has_modifier = bg_corruption_modifier }
+		remove_modifier = bg_corruption_modifier
+	}
+	add_modifier = {
+		name = bg_corruption_modifier
+		multiplier = bg_corruption_multiplier
+	}
+
+	if = {
+		limit = { has_modifier = bg_bureaucratic_capture_modifier }
+		remove_modifier = bg_bureaucratic_capture_modifier
+	}
+	if = {
+		limit = { bg_wage_capture_multiplier > 0 }
+		add_modifier = {
+			name = bg_bureaucratic_capture_modifier
+			multiplier = bg_wage_capture_multiplier
+		}
+	}
+}

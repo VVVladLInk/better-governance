@@ -1,0 +1,92 @@
+﻿# 地方法律的州级效果（仅取法律 institution_modifier 中州作用域的部分）。
+# 实际生效幅度 = 该法律每级效果 × 全国机构等级 × 集中化地方份额。
+# 无州级效果的法律（无学校/寺子屋/无医疗/无警察/无劳工权利/监管机构/无社会保障）不定义修正。
+
+bg_local_law_education_religious = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_conversion_mult = 0.2
+	state_education_access_add = 0.1
+}
+
+bg_local_law_education_private = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_education_access_wealth_add = 0.005
+}
+
+bg_local_law_education_public = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_assimilation_mult = 0.125
+	state_education_access_add = 0.125
+	state_literacy_growth_add = 0.0001
+}
+
+bg_local_law_health_charitable = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_mortality_mult = -0.03
+	state_pollution_reduction_health_mult = -0.1
+	state_food_security_add = 0.02
+}
+
+bg_local_law_health_private = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_mortality_wealth_mult = -0.002
+	state_pollution_reduction_health_mult = -0.1
+	state_upper_strata_standard_of_living_add = 0.5
+}
+
+bg_local_law_health_public = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_mortality_mult = -0.05
+	state_pollution_reduction_health_mult = -0.15
+	state_standard_of_living_add = 0.5
+}
+
+bg_local_law_policing_local = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_turmoil_effects_mult = -0.05
+}
+
+bg_local_law_policing_dedicated = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_radicals_from_political_movements_mult = -0.05
+}
+
+bg_local_law_policing_militarized = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_radicals_from_political_movements_mult = -0.05
+	state_radicalism_increases_violent_hostility_mult = -0.05
+	state_radicalism_increases_cultural_erasure_mult = -0.05
+	state_radicalism_increases_open_prejudice_mult = -0.05
+	state_mortality_turmoil_mult = 0.004
+}
+
+bg_local_law_labor_worker_protections = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	building_minimum_wage_mult = 0.1
+}
+
+bg_local_law_welfare_chiefs = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_dependent_wage_mult = 0.05
+	state_welfare_payments_add = -0.1
+}
+
+bg_local_law_welfare_poor_laws = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_political_strength_from_welfare_mult = -0.15
+}
+
+bg_local_law_welfare_wage_subsidies = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	building_minimum_wage_mult = 0.1
+}
+
+bg_local_law_welfare_old_age = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_welfare_payments_add = 0.1
+	state_dependent_wage_mult = 0.2
+	state_working_adult_ratio_add = -0.01
+	state_dependent_political_participation_add = 0.02
+	state_food_security_add = 0.01
+	building_minimum_wage_mult = 0.15
+}

@@ -1,0 +1,15 @@
+﻿# 腐败日志进度条：数值由日志效果用 add_progress 镜像国家变量 bg_corruption（0-100）。
+# 简易 progressbar 的进度是“相对激活值的变化量”，无法显示绝对腐败值，故改用脚本进度条。
+bg_corruption_bar = {
+	name = "bg_corruption_bar"
+	desc = "bg_corruption_bar_desc"
+
+	# 必须有样式标记：journal.gui 只渲染 IsDefault / IsDefaultBad / IsDefaultGreen / IsDynamic 的进度条。
+	default_bad = yes
+
+	start_value = 0
+	min_value = 0
+	max_value = 100
+
+	# 纯显示：数值由日志效果用 set_bar_progress 同步到国家变量 bg_corruption_value。
+}

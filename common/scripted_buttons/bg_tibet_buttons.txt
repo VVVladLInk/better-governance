@@ -1,0 +1,61 @@
+﻿# 西藏事务的四个政策按钮（骨架：效果待后续设计）。
+
+bg_tibet_strengthen_amban_button = {
+	name = "bg_tibet_strengthen_amban"
+	desc = "bg_tibet_strengthen_amban_desc"
+
+	visible = { always = yes }
+
+	possible = { always = yes }
+
+	effect = {
+		# 效果待设计。
+	}
+
+	ai_chance = { value = 0 }
+}
+
+bg_tibet_counterbalance_kashag_button = {
+	name = "bg_tibet_counterbalance_kashag"
+	desc = "bg_tibet_counterbalance_kashag_desc"
+
+	visible = { always = yes }
+
+	possible = { always = yes }
+
+	effect = {
+		# 效果待设计。
+	}
+
+	ai_chance = { value = 0 }
+}
+
+bg_tibet_garrison_button = {
+	name = "bg_tibet_garrison"
+	desc = "bg_tibet_garrison_desc"
+
+	visible = { always = yes }
+
+	possible = { always = yes }
+
+	effect = {
+		# 效果待设计。
+	}
+
+	ai_chance = { value = 0 }
+}
+
+bg_tibet_depose_dalai_button = {
+	name = "bg_tibet_depose_dalai"
+	desc = "bg_tibet_depose_dalai_desc"
+
+	visible = { always = yes }
+
+	possible = { always = yes }
+
+	effect = {
+		# 效果待设计。
+	}
+
+	ai_chance = { value = 0 }
+}

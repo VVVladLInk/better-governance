@@ -1,0 +1,51 @@
+﻿# 腐败：国家治理指标。国家变量每周向目标收敛，进度条由 set_bar_progress 同步显示。
+je_bg_corruption = {
+	icon = "gfx/interface/icons/invention_icons/currency_standards.dds"
+
+	group = je_group_bg_local_administration
+	context = country
+
+	activation_description = { always = yes }
+
+	# 潜在列表只对玩家展示；实际激活由国家初始化/年度兜底添加。
+	is_shown_when_inactive = { is_player = yes }
+
+	possible = { has_variable = bg_corruption_value }
+
+	# 进度条：脚本进度条，显示 0-100 的真实腐败值（由 set_bar_progress 同步）。
+	scripted_progress_bar = bg_corruption_bar
+
+	immediate = {
+		# 激活时把腐败值初始化为当时的目标值，并同步进度条。
+		set_variable = { name = bg_corruption_value value = bg_corruption_target }
+		scope:journal_entry ?= {
+			set_bar_progress = { value = root.var:bg_corruption_value name = bg_corruption_bar }
+		}
+	}
+
+	status_desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { bg_corruption >= 70 }
+				desc = bg_corruption_status_high
+			}
+			triggered_desc = {
+				trigger = { bg_corruption >= 40 }
+				desc = bg_corruption_status_mid
+			}
+			triggered_desc = {
+				trigger = { always = yes }
+				desc = bg_corruption_status_low
+			}
+		}
+	}
+
+	on_weekly_pulse = {
+		effect = {
+			bg_corruption_weekly_effect = yes
+		}
+	}
+
+	weight = 900
+	should_be_pinned_by_default_uninvolved_or_context = no
+}

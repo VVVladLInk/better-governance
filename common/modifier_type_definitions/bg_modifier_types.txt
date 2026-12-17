@@ -1,0 +1,6 @@
+﻿# 本 mod 的自定义修正类型。
+# 腐败度目标：各法律等来源通过它抬高/降低腐败的平衡点。
+country_corruption_target_add = {
+	good = no
+	percent = no
+}

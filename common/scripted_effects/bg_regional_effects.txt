@@ -1,0 +1,147 @@
+﻿# 地区事务：民族争取自治或脱离的通用流程。Root = country。
+
+# 选定当前最强势的非主流文化少数派运动，记录其文化。
+bg_regional_pick_culture_effect = {
+	ordered_political_movement = {
+		limit = {
+			is_political_movement_type = movement_cultural_minority
+			culture ?= { NOT = { is_primary_culture_of = ROOT } }
+		}
+		order_by = {
+			value = political_movement_support
+			multiply = -1
+		}
+		position = 0
+		check_range_bounds = no
+		save_scope_as = bg_regional_movement
+	}
+	if = {
+		limit = { exists = scope:bg_regional_movement }
+		scope:bg_regional_movement = {
+			culture ?= {
+				save_scope_as = bg_regional_cul
+				# 供日志本地化显示民族名：SCOPE.sCulture('bg_regional_people')。
+				save_scope_as = bg_regional_people
+			}
+		}
+		if = {
+			limit = { exists = scope:bg_regional_cul }
+			set_variable = {
+				name = bg_regional_culture
+				value = scope:bg_regional_cul
+			}
+		}
+	}
+}
+
+# 每月刷新进度条所需数值（脚本进度条的 add 只读数值变量，避免作用域问题）。
+bg_regional_refresh_effect = {
+	if = {
+		limit = { exists = var:bg_regional_culture }
+		var:bg_regional_culture = { save_scope_as = bg_regional_cul }
+
+		# 全国对该文化的接纳度（0-100）。
+		set_variable = {
+			name = bg_regional_acceptance
+			value = "cultural_acceptance_base(scope:bg_regional_cul)"
+		}
+
+		# 该文化当前最强的文化少数派运动支持度（0-1）；无运动时为 0。
+		ordered_political_movement = {
+			limit = {
+				is_political_movement_type = movement_cultural_minority
+				culture ?= scope:bg_regional_cul
+			}
+			order_by = {
+				value = political_movement_support
+				multiply = -1
+			}
+			position = 0
+			check_range_bounds = no
+			save_scope_as = bg_regional_movement
+		}
+		if = {
+			limit = { exists = scope:bg_regional_movement }
+			set_variable = {
+				name = bg_regional_support
+				value = scope:bg_regional_movement.political_movement_support
+			}
+		}
+		else = {
+			set_variable = { name = bg_regional_support value = 0 }
+		}
+
+		# 是否由该文化的地方长官治理。
+		# 只看长官文化，不再每月对每州做一次 culture_percent_state 的人口遍历。
+		set_variable = { name = bg_regional_local_governor value = 0 }
+		if = {
+			limit = {
+				any_scope_state = {
+					var:bg_governor ?= { culture = scope:bg_regional_cul }
+				}
+			}
+			set_variable = { name = bg_regional_local_governor value = 1 }
+		}
+
+		# 是否已设立该文化的民族自治区。
+		set_variable = { name = bg_regional_autonomy value = 0 }
+		if = {
+			limit = { bg_regional_has_autonomy_trigger = yes }
+			set_variable = { name = bg_regional_autonomy value = 1 }
+		}
+	}
+}
+
+# 自治达成：在该文化人口占比最高的、已有长官的辖区设立民族自治区。
+bg_regional_grant_autonomy_effect = {
+	if = {
+		limit = { exists = var:bg_regional_culture }
+		var:bg_regional_culture = { save_scope_as = bg_regional_cul }
+		ordered_scope_state = {
+			limit = {
+				has_variable = bg_governor_primary
+				NOT = { has_variable = bg_autonomy_culture }
+				culture_percent_state = {
+					target = scope:bg_regional_cul
+					value >= 0.15
+				}
+			}
+			order_by = {
+				value = "culture_percent_state(scope:bg_regional_cul)"
+				multiply = -1
+			}
+			position = 0
+			check_range_bounds = no
+			save_scope_as = bg_regional_center
+		}
+		if = {
+			limit = { exists = scope:bg_regional_center }
+			scope:bg_regional_center = {
+				bg_apply_historical_autonomy_effect = {
+					CULTURE = scope:bg_regional_cul
+					BUREAUCRACY = appointed
+					BUREAUCRACY_TYPE = appointed_bureaucrats
+				}
+			}
+		}
+	}
+	set_variable = { name = bg_regional_cooldown years = 10 }
+}
+
+# 离心失控：该文化占多数的各州激进派大增，事务告一段落（后续分离由原版分离运动处理）。
+bg_regional_escalate_effect = {
+	if = {
+		limit = { exists = var:bg_regional_culture }
+		var:bg_regional_culture = { save_scope_as = bg_regional_cul }
+		every_scope_state = {
+			limit = {
+				culture_percent_state = {
+					target = scope:bg_regional_cul
+					value >= 0.15
+				}
+			}
+			add_radicals_in_state = { value = 0.15 }
+		}
+	}
+	set_variable = { name = bg_regional_cooldown years = 10 }
+}

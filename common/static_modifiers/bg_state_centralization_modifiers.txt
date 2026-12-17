@@ -1,0 +1,68 @@
+﻿# 地方机构效果：每级效果 × 地方份额，实际生效幅度由 multiplier 按全国机构等级缩放。
+
+bg_local_police_50 = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_turmoil_effects_mult = -0.05
+}
+
+bg_local_police_100 = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_turmoil_effects_mult = -0.1
+}
+
+bg_local_schools_50 = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_assimilation_mult = 0.0625
+	state_education_access_add = 0.0625
+	state_literacy_growth_add = 0.00005
+}
+
+bg_local_schools_100 = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_assimilation_mult = 0.125
+	state_education_access_add = 0.125
+	state_literacy_growth_add = 0.0001
+}
+
+bg_local_health_50 = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_mortality_mult = -0.025
+}
+
+bg_local_health_100 = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_mortality_mult = -0.05
+}
+
+bg_local_workplace_50 = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	building_working_conditions_mult = -0.1
+}
+
+bg_local_workplace_100 = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	building_working_conditions_mult = -0.2
+}
+
+bg_local_welfare_50 = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_welfare_payments_add = 0.1
+	state_food_security_add = 0.01
+}
+
+bg_local_welfare_100 = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_welfare_payments_add = 0.2
+	state_food_security_add = 0.02
+}
+
+# 首都直辖区：不受中央机构削减影响，也不使用地方机构。
+bg_capital_institution_impact_50 = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_institution_impact_add = 0.5
+}
+
+bg_capital_institution_impact_100 = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_institution_impact_add = 1.0
+}

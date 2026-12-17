@@ -1,0 +1,528 @@
+﻿# 「宪政压力」计数与条件标记：把所有需要迭代或需要明确国家作用域的判定
+# 都放在这里（Root = country），结果写入国家变量，进度条只读变量，
+# 避免在 progress bar 里依赖未经证实的作用域解析。
+bg_constitutional_pressure_update_effect = {
+	save_scope_as = bg_cp_country
+
+	# 计数类：政治运动 / 暴动运动 / 不满 IG / 愤怒 IG
+	set_variable = { name = bg_cp_movements value = 0 }
+	set_variable = { name = bg_cp_insurrections value = 0 }
+	set_variable = { name = bg_cp_unhappy_igs value = 0 }
+	set_variable = { name = bg_cp_angry_igs value = 0 }
+
+	every_political_movement = {
+		scope:bg_cp_country = {
+			change_variable = { name = bg_cp_movements add = 1 }
+		}
+		if = {
+			limit = { is_insurrectionary = yes }
+			scope:bg_cp_country = {
+				change_variable = { name = bg_cp_insurrections add = 1 }
+			}
+		}
+	}
+
+	every_interest_group = {
+		if = {
+			limit = { ig_approval <= define:NPolitics|APPROVAL_THRESHOLD_UNHAPPY }
+			scope:bg_cp_country = {
+				change_variable = { name = bg_cp_unhappy_igs add = 1 }
+			}
+		}
+		if = {
+			limit = { ig_approval <= define:NPolitics|APPROVAL_THRESHOLD_ANGRY }
+			scope:bg_cp_country = {
+				change_variable = { name = bg_cp_angry_igs add = 1 }
+			}
+		}
+	}
+
+	# 思想与现实的落差：命中记 1，否则记 0。
+	set_variable = { name = bg_cp_flag_democracy_no_vote value = 0 }
+	set_variable = { name = bg_cp_flag_egalitarianism value = 0 }
+	set_variable = { name = bg_cp_flag_nationalism value = 0 }
+	set_variable = { name = bg_cp_flag_socialism value = 0 }
+	set_variable = { name = bg_cp_flag_agitation value = 0 }
+	set_variable = { name = bg_cp_flag_war_support value = 0 }
+	set_variable = { name = bg_cp_flag_war_support_critical value = 0 }
+	set_variable = { name = bg_cp_flag_default value = 0 }
+
+	# 8) 有民主思想却无选举
+	if = {
+		limit = {
+			has_technology_researched = democracy
+			country_has_voting_franchise = no
+		}
+		set_variable = { name = bg_cp_flag_democracy_no_vote value = 1 }
+	}
+
+	# 9) 有平等主义却非共和制
+	if = {
+		limit = {
+			has_technology_researched = egalitarianism
+			NOT = {
+				OR = {
+					has_law = law_type:law_presidential_republic
+					has_law = law_type:law_parliamentary_republic
+				}
+			}
+		}
+		set_variable = { name = bg_cp_flag_egalitarianism value = 1 }
+	}
+
+	# 10) 有民族主义却仍为臣属
+	if = {
+		limit = {
+			has_technology_researched = nationalism
+			is_subject = yes
+		}
+		set_variable = { name = bg_cp_flag_nationalism value = 1 }
+	}
+
+	# 11) 有社会主义却非委员会共和制
+	if = {
+		limit = {
+			has_technology_researched = socialism
+			NOT = { has_law = law_type:law_council_republic }
+		}
+		set_variable = { name = bg_cp_flag_socialism value = 1 }
+	}
+
+	# 12) 政治煽动（任何国家）
+	if = {
+		limit = { has_technology_researched = political_agitation }
+		set_variable = { name = bg_cp_flag_agitation value = 1 }
+	}
+
+	# 13) 战争支持度
+	if = {
+		limit = { any_scope_war = { has_war_support = { target = root value < 50 } } }
+		set_variable = { name = bg_cp_flag_war_support value = 1 }
+	}
+	if = {
+		limit = { any_scope_war = { has_war_support = { target = root value < 25 } } }
+		set_variable = { name = bg_cp_flag_war_support_critical value = 1 }
+	}
+
+	# 14) 债务违约
+	if = {
+		limit = { in_default = yes }
+		set_variable = { name = bg_cp_flag_default value = 1 }
+	}
+}
+
+# 政治危机爆发：唯一入口（社会压力到 100 / 政变成功 / 爆发革命 都走这里）。
+# CAUSE = 危机成因标记（flag:bg_pc_cause_pressure / _coup / _revolution），用于初始化主导势力。
+# 置标记后「社会压力」日志立刻失效（possible 带 NOT bg_cp_crisis_fired），进度条数值随之丢失，
+# 所以压力值由压力日志每月预先存入 bg_cp_pressure_value，供「政治危机」日志初始化改革热情。
+# 内战诞生的新国家（bg_civil_war_country）永不触发。
+bg_trigger_constitutional_crisis_effect = {
+	if = {
+		limit = {
+			NOT = { has_variable = bg_cp_crisis_fired }
+			NOT = { has_variable = bg_civil_war_country }
+		}
+		set_variable = { name = bg_pc_cause value = $CAUSE$ }
+		# 压力值由「社会压力」日志每月写入 bg_cp_pressure_value；
+		# 从未有过该日志（无民主科技 / 内战新国家）时按 0 处理。
+		if = {
+			limit = { NOT = { has_variable = bg_cp_pressure_value } }
+			set_variable = { name = bg_cp_pressure_value value = 0 }
+		}
+		set_variable = { name = bg_cp_crisis_fired value = 1 }
+	}
+}
+
+# 政治危机主导势力（flag 值存于 bg_pc_dominant_faction）：
+#   flag:bg_faction_oligarchs             寡头
+#   flag:bg_faction_church                教会
+#   flag:bg_faction_army                  军队
+#   flag:bg_faction_parliament            议会
+#   flag:bg_faction_bureaucracy           官僚
+#   flag:bg_faction_political_association 政治结社
+#   flag:bg_faction_masses                群众
+#   flag:bg_faction_head_of_state         国家元首
+#   flag:bg_faction_foreign_powers        外部势力
+# 初始化规则：
+#   社会压力 → 宪政国家为议会；非宪政国家中独裁 = 国家元首、寡头 = 寡头。
+#   原版政变 → 军队。
+#   原版革命 → 合法性 > 70 套用社会压力规则，否则为政治结社。
+bg_pc_initialize_dominant_faction_effect = {
+	if = {
+		limit = { var:bg_pc_cause ?= flag:bg_pc_cause_coup }
+		set_variable = { name = bg_pc_dominant_faction value = flag:bg_faction_army }
+	}
+	else_if = {
+		limit = { var:bg_pc_cause ?= flag:bg_pc_cause_revolution }
+		if = {
+			limit = { legitimacy > 70 }
+			bg_pc_initialize_pressure_dominant_effect = yes
+		}
+		else = {
+			set_variable = { name = bg_pc_dominant_faction value = flag:bg_faction_political_association }
+		}
+	}
+	else = {
+		bg_pc_initialize_pressure_dominant_effect = yes
+	}
+}
+
+# 社会压力逻辑：宪政国家 → 议会；非宪政国家按权力分配：独裁 → 国家元首，寡头 → 寡头。
+bg_pc_initialize_pressure_dominant_effect = {
+	if = {
+		limit = { has_variable = bg_constitution }
+		set_variable = { name = bg_pc_dominant_faction value = flag:bg_faction_parliament }
+	}
+	else_if = {
+		limit = { has_law = law_type:law_autocracy }
+		set_variable = { name = bg_pc_dominant_faction value = flag:bg_faction_head_of_state }
+	}
+	else_if = {
+		limit = { has_law = law_type:law_oligarchy }
+		set_variable = { name = bg_pc_dominant_faction value = flag:bg_faction_oligarchs }
+	}
+	else = {
+		set_variable = { name = bg_pc_dominant_faction value = flag:bg_faction_parliament }
+	}
+}
+
+# 政治危机外部势力指定（危机开始时调用）：
+#   1) 有宗主国 → 宗主国为亲善方；
+#   2) 否则在权力集团中且非领袖 → 集团领袖为亲善方；
+#   3) 否则按「关系 → 威望 → 首都区域参与度 → 随机」分别选出：
+#        亲善方 = 关系为正的列强中关系最好者；
+#        敌对方 = 关系为负的列强中关系最差者。
+#   两者可独立存在；均无则不设外部势力（本次危机禁用外部势力）。
+bg_pc_designate_foreign_power_effect = {
+	remove_variable = bg_pc_foreign_power_friendly
+	remove_variable = bg_pc_foreign_power_hostile
+	remove_variable = bg_pc_fp_max_relations
+	remove_variable = bg_pc_fp_max_prestige
+
+	if = {
+		limit = { is_subject = yes }
+		overlord = {
+			save_scope_as = bg_pc_fp_pick
+		}
+		set_variable = { name = bg_pc_foreign_power_friendly value = scope:bg_pc_fp_pick }
+	}
+	else_if = {
+		limit = {
+			is_in_power_bloc = yes
+			is_power_bloc_leader = no
+		}
+		power_bloc_leader ?= {
+			save_scope_as = bg_pc_fp_pick
+		}
+		if = {
+			limit = { exists = scope:bg_pc_fp_pick }
+			set_variable = { name = bg_pc_foreign_power_friendly value = scope:bg_pc_fp_pick }
+		}
+	}
+	else = {
+		bg_pc_pick_friendly_great_power_effect = yes
+		remove_variable = bg_pc_fp_max_relations
+		remove_variable = bg_pc_fp_max_prestige
+		bg_pc_pick_hostile_great_power_effect = yes
+	}
+
+	remove_variable = bg_pc_fp_max_relations
+	remove_variable = bg_pc_fp_max_prestige
+}
+
+# 亲善方列强：关系最高 → 威望最高 → 首都区域参与度最高 → 随机。
+bg_pc_pick_friendly_great_power_effect = {
+	ordered_country = {
+		limit = {
+			bg_pc_foreign_great_power_candidate_trigger = yes
+			relations:root > 0
+		}
+		order_by = { value = "relations(root)" }
+		position = 0
+		check_range_bounds = no
+		save_scope_as = bg_pc_fp_stage
+	}
+	if = {
+		limit = { exists = scope:bg_pc_fp_stage }
+		set_variable = {
+			name = bg_pc_fp_max_relations
+			value = "scope:bg_pc_fp_stage.relations(root)"
+		}
+		ordered_country = {
+			limit = {
+				bg_pc_foreign_great_power_candidate_trigger = yes
+				relations:root >= root.var:bg_pc_fp_max_relations
+			}
+			order_by = prestige
+			position = 0
+			check_range_bounds = no
+			save_scope_as = bg_pc_fp_stage2
+		}
+		if = {
+			limit = { exists = scope:bg_pc_fp_stage2 }
+			set_variable = {
+				name = bg_pc_fp_max_prestige
+				value = scope:bg_pc_fp_stage2.prestige
+			}
+			if = {
+				limit = {
+					any_country = {
+						bg_pc_foreign_power_friendly_finalist_trigger = { TIER = 5 }
+					}
+				}
+				random_country = {
+					limit = {
+						bg_pc_foreign_power_friendly_finalist_trigger = { TIER = 5 }
+					}
+					save_scope_as = bg_pc_fp_pick
+				}
+			}
+			else_if = {
+				limit = {
+					any_country = {
+						bg_pc_foreign_power_friendly_finalist_trigger = { TIER = 4 }
+					}
+				}
+				random_country = {
+					limit = {
+						bg_pc_foreign_power_friendly_finalist_trigger = { TIER = 4 }
+					}
+					save_scope_as = bg_pc_fp_pick
+				}
+			}
+			else_if = {
+				limit = {
+					any_country = {
+						bg_pc_foreign_power_friendly_finalist_trigger = { TIER = 3 }
+					}
+				}
+				random_country = {
+					limit = {
+						bg_pc_foreign_power_friendly_finalist_trigger = { TIER = 3 }
+					}
+					save_scope_as = bg_pc_fp_pick
+				}
+			}
+			else = {
+				random_country = {
+					limit = {
+						bg_pc_foreign_power_friendly_finalist_trigger = { TIER = 2 }
+					}
+					save_scope_as = bg_pc_fp_pick
+				}
+			}
+			set_variable = { name = bg_pc_foreign_power_friendly value = scope:bg_pc_fp_pick }
+		}
+	}
+}
+
+# 敌对方列强：关系最差 → 威望最高 → 首都区域参与度最高 → 随机。
+bg_pc_pick_hostile_great_power_effect = {
+	ordered_country = {
+		limit = {
+			bg_pc_foreign_great_power_candidate_trigger = yes
+			relations:root < 0
+		}
+		order_by = {
+			value = "relations(root)"
+			multiply = -1
+		}
+		position = 0
+		check_range_bounds = no
+		save_scope_as = bg_pc_fp_h_stage
+	}
+	if = {
+		limit = { exists = scope:bg_pc_fp_h_stage }
+		set_variable = {
+			name = bg_pc_fp_max_relations
+			value = "scope:bg_pc_fp_h_stage.relations(root)"
+		}
+		ordered_country = {
+			limit = {
+				bg_pc_foreign_great_power_candidate_trigger = yes
+				relations:root <= root.var:bg_pc_fp_max_relations
+			}
+			order_by = prestige
+			position = 0
+			check_range_bounds = no
+			save_scope_as = bg_pc_fp_h_stage2
+		}
+		if = {
+			limit = { exists = scope:bg_pc_fp_h_stage2 }
+			set_variable = {
+				name = bg_pc_fp_max_prestige
+				value = scope:bg_pc_fp_h_stage2.prestige
+			}
+			if = {
+				limit = {
+					any_country = {
+						bg_pc_foreign_power_hostile_finalist_trigger = { TIER = 5 }
+					}
+				}
+				random_country = {
+					limit = {
+						bg_pc_foreign_power_hostile_finalist_trigger = { TIER = 5 }
+					}
+					save_scope_as = bg_pc_fp_h_pick
+				}
+			}
+			else_if = {
+				limit = {
+					any_country = {
+						bg_pc_foreign_power_hostile_finalist_trigger = { TIER = 4 }
+					}
+				}
+				random_country = {
+					limit = {
+						bg_pc_foreign_power_hostile_finalist_trigger = { TIER = 4 }
+					}
+					save_scope_as = bg_pc_fp_h_pick
+				}
+			}
+			else_if = {
+				limit = {
+					any_country = {
+						bg_pc_foreign_power_hostile_finalist_trigger = { TIER = 3 }
+					}
+				}
+				random_country = {
+					limit = {
+						bg_pc_foreign_power_hostile_finalist_trigger = { TIER = 3 }
+					}
+					save_scope_as = bg_pc_fp_h_pick
+				}
+			}
+			else = {
+				random_country = {
+					limit = {
+						bg_pc_foreign_power_hostile_finalist_trigger = { TIER = 2 }
+					}
+					save_scope_as = bg_pc_fp_h_pick
+				}
+			}
+			set_variable = { name = bg_pc_foreign_power_hostile value = scope:bg_pc_fp_h_pick }
+		}
+	}
+}
+
+# 内战（革命 / 分离）诞生的新国家：清空宪法状态，并永久标记为内战产物。
+# 后果：该国家不会激活「社会压力」「政治危机」日志（两者 possible 均排除此标记）。
+bg_mark_civil_war_born_effect = {
+	remove_variable = bg_constitution
+	remove_variable = bg_const_group_state_centralization
+	remove_variable = bg_const_law_chiefdom
+	remove_variable = bg_const_law_monarchy
+	remove_variable = bg_const_law_colonial_administration
+	remove_variable = bg_const_law_presidential_republic
+	remove_variable = bg_const_law_parliamentary_republic
+	remove_variable = bg_const_law_theocracy
+	remove_variable = bg_const_law_council_republic
+	remove_variable = bg_const_law_corporate_state
+	remove_variable = bg_const_law_social_monarchy
+	remove_variable = bg_cp_crisis_fired
+	remove_variable = bg_cp_pressure_value
+	remove_variable = bg_reform_zeal
+	set_variable = { name = bg_civil_war_country value = 1 }
+}
+
+# 覆盖本体 ip4_coup_victory_effect：政变成功 → 立刻引发宪政危机。
+# 除末尾新增的一行外，整段照抄本体（game/common/scripted_effects/00_victoria_ip4_scripted_effects.txt）；
+# 本体若修改该效果，需要同步本段。
+ip4_coup_victory_effect = {
+	ROOT = { # For notifications
+		save_scope_as = coup_country
+	}
+	if = {
+		limit = {
+			country_has_voting_franchise = yes
+		}
+		set_variable = { name = coup_ended_democracy_var years = 1 }
+	}
+	ip4_coup_victory_government_effects = yes
+	ip4_coup_victory_law_effects = yes
+	ip4_coup_victory_special_effects = yes
+	ip4_coup_victory_technical_effects = yes
+	# mod：政变成功立刻引发政治危机（主导势力 = 军队）
+	ROOT = { bg_trigger_constitutional_crisis_effect = { CAUSE = flag:bg_pc_cause_coup } }
+}
+
+# 立宪：写入宪法变量，并记录受宪法保护的法律组（当前为州权/地方制度组）。
+# 两处复用：①开局为史实宪政国家预置；②宪政压力日志激活时补写。
+# 新增受保护法律组时，在此加一条 bg_const_group_<组名> 即可。
+bg_establish_constitution_effect = {
+	set_variable = { name = bg_constitution value = 1 }
+	set_variable = { name = bg_const_group_state_centralization value = 1 }
+	# 1836 年各立宪国的宪法均对宗教/教会地位作出规定（国教或信仰自由），建国即纳入保护。
+	set_variable = { name = bg_const_group_church_and_state value = 1 }
+	# 奴隶制写入宪法：美国（1787 宪法五分之三与逃奴条款）与巴西（1824 帝国宪法下的奴隶制财产）。
+	if = {
+		limit = { OR = { c:USA ?= this c:BRZ ?= this } }
+		set_variable = { name = bg_const_group_slavery value = 1 }
+	}
+	# 1836 年宪法普遍规定权力分配（选举资格/政权形式），纳入保护。
+	set_variable = { name = bg_const_group_distribution_of_power value = 1 }
+	# 言论/出版自由、财产与土地秩序、公民身份也普遍写入 1836 年宪法，纳入保护。
+	set_variable = { name = bg_const_group_free_speech value = 1 }
+	set_variable = { name = bg_const_group_land_reform value = 1 }
+	set_variable = { name = bg_const_group_citizenship value = 1 }
+	# 比利时 1831 宪法第 17 条保障教育自由。
+	if = {
+		limit = { c:BEL ?= this }
+		set_variable = { name = bg_const_group_education value = 1 }
+	}
+
+	# 承认本国现行权力原则法律：立宪国只允许宪法承认的政体进入立法，
+	# 否则现行法律也会被门控挡住。后来立宪的国家据此自动获得承认。
+	if = {
+		limit = { has_law = law_type:law_chiefdom }
+		set_variable = { name = bg_const_law_chiefdom value = 1 }
+	}
+	if = {
+		limit = { has_law = law_type:law_monarchy }
+		set_variable = { name = bg_const_law_monarchy value = 1 }
+	}
+	if = {
+		limit = { has_law = law_type:law_colonial_administration }
+		set_variable = { name = bg_const_law_colonial_administration value = 1 }
+	}
+	if = {
+		limit = { has_law = law_type:law_presidential_republic }
+		set_variable = { name = bg_const_law_presidential_republic value = 1 }
+	}
+	if = {
+		limit = { has_law = law_type:law_parliamentary_republic }
+		set_variable = { name = bg_const_law_parliamentary_republic value = 1 }
+	}
+	if = {
+		limit = { has_law = law_type:law_theocracy }
+		set_variable = { name = bg_const_law_theocracy value = 1 }
+	}
+	if = {
+		limit = { has_law = law_type:law_council_republic }
+		set_variable = { name = bg_const_law_council_republic value = 1 }
+	}
+	if = {
+		limit = { has_law = law_type:law_corporate_state }
+		set_variable = { name = bg_const_law_corporate_state value = 1 }
+	}
+	if = {
+		limit = { has_law = law_type:law_social_monarchy }
+		set_variable = { name = bg_const_law_social_monarchy value = 1 }
+	}
+
+	# 宪法保障：每纳入 1 部法律，最低合法性 +5。
+	bg_apply_constitution_legitimacy_floor_effect = yes
+}
+
+# 宪法保障：按 bg_constitution_law_count（纳入法律数）× 5 提高最低合法性。
+# 可重复调用：先移除旧修正再按当前数量施加。
+bg_apply_constitution_legitimacy_floor_effect = {
+	if = {
+		limit = { has_modifier = bg_constitutional_legitimacy_floor }
+		remove_modifier = bg_constitutional_legitimacy_floor
+	}
+	add_modifier = {
+		name = bg_constitutional_legitimacy_floor
+		multiplier = { value = bg_constitution_law_count }
+	}
+}

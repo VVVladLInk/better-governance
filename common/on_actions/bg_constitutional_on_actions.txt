@@ -1,0 +1,35 @@
+﻿# 宪政：内战（革命 / 分离）与立法变更钩子。
+# 本体约定：Root = 原国家，scope:target = 新诞生的叛乱 / 分离国家。
+# 重复定义同名 on_action 时引擎会把 effect 追加合并，不会覆盖本体逻辑。
+
+# 爆发革命：原国家立刻进入政治危机；叛乱国家是内战产物（无宪法，不触发社会/政治日志）。
+on_revolution_start = {
+	effect = {
+		scope:target ?= { bg_mark_civil_war_born_effect = yes }
+		bg_trigger_constitutional_crisis_effect = { CAUSE = flag:bg_pc_cause_revolution }
+	}
+}
+
+# 分离（内战）：新国家无宪法，且不触发社会压力 / 政治危机日志；原国家不受影响。
+on_secession_start = {
+	effect = {
+		scope:target ?= { bg_mark_civil_war_born_effect = yes }
+	}
+}
+
+# 社会压力日志期间，国家一旦变更宪法保护的法律组，立即引爆政治危机。
+# 主导势力逻辑与社会压力自然引爆一致（CAUSE = pressure）。
+on_law_enactment_pass = {
+	effect = {
+		if = {
+			limit = {
+				has_journal_entry = je_bg_constitutional_pressure
+				NOT = { has_variable = bg_cp_crisis_fired }
+				NOT = { has_variable = bg_civil_war_country }
+				has_variable = bg_const_group_state_centralization
+				currently_enacting_law ?= { is_same_law_group_as = law_type:law_state_unitary }
+			}
+			bg_trigger_constitutional_crisis_effect = { CAUSE = flag:bg_pc_cause_pressure }
+		}
+	}
+}

@@ -1,0 +1,30 @@
+﻿@bg_widget_width = 504
+
+flowcontainer = {
+	name = "widget_je_bg_tibetan_affairs_character"
+	direction = vertical
+	parentanchor = hcenter
+	visible = "[JournalEntry.GetCountry.IsValid]"
+	spacing = 2
+	margin = { 0 5 }
+
+	flowcontainer = {
+		name = "bg_tibet_governor_box"
+		visible = "[JournalEntry.GetCountry.MakeScope.Var('bg_tibet_governor_char').GetCharacter.IsValid]"
+		parentanchor = hcenter
+		direction = vertical
+
+		character_portrait_large_torso = {
+			datacontext = "[JournalEntry.GetCountry.MakeScope.Var('bg_tibet_governor_char').GetCharacter]"
+			parentanchor = hcenter
+		}
+
+		textbox = {
+			parentanchor = hcenter
+			autoresize = yes
+			align = nobaseline
+			fontsize = 18
+			text = "[JournalEntry.GetCountry.MakeScope.Var('bg_tibet_governor_char').GetCharacter.GetFullName]"
+		}
+	}
+}

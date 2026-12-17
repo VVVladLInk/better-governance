@@ -1,0 +1,525 @@
+﻿namespace = bg_governor
+
+bg_governor.1 = { # 任命制地方官继任
+	type = state_event
+	placement = ROOT
+	title = bg_governor.1.t
+	desc = bg_governor.1.d
+	flavor = bg_governor.1.f
+
+	event_image = { video = "southamerica_aristocrats" }
+
+	duration = 3
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_portrait.dds"
+
+	trigger = {
+		owner = { is_player = yes }
+		has_variable = bg_governor_pending
+		has_variable = bg_governor_primary
+	}
+
+	immediate = {
+		save_scope_as = bg_succession_state
+		save_scope_as = bg_local_state
+		owner = {
+			save_scope_as = bg_appointer
+			if = {
+				limit = {
+					scope:bg_succession_state = {
+						var:bg_governor_primary_state ?= { has_variable = bg_autonomy_culture }
+					}
+				}
+				# 民族自治区：候选人文化锁定为自治区文化。
+				scope:bg_succession_state = {
+					var:bg_governor_primary_state = {
+						var:bg_autonomy_culture = { save_scope_as = bg_candidate_culture }
+					}
+				}
+				religion = { save_scope_as = bg_candidate_religion }
+			}
+			else_if = {
+				limit = { scope:bg_succession_state = { bg_is_elected_bureaucracy_trigger = yes } }
+				# 选举制：候选人文化与宗教取自本地最大的人群（排除奴隶），确保由当地人出任。
+				scope:bg_succession_state = {
+					ordered_scope_pop = {
+						limit = { NOT = { is_pop_type = slaves } }
+						order_by = total_size
+						position = 0
+						check_range_bounds = no
+						save_scope_as = bg_local_pop
+					}
+				}
+				if = {
+					limit = { exists = scope:bg_local_pop }
+					scope:bg_local_pop = {
+						culture = { save_scope_as = bg_candidate_culture }
+						religion = { save_scope_as = bg_candidate_religion }
+					}
+				}
+				else = {
+					random_primary_culture = { save_scope_as = bg_candidate_culture }
+					religion = { save_scope_as = bg_candidate_religion }
+				}
+			}
+			else = {
+				random_primary_culture = { save_scope_as = bg_candidate_culture }
+				religion = { save_scope_as = bg_candidate_religion }
+			}
+
+			# 军事官僚制（地方优先）：优先从将领中选人
+			if = {
+				limit = { scope:bg_succession_state = { bg_is_military_bureaucracy_trigger = yes } }
+				ordered_scope_character = {
+					limit = {
+						has_role_of_type = general
+						is_ruler_of_own_country = no
+						is_heir_of_own_country = no
+						NOT = { has_variable = bg_governor_state }
+					}
+					order_by = age
+					position = 0
+					check_range_bounds = no
+					save_scope_as = bg_military_candidate
+				}
+				# 陆军将领用尽后，海军将领也可作为候选人，优先级低于陆军。
+				if = {
+					limit = { NOT = { exists = scope:bg_military_candidate } }
+					ordered_scope_character = {
+						limit = {
+							has_role_of_type = admiral
+							is_ruler_of_own_country = no
+							is_heir_of_own_country = no
+							NOT = { has_variable = bg_governor_state }
+						}
+						order_by = age
+						position = 0
+						check_range_bounds = no
+						save_scope_as = bg_military_candidate
+					}
+				}
+			}
+
+			# 任命制候选人来自政府中的 IG，按 clout 排序
+			ordered_interest_group = {
+				limit = { is_in_government = yes }
+				order_by = ig_clout
+				position = 0
+				check_range_bounds = no
+				save_scope_as = bg_candidate_ig_1
+			}
+			if = {
+				limit = { NOT = { exists = scope:bg_candidate_ig_1 } }
+				random_interest_group = { save_scope_as = bg_candidate_ig_1 }
+			}
+			ordered_interest_group = {
+				limit = {
+					is_in_government = yes
+					NOT = { scope:bg_candidate_ig_1 ?= this }
+				}
+				order_by = ig_clout
+				position = 0
+				check_range_bounds = no
+				save_scope_as = bg_candidate_ig_2
+			}
+			if = {
+				limit = { NOT = { exists = scope:bg_candidate_ig_2 } }
+				random_interest_group = {
+					limit = { NOT = { scope:bg_candidate_ig_1 ?= this } }
+					save_scope_as = bg_candidate_ig_2
+				}
+			}
+			ordered_interest_group = {
+				limit = {
+					is_in_government = yes
+					NOT = { scope:bg_candidate_ig_1 ?= this }
+					NOT = { scope:bg_candidate_ig_2 ?= this }
+				}
+				order_by = ig_clout
+				position = 0
+				check_range_bounds = no
+				save_scope_as = bg_candidate_ig_3
+			}
+			if = {
+				limit = { NOT = { exists = scope:bg_candidate_ig_3 } }
+				random_interest_group = {
+					limit = {
+						NOT = { scope:bg_candidate_ig_1 ?= this }
+						NOT = { scope:bg_candidate_ig_2 ?= this }
+					}
+					save_scope_as = bg_candidate_ig_3
+				}
+			}
+			# 选举制：改按该州各集团的政治力量占比排序，避免全国性集团盖过本地政治格局。
+			if = {
+				limit = { scope:bg_succession_state = { bg_is_elected_bureaucracy_trigger = yes } }
+				ordered_interest_group = {
+					order_by = {
+						value = "scope:bg_succession_state.ig_state_pol_strength_share(this)"
+						multiply = -1
+					}
+					position = 0
+					check_range_bounds = no
+					save_scope_as = bg_candidate_ig_1
+				}
+				ordered_interest_group = {
+					limit = { NOT = { scope:bg_candidate_ig_1 ?= this } }
+					order_by = {
+						value = "scope:bg_succession_state.ig_state_pol_strength_share(this)"
+						multiply = -1
+					}
+					position = 0
+					check_range_bounds = no
+					save_scope_as = bg_candidate_ig_2
+				}
+				ordered_interest_group = {
+					limit = {
+						NOT = { scope:bg_candidate_ig_1 ?= this }
+						NOT = { scope:bg_candidate_ig_2 ?= this }
+					}
+					order_by = {
+						value = "scope:bg_succession_state.ig_state_pol_strength_share(this)"
+						multiply = -1
+					}
+					position = 0
+					check_range_bounds = no
+					save_scope_as = bg_candidate_ig_3
+				}
+			}
+		}
+
+		# 候选人 1：将领优先；军事官僚制无将领时改为军队文职（军队利益集团出身），否则由 IG1 生成
+		if = {
+			limit = { exists = scope:bg_military_candidate }
+			scope:bg_military_candidate = {
+				save_scope_as = bg_candidate_1
+			}
+		}
+		else_if = {
+			limit = { scope:bg_succession_state = { bg_is_military_bureaucracy_trigger = yes } }
+			owner = {
+				ig:ig_armed_forces ?= { save_scope_as = bg_army_candidate_ig }
+				if = {
+					limit = { NOT = { exists = scope:bg_army_candidate_ig } }
+					random_interest_group = { save_scope_as = bg_army_candidate_ig }
+				}
+				if = {
+					limit = { has_amendment = amendment_type:amendment_imperial_examinations }
+					create_character = {
+						female = no
+						age = 50
+						culture = scope:bg_candidate_culture
+						religion = scope:bg_candidate_religion
+						interest_group = scope:bg_army_candidate_ig
+						dna = random
+						save_scope_as = bg_candidate_1
+						on_created = {
+							set_variable = { name = bg_created_candidate value = 0 }
+						}
+					}
+				}
+				else = {
+					create_character = {
+						female = no
+						age = 42
+						culture = scope:bg_candidate_culture
+						religion = scope:bg_candidate_religion
+						interest_group = scope:bg_army_candidate_ig
+						dna = random
+						save_scope_as = bg_candidate_1
+						on_created = {
+							set_variable = { name = bg_created_candidate value = 0 }
+						}
+					}
+				}
+			}
+		}
+		else = {
+			owner = {
+				if = {
+					limit = { has_amendment = amendment_type:amendment_imperial_examinations }
+					create_character = {
+						female = no
+						age = 50
+						culture = scope:bg_candidate_culture
+						religion = scope:bg_candidate_religion
+						interest_group = scope:bg_candidate_ig_1
+						dna = random
+						save_scope_as = bg_candidate_1
+						on_created = {
+							set_variable = { name = bg_created_candidate value = 0 }
+						}
+					}
+				}
+				else = {
+					create_character = {
+						female = no
+						age = 42
+						culture = scope:bg_candidate_culture
+						religion = scope:bg_candidate_religion
+						interest_group = scope:bg_candidate_ig_1
+						dna = random
+						save_scope_as = bg_candidate_1
+						on_created = {
+							set_variable = { name = bg_created_candidate value = 0 }
+						}
+					}
+				}
+			}
+		}
+
+		# 候选人 2：IG2
+		owner = {
+			if = {
+				limit = { has_amendment = amendment_type:amendment_imperial_examinations }
+				create_character = {
+					female = no
+					age = 56
+					culture = scope:bg_candidate_culture
+					religion = scope:bg_candidate_religion
+					interest_group = scope:bg_candidate_ig_2
+					dna = random
+					save_scope_as = bg_candidate_2
+					on_created = {
+						set_variable = { name = bg_created_candidate value = 0 }
+					}
+				}
+			}
+			else = {
+				create_character = {
+					female = no
+					age = 48
+					culture = scope:bg_candidate_culture
+					religion = scope:bg_candidate_religion
+					interest_group = scope:bg_candidate_ig_2
+					dna = random
+					save_scope_as = bg_candidate_2
+					on_created = {
+						set_variable = { name = bg_created_candidate value = 0 }
+					}
+				}
+			}
+		}
+
+		# 候选人 3：IG3
+		owner = {
+			if = {
+				limit = { has_amendment = amendment_type:amendment_imperial_examinations }
+				create_character = {
+					female = no
+					age = 63
+					culture = scope:bg_candidate_culture
+					religion = scope:bg_candidate_religion
+					interest_group = scope:bg_candidate_ig_3
+					dna = random
+					save_scope_as = bg_candidate_3
+					on_created = {
+						set_variable = { name = bg_created_candidate value = 0 }
+					}
+				}
+			}
+			else = {
+				create_character = {
+					female = no
+					age = 55
+					culture = scope:bg_candidate_culture
+					religion = scope:bg_candidate_religion
+					interest_group = scope:bg_candidate_ig_3
+					dna = random
+					save_scope_as = bg_candidate_3
+					on_created = {
+						set_variable = { name = bg_created_candidate value = 0 }
+					}
+				}
+			}
+		}
+
+		# 本地效忠者：任命制、当地无主流文化故土且主流文化不占多数
+		if = {
+			limit = {
+				owner = { has_law_or_variant = law_type:law_appointed_bureaucrats }
+				NOT = { is_homeland_of_country_cultures = scope:bg_appointer }
+				primary_cultures_percent_state = {
+					target_country = scope:bg_appointer
+					value < 0.5
+				}
+			}
+			random_scope_pop = {
+				limit = { pop_has_primary_culture = no }
+				save_scope_as = bg_local_pop
+			}
+			if = {
+				limit = { exists = scope:bg_local_pop }
+				scope:bg_local_pop = {
+					culture = { save_scope_as = bg_local_culture }
+					religion = { save_scope_as = bg_local_religion }
+				}
+				owner = {
+					random_interest_group = { save_scope_as = bg_local_ig }
+					create_character = {
+						female = no
+						age = 38
+						culture = scope:bg_local_culture
+						religion = scope:bg_local_religion
+						interest_group = scope:bg_local_ig
+						dna = random
+						save_scope_as = bg_candidate_local
+						on_created = {
+							add_trait = tactful
+							set_variable = { name = bg_created_candidate value = 0 }
+						}
+					}
+				}
+			}
+		}
+		# 恩荫：科举修正案下，从地位显赫的政治家中择一，任用其年轻子嗣或同族子弟。
+		if = {
+			limit = { owner = { has_amendment = amendment_type:amendment_imperial_examinations } }
+			owner = {
+				random_scope_character = {
+					limit = {
+						has_role_of_type = politician
+						prominence > 40
+					}
+					save_scope_as = bg_yin_patron
+				}
+				if = {
+					limit = { exists = scope:bg_yin_patron }
+					# 优先过继其年轻子嗣（同族同姓）。
+					scope:bg_yin_patron = {
+						ordered_child = {
+							limit = {
+								is_female = no
+								age >= 18
+								age <= 30
+								is_ruler_of_own_country = no
+								is_heir_of_own_country = no
+								NOT = { has_variable = bg_governor_state }
+							}
+							order_by = age
+							position = 0
+							save_scope_as = bg_candidate_yin
+						}
+					}
+					if = {
+						limit = { NOT = { exists = scope:bg_candidate_yin } }
+						create_character = {
+							female = no
+							age = 22
+							culture = scope:bg_yin_patron.culture
+							religion = scope:bg_yin_patron.religion
+							interest_group = scope:bg_yin_patron.interest_group
+							dna = random
+							save_scope_as = bg_candidate_yin
+							on_created = {
+								add_trait = political_appointee
+								set_variable = { name = bg_created_candidate value = 0 }
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	option = {
+		name = bg_governor.1.a
+		default_option = yes
+		trigger = { exists = scope:bg_candidate_1 }
+		scope:bg_candidate_1 = { save_scope_as = bg_new_governor }
+		bg_install_governor_effect = yes
+		scope:bg_candidate_2 ?= {
+			if = { limit = { has_variable = bg_created_candidate } kill_character = { hidden = yes } }
+		}
+		scope:bg_candidate_3 ?= {
+			if = { limit = { has_variable = bg_created_candidate } kill_character = { hidden = yes } }
+		}
+		scope:bg_candidate_local ?= {
+			if = { limit = { has_variable = bg_created_candidate } kill_character = { hidden = yes } }
+		}
+		scope:bg_candidate_yin ?= {
+			if = { limit = { has_variable = bg_created_candidate } kill_character = { hidden = yes } }
+		}
+	}
+
+	option = {
+		name = bg_governor.1.b
+		trigger = { exists = scope:bg_candidate_2 }
+		scope:bg_candidate_2 = { save_scope_as = bg_new_governor }
+		bg_install_governor_effect = yes
+		scope:bg_candidate_1 ?= {
+			if = { limit = { has_variable = bg_created_candidate } kill_character = { hidden = yes } }
+		}
+		scope:bg_candidate_3 ?= {
+			if = { limit = { has_variable = bg_created_candidate } kill_character = { hidden = yes } }
+		}
+		scope:bg_candidate_local ?= {
+			if = { limit = { has_variable = bg_created_candidate } kill_character = { hidden = yes } }
+		}
+		scope:bg_candidate_yin ?= {
+			if = { limit = { has_variable = bg_created_candidate } kill_character = { hidden = yes } }
+		}
+	}
+
+	option = {
+		name = bg_governor.1.c
+		trigger = { exists = scope:bg_candidate_3 }
+		scope:bg_candidate_3 = { save_scope_as = bg_new_governor }
+		bg_install_governor_effect = yes
+		scope:bg_candidate_1 ?= {
+			if = { limit = { has_variable = bg_created_candidate } kill_character = { hidden = yes } }
+		}
+		scope:bg_candidate_2 ?= {
+			if = { limit = { has_variable = bg_created_candidate } kill_character = { hidden = yes } }
+		}
+		scope:bg_candidate_local ?= {
+			if = { limit = { has_variable = bg_created_candidate } kill_character = { hidden = yes } }
+		}
+		scope:bg_candidate_yin ?= {
+			if = { limit = { has_variable = bg_created_candidate } kill_character = { hidden = yes } }
+		}
+	}
+
+	option = {
+		name = bg_governor.1.e
+		trigger = { exists = scope:bg_candidate_local }
+		scope:bg_candidate_local = { save_scope_as = bg_new_governor }
+		bg_install_governor_effect = yes
+		scope:bg_candidate_1 ?= {
+			if = { limit = { has_variable = bg_created_candidate } kill_character = { hidden = yes } }
+		}
+		scope:bg_candidate_2 ?= {
+			if = { limit = { has_variable = bg_created_candidate } kill_character = { hidden = yes } }
+		}
+		scope:bg_candidate_3 ?= {
+			if = { limit = { has_variable = bg_created_candidate } kill_character = { hidden = yes } }
+		}
+		scope:bg_candidate_yin ?= {
+			if = { limit = { has_variable = bg_created_candidate } kill_character = { hidden = yes } }
+		}
+	}
+
+	option = {
+		name = bg_governor.1.g
+		trigger = {
+			owner = { has_amendment = amendment_type:amendment_imperial_examinations }
+			exists = scope:bg_candidate_yin
+		}
+		scope:bg_candidate_yin = { save_scope_as = bg_new_governor }
+		bg_install_governor_effect = yes
+		scope:bg_candidate_1 ?= {
+			if = { limit = { has_variable = bg_created_candidate } kill_character = { hidden = yes } }
+		}
+		scope:bg_candidate_2 ?= {
+			if = { limit = { has_variable = bg_created_candidate } kill_character = { hidden = yes } }
+		}
+		scope:bg_candidate_3 ?= {
+			if = { limit = { has_variable = bg_created_candidate } kill_character = { hidden = yes } }
+		}
+		scope:bg_candidate_local ?= {
+			if = { limit = { has_variable = bg_created_candidate } kill_character = { hidden = yes } }
+		}
+	}
+}

@@ -1,0 +1,478 @@
+﻿# 已移除复制自地方官拓展的 10 个角色互动（9 项行政行动 + 更换地方官）。
+
+bg_governor_merge_jurisdiction = {
+	icon = "gfx/interface/icons/generic_icons/state.dds"
+	potential = {
+		has_role = character_role_bg_governor
+		owner ?= scope:actor
+		has_variable = bg_governor_state
+	}
+	possible = {
+		scope:actor = {
+			any_scope_state = { has_decree = bg_jurisdiction_marker }
+		}
+	}
+	effect = {
+		this = { save_scope_as = bg_new_governor }
+		this = {
+			var:bg_governor_state ?= {
+				save_scope_as = bg_merge_center
+				set_variable = { name = bg_governor_primary value = 0 }
+				set_variable = {
+					name = bg_governor_primary_state
+					value = scope:bg_merge_center
+				}
+			}
+		}
+		scope:actor = {
+			every_scope_state = {
+				limit = { has_decree = bg_jurisdiction_marker }
+				if = {
+					limit = {
+						has_variable = bg_governor
+						NOT = { var:bg_governor ?= scope:bg_new_governor }
+					}
+					save_scope_as = bg_merge_member
+					var:bg_governor ?= {
+						if = {
+							limit = { var:bg_governor_state ?= scope:bg_merge_member }
+							remove_variable = bg_governor_state
+						}
+					}
+				}
+				if = {
+					limit = { has_variable = bg_governor_primary }
+					save_scope_as = bg_old_primary
+					if = {
+						limit = { NOT = { this = scope:bg_merge_center } }
+						# 旧首府：清除原辖区的继承人、任期与待任状态，避免日后被错误继承。
+						remove_variable = bg_governor_term
+						remove_variable = bg_governor_elected_serving
+						remove_variable = bg_governor_pending
+						if = {
+							limit = { has_variable = bg_governor_heir }
+							var:bg_governor_heir ?= {
+								if = {
+									limit = { is_character_alive = yes }
+									kill_character = { hidden = yes }
+								}
+							}
+							remove_variable = bg_governor_heir
+						}
+					}
+					scope:actor = {
+						every_scope_state = {
+							limit = {
+								NOT = { this = scope:bg_old_primary }
+								var:bg_governor_primary_state ?= scope:bg_old_primary
+							}
+							set_variable = { name = bg_governor value = scope:bg_new_governor }
+							set_variable = { name = bg_governor_primary_state value = scope:bg_merge_center }
+							bg_refresh_governor_trait_modifiers_effect = yes
+						}
+					}
+				}
+				set_variable = { name = bg_governor value = scope:bg_new_governor }
+				set_variable = { name = bg_governor_primary_state value = scope:bg_merge_center }
+				remove_variable = bg_governor_primary
+				remove_variable = bg_governor_no_auto_join
+				remove_decree = bg_jurisdiction_marker
+				bg_refresh_governor_trait_modifiers_effect = yes
+			}
+		}
+		scope:bg_merge_center = {
+			bg_propagate_governor_effect = yes
+		}
+	}
+	ai_chance = { value = 0 }
+}
+
+bg_governor_split_jurisdiction = {
+	icon = "gfx/interface/icons/generic_icons/state.dds"
+	potential = {
+		has_role = character_role_bg_governor
+		owner ?= scope:actor
+		var:bg_governor_state ?= { has_variable = bg_governor_primary }
+	}
+	possible = {
+		scope:actor = {
+			any_scope_state = {
+				has_decree = bg_jurisdiction_marker
+				var:bg_governor ?= root
+				NOT = { has_variable = bg_governor_primary }
+			}
+		}
+	}
+	effect = {
+		this = { save_scope_as = bg_split_governor }
+		var:bg_governor_state ?= { save_scope_as = bg_split_center }
+		scope:actor = {
+			every_scope_state = {
+				limit = {
+					has_decree = bg_jurisdiction_marker
+					NOT = { this = scope:bg_split_center }
+					var:bg_governor ?= scope:bg_split_governor
+				}
+				set_variable = { name = bg_split_pending value = 0 }
+			}
+			every_scope_state = {
+				limit = { has_variable = bg_split_pending }
+				remove_variable = bg_split_pending
+				save_scope_as = bg_split_member
+				set_variable = { name = bg_governor_no_auto_join value = 0 }
+				set_variable = { name = bg_governor_primary value = 0 }
+				set_variable = {
+					name = bg_governor_primary_state
+					value = scope:bg_split_member
+				}
+				set_variable = { name = bg_jurisdiction_dirty value = 0 }
+				remove_variable = bg_governor
+				remove_variable = bg_governor_term
+				remove_variable = bg_governor_elected_serving
+				remove_variable = bg_governor_heir
+				remove_variable = bg_governor_pending
+				remove_decree = bg_jurisdiction_marker
+				bg_clear_governor_trait_modifiers_effect = yes
+			}
+		}
+	}
+	ai_chance = { value = 0 }
+}
+
+# 罢免地方长官：仅单一制国家可用；长官卸任回归朝中（不处死），辖区出缺并按地方法律补任。
+bg_governor_dismiss = {
+	icon = "gfx/interface/icons/generic_icons/government_building_icon.dds"
+	show_requirements = yes
+	potential = {
+		has_role = character_role_bg_governor
+		owner ?= scope:actor
+		has_variable = bg_governor_state
+	}
+	possible = {
+		custom_tooltip = {
+			text = bg_dismiss_unitary_tt
+			scope:actor = { has_law = law_type:law_state_unitary }
+		}
+	}
+	effect = {
+		var:bg_governor_state ?= { bg_dismiss_governor_effect = yes }
+	}
+	ai_chance = { value = 0 }
+}
+
+bg_governor_unify_local_laws = {
+	icon = "gfx/interface/icons/generic_icons/government_building_icon.dds"
+	potential = {
+		has_role = character_role_bg_governor
+		owner ?= scope:actor
+		loyalty >= 50
+		var:bg_governor_state ?= { has_variable = bg_governor_primary }
+	}
+	possible = {
+		var:bg_governor_state ?= {
+			OR = {
+				has_variable = bg_local_law_education_no_schools
+				has_variable = bg_local_law_education_religious
+				has_variable = bg_local_law_education_private
+				has_variable = bg_local_law_education_terakoya
+				has_variable = bg_local_law_education_public
+				has_variable = bg_local_law_health_no_health_system
+				has_variable = bg_local_law_health_charitable
+				has_variable = bg_local_law_health_private
+				has_variable = bg_local_law_health_public
+				has_variable = bg_local_law_policing_no_police
+				has_variable = bg_local_law_policing_local
+				has_variable = bg_local_law_policing_dedicated
+				has_variable = bg_local_law_policing_militarized
+				has_variable = bg_local_law_labor_no_workers_rights
+				has_variable = bg_local_law_labor_regulatory_bodies
+				has_variable = bg_local_law_labor_worker_protections
+				has_variable = bg_local_law_welfare_no_social_security
+				has_variable = bg_local_law_welfare_chiefs
+				has_variable = bg_local_law_welfare_poor_laws
+				has_variable = bg_local_law_welfare_wage_subsidies
+				has_variable = bg_local_law_welfare_old_age
+				has_variable = bg_local_law_bureaucracy_hereditary
+				has_variable = bg_local_law_bureaucracy_elected
+				has_variable = bg_local_law_bureaucracy_military
+				has_variable = bg_local_law_bureaucracy_crownland
+			}
+		}
+	}
+	effect = {
+		var:bg_governor_state ?= {
+			bg_unify_jurisdiction_local_laws_effect = yes
+		}
+	}
+	ai_chance = { value = 0 }
+}
+
+# 设置军区：将含有未整合地区的辖区改行军事官僚制，花费 100 权威力。
+# 目标须为军队利益集团角色或将领/海军上将。
+bg_governor_establish_military_district = {
+	icon = "gfx/interface/icons/ig_icons/armed_forces.dds"
+	show_requirements = yes
+	potential = {
+		has_role = character_role_bg_governor
+		owner ?= scope:actor
+		var:bg_governor_state ?= { has_variable = bg_governor_primary }
+	}
+	possible = {
+		custom_tooltip = {
+			text = bg_military_district_commander_tt
+			OR = {
+				interest_group ?= { is_interest_group_type = ig_armed_forces }
+				has_role_of_type = general
+				has_role_of_type = admiral
+			}
+		}
+		custom_tooltip = {
+			text = bg_military_district_unincorporated_tt
+			owner = {
+				any_scope_state = {
+					var:bg_governor ?= ROOT
+					is_incorporated = no
+				}
+			}
+		}
+		custom_tooltip = {
+			text = bg_military_district_authority_tt
+			scope:actor = { authority >= 100 }
+		}
+		custom_tooltip = {
+			text = bg_military_district_already_tt
+			var:bg_governor_state ?= { NOT = { bg_is_military_bureaucracy_trigger = yes } }
+		}
+	}
+	effect = {
+		var:bg_governor_state ?= { save_scope_as = bg_military_district_center }
+		scope:bg_military_district_center = {
+			bg_set_local_law_bureaucracy_effect = { LAW = military LAW_TYPE = military_bureaucrats }
+			bg_validate_governor_effect = yes
+		}
+		owner = {
+			add_modifier = {
+				name = bg_military_district_authority_cost
+				days = 30
+				multiplier = 100
+			}
+		}
+	}
+	ai_chance = { value = 0 }
+}
+
+# 武力镇压：仅军事官僚制长官可用，无花费；镇压辖区内未整合地区，2 年内不得再次使用。
+bg_governor_armed_suppression = {
+	icon = "gfx/interface/icons/generic_icons/ig_suppress.dds"
+	show_requirements = yes
+	potential = {
+		has_role = character_role_bg_governor
+		owner ?= scope:actor
+		var:bg_governor_state ?= {
+			has_variable = bg_governor_primary
+			bg_is_military_bureaucracy_trigger = yes
+		}
+	}
+	possible = {
+		custom_tooltip = {
+			text = bg_suppression_unincorporated_tt
+			owner = {
+				any_scope_state = {
+					var:bg_governor ?= ROOT
+					is_incorporated = no
+				}
+			}
+		}
+		custom_tooltip = {
+			text = bg_suppression_active_tt
+			NOT = { var:bg_governor_state ?= { has_variable = bg_suppression_active } }
+		}
+	}
+	effect = {
+		this = { save_scope_as = bg_suppression_governor }
+		var:bg_governor_state ?= {
+			save_scope_as = bg_suppression_center
+			set_variable = { name = bg_suppression_active years = 2 }
+		}
+		owner = {
+			every_scope_state = {
+				limit = {
+					var:bg_governor ?= scope:bg_suppression_governor
+					is_incorporated = no
+				}
+				add_modifier = { name = bg_armed_suppression days = 730 }
+				add_radicals_in_state = { value = 0.05 }
+				# 荒废度按州区域结算：同一州区域只加一次，避免重复叠加。
+				if = {
+					limit = {
+						NOT = { state_region = { has_variable = bg_suppression_devastated } }
+					}
+					state_region = {
+						add_devastation = 10
+						set_variable = { name = bg_suppression_devastated value = 0 }
+					}
+				}
+			}
+			every_scope_state = {
+				limit = { state_region = { has_variable = bg_suppression_devastated } }
+				state_region = { remove_variable = bg_suppression_devastated }
+			}
+		}
+	}
+	ai_chance = { value = 0 }
+}
+
+# ==== 民族自治区 ====
+
+# 授予辖区民族自治区身份（记录在辖区首府，不随地方长官更换而失效）。
+bg_governor_grant_autonomy = {
+	icon = "gfx/interface/icons/generic_icons/secession_culture_possible.dds"
+	show_requirements = yes
+	potential = {
+		has_role = character_role_bg_governor
+		owner ?= scope:actor
+		var:bg_governor_state ?= { has_variable = bg_governor_primary }
+		NOT = { var:bg_governor_state ?= { has_variable = bg_autonomy_culture } }
+	}
+	possible = {
+		# 地方长官须为国家非主流文化。
+		custom_tooltip = {
+			text = bg_autonomy_non_primary_culture_tt
+			NOT = { culture = { is_primary_culture_of = scope:actor } }
+		}
+		# 辖区内至少有一个州是该文化的文化本土。
+		custom_tooltip = {
+			text = bg_autonomy_homeland_tt
+			owner = {
+				any_scope_state = {
+					var:bg_governor ?= ROOT
+					state_region = { is_homeland = ROOT.culture }
+				}
+			}
+		}
+		# 100 权威力。
+		custom_tooltip = {
+			text = bg_autonomy_authority_tt
+			scope:actor = { authority >= 100 }
+		}
+	}
+	effect = {
+		this = { save_scope_as = bg_autonomy_governor }
+		this = { culture = { save_scope_as = bg_autonomy_culture } }
+		var:bg_governor_state ?= { save_scope_as = bg_autonomy_center }
+		owner = {
+			# 辖区各州：该文化接纳度 +30（州级），并阻止同化与皈依。
+			every_scope_state = {
+				limit = { var:bg_governor ?= scope:bg_autonomy_governor }
+				add_acceptance = {
+					target = scope:bg_autonomy_culture
+					value = 30
+				}
+				if = {
+					limit = { NOT = { has_modifier = bg_autonomy_assimilation } }
+					add_modifier = { name = bg_autonomy_assimilation }
+				}
+			}
+			# 全国：该文化接纳度 +10（撤销时按名移除该修正）。
+			add_culture_acceptance_modifier = {
+				culture = scope:bg_autonomy_culture
+				multiplier = 10
+			}
+			add_modifier = {
+				name = bg_autonomy_authority_cost
+				days = 30
+				multiplier = 100
+			}
+		}
+		scope:bg_autonomy_center = {
+			set_variable = {
+				name = bg_autonomy_culture
+				value = scope:bg_autonomy_culture
+			}
+			set_variable = {
+				name = bg_autonomy_grantor
+				value = scope:bg_autonomy_governor
+			}
+		}
+		if = {
+			limit = { NOT = { has_modifier = bg_autonomy_loyalty } }
+			add_modifier = { name = bg_autonomy_loyalty }
+		}
+	}
+	ai_chance = { value = 0 }
+}
+
+# 撤销民族自治区：移除相关修正，并让辖区内该文化人群激进化。
+bg_governor_revoke_autonomy = {
+	icon = "gfx/interface/icons/generic_icons/ig_suppress.dds"
+	show_requirements = yes
+	potential = {
+		has_role = character_role_bg_governor
+		owner ?= scope:actor
+		var:bg_governor_state ?= { has_variable = bg_autonomy_culture }
+	}
+	possible = {
+		# 拥有 +30 忠诚修正的授予者仍在任时不得撤销。
+		custom_tooltip = {
+			text = bg_autonomy_loyalty_block_tt
+			NOT = { has_modifier = bg_autonomy_loyalty }
+		}
+	}
+	effect = {
+		this = { save_scope_as = bg_autonomy_governor }
+		var:bg_governor_state ?= { save_scope_as = bg_autonomy_center }
+		scope:bg_autonomy_center = {
+			var:bg_autonomy_culture = { save_scope_as = bg_autonomy_culture }
+			if = {
+				limit = {
+					exists = var:bg_autonomy_grantor
+					var:bg_autonomy_grantor ?= { is_character_alive = yes }
+				}
+				var:bg_autonomy_grantor = { remove_modifier = bg_autonomy_loyalty }
+			}
+			remove_variable = bg_autonomy_culture
+			remove_variable = bg_autonomy_grantor
+		}
+		owner = {
+			every_scope_state = {
+				limit = { var:bg_governor ?= scope:bg_autonomy_governor }
+				# 移除辖区州级接纳度 +30 与文化保护修正。
+				add_acceptance = {
+					target = scope:bg_autonomy_culture
+					value = -30
+				}
+				remove_modifier = bg_autonomy_assimilation
+				if = {
+					limit = {
+						scope:bg_autonomy_culture = {
+							culture_secession_progress = { target = scope:actor value > 0 }
+						}
+					}
+					add_radicals_in_state = {
+						value = 0.2
+						culture = scope:bg_autonomy_culture
+					}
+				}
+				else = {
+					add_radicals_in_state = {
+						value = 0.05
+						culture = scope:bg_autonomy_culture
+					}
+				}
+			}
+			# 本国已无该文化的自治区时，按名删除全国 +10 修正。
+			if = {
+				limit = {
+					NOT = {
+						any_scope_state = {
+							has_variable = bg_autonomy_culture
+							var:bg_autonomy_culture ?= scope:bg_autonomy_culture
+						}
+					}
+				}
+				bg_remove_autonomy_acceptance_modifier_effect = yes
+			}
+		}
+	}
+	ai_chance = { value = 0 }
+}

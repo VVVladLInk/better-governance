@@ -1,0 +1,13 @@
+﻿character_role_bg_governor = {
+	texture = "gfx/interface/icons/character_role_icons/executive.dds"
+	# politician 类型：长官进入人物统计的政客列，并可成为政党领袖候选。
+	type = politician
+	priority = 1
+	spawn_characters_to_pool = no
+	character_modifier = {
+		character_prominence_add = 5
+	}
+	character_background = {
+		texture = "gfx/interface/character_panel/backgrounds/char_role_executive.dds"
+	}
+}

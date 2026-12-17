@@ -1,0 +1,554 @@
+﻿# 大清：1836 年（道光十六年）各省总督 / 巡抚。
+# 参数：姓名键、年龄、文化/宗教/IG/意识形态/特质、家乡州区域、首府州区域。
+# Root = country。
+
+bg_apply_historical_governor_china_effect = {
+	# 不设全局防重标记：本效果完全幂等（已有长官的州会被跳过）。
+	c:CHI ?= {
+		debug_log = "bg hist china begin"
+		# 清退原版开局自动生成的非历史政治家，避免人物列表臃肿。
+		# 保留历史人物、在任地方长官、统治者与继承人。
+		every_scope_character = {
+			limit = {
+				is_historical = no
+				has_role_of_type = politician
+				is_character_alive = yes
+				NOT = { has_variable = bg_governor_state }
+				is_ruler_of_own_country = no
+				is_heir_of_own_country = no
+			}
+			retire_character = yes
+		}
+		# ==== 总督 ====
+		# 直隶总督 琦善（原版开局已有此人，优先复用）
+		bg_historical_governor_CHI_qishan_effect = yes
+		bg_historical_attach_region_effect = { SEAT = s:STATE_BEIJING CENTER = s:STATE_ZHILI }
+		# 两江总督 陶澍（湖南安化人，驻江宁）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_shu LAST = bg_name_tao AGE = 57
+			CULTURE = cu:han RELIGION = rel:confucian IG = ig_intelligentsia IDEOLOGY = ideology_moderate TRAIT = master_bureaucrat
+			HOME = STATE_HUNAN SEAT = s:STATE_NANJING
+		}
+		# 陶澍：经世改革，额外加挂“雄心勃勃”。
+		if = {
+			limit = { exists = scope:bg_new_governor }
+			scope:bg_new_governor = {
+				if = { limit = { NOT = { has_trait = ambitious } } add_trait = ambitious }
+			}
+			every_scope_state = {
+				limit = { var:bg_governor ?= scope:bg_new_governor }
+				bg_refresh_governor_trait_modifiers_effect = yes
+			}
+		}
+		# 两广总督 邓廷桢（江苏江宁人，驻广州）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_tingzhen LAST = Deng AGE = 60
+			CULTURE = cu:han RELIGION = rel:confucian IG = ig_intelligentsia IDEOLOGY = ideology_traditionalist TRAIT = persistent
+			HOME = STATE_NANJING SEAT = s:STATE_GUANGDONG
+		}
+		# 邓廷桢：由“体面”改为“执着”，并加挂“雄心勃勃”替换原先随机出现的“易怒”。
+		if = {
+			limit = { exists = scope:bg_new_governor }
+			scope:bg_new_governor = {
+				if = { limit = { has_trait = wrathful } remove_trait = wrathful }
+				if = { limit = { NOT = { has_trait = ambitious } } add_trait = ambitious }
+			}
+			every_scope_state = {
+				limit = { var:bg_governor ?= scope:bg_new_governor }
+				bg_refresh_governor_trait_modifiers_effect = yes
+			}
+		}
+		# 湖广总督 讷尔经额（满洲正白旗，驻武昌）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_narjingge LAST = bg_name_feimo AGE = 52
+			CULTURE = cu:manchu RELIGION = rel:confucian IG = ig_landowners IDEOLOGY = ideology_traditionalist TRAIT = cautious
+			HOME = STATE_BEIJING SEAT = s:STATE_EASTERN_HUBEI
+		}
+		# 闽浙总督 程祖洛（安徽歙县人，驻福州）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_zuluo LAST = Cheng AGE = 62
+			CULTURE = cu:han RELIGION = rel:confucian IG = ig_landowners IDEOLOGY = ideology_traditionalist TRAIT = meticulous
+			HOME = STATE_SOUTHERN_ANHUI SEAT = s:STATE_FUJIAN
+		}
+		# 四川总督 鄂山（满洲，兼巡抚，辖四川与重庆）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_eshan LAST = Borjigin AGE = 58
+			CULTURE = cu:manchu RELIGION = rel:confucian IG = ig_landowners IDEOLOGY = ideology_traditionalist TRAIT = cautious
+			HOME = STATE_BEIJING SEAT = s:STATE_SICHUAN
+		}
+		bg_historical_attach_region_effect = { SEAT = s:STATE_CHONGQING CENTER = s:STATE_SICHUAN }
+		# 陕甘总督 瑚松额（满洲，辖甘肃与宁夏）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_husonge LAST = bg_name_heseri AGE = 58
+			CULTURE = cu:manchu RELIGION = rel:confucian IG = ig_landowners IDEOLOGY = ideology_traditionalist TRAIT = brave
+			HOME = STATE_BEIJING SEAT = s:STATE_GANSU
+		}
+		bg_historical_attach_region_effect = { SEAT = s:STATE_NINGXIA CENTER = s:STATE_GANSU }
+		# 云贵总督 伊里布（宗室，满洲镶黄旗，驻昆明）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_yilibu LAST = Aisin_Gioro AGE = 64
+			CULTURE = cu:manchu RELIGION = rel:confucian IG = ig_landowners IDEOLOGY = ideology_traditionalist TRAIT = experienced_political_operator
+			HOME = STATE_BEIJING SEAT = s:STATE_YUNNAN
+		}
+
+		# ==== 边疆 ====
+		# 伊犁将军 布彦泰（新疆：伊犁、准噶尔、塔里木/天山、大清吉尔吉斯；驻伊犁惠远城）
+		bg_historical_governor_CHI_buyantai_effect = yes
+		bg_historical_attach_region_effect = { SEAT = s:STATE_DZUNGARIA CENTER = s:STATE_JETISY }
+		bg_historical_attach_region_effect = { SEAT = s:STATE_TIANSHAN CENTER = s:STATE_JETISY }
+		bg_historical_attach_region_effect = { SEAT = s:STATE_KIRGHIZIA CENTER = s:STATE_JETISY }
+		# 乌里雅苏台将军 乐善（外蒙古西部：乌里雅苏台、科布多/阿尔泰、唐努乌梁海）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_leshan LAST = bg_name_niohuru AGE = 55
+			CULTURE = cu:manchu RELIGION = rel:confucian IG = ig_armed_forces IDEOLOGY = ideology_traditionalist TRAIT = direct
+			HOME = STATE_BEIJING SEAT = s:STATE_ULIASTAI
+		}
+		bg_historical_attach_region_effect = { SEAT = s:STATE_ALTAI CENTER = s:STATE_ULIASTAI }
+		bg_historical_attach_region_effect = { SEAT = s:STATE_TUVA CENTER = s:STATE_ULIASTAI }
+		# 绥远将军 彦德（内蒙古：绥远/兴安岭、阿拉善）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_yande LAST = bg_name_niohuru AGE = 58
+			CULTURE = cu:manchu RELIGION = rel:confucian IG = ig_armed_forces IDEOLOGY = ideology_traditionalist TRAIT = cautious
+			HOME = STATE_BEIJING SEAT = s:STATE_HINGGAN
+		}
+		bg_historical_attach_region_effect = { SEAT = s:STATE_ALXA CENTER = s:STATE_HINGGAN }
+		# 库伦办事大臣 车伦多尔济（外蒙古东部：库伦）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_chelundorji LAST = Borjigin AGE = 50
+			CULTURE = cu:mongol RELIGION = rel:gelugpa IG = ig_landowners IDEOLOGY = ideology_traditionalist TRAIT = tactful
+			HOME = STATE_URGA SEAT = s:STATE_URGA
+		}
+
+		# ==== 东北三将军（军府） ====
+		# 盛京将军 奕经（宗室；原版 1836 年已有此人，复用而非新建）
+		bg_historical_governor_CHI_yijing_effect = yes
+		# 吉林将军 祥康（宗室；辖吉林、宁古塔与外满洲）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_xiangkang LAST = Aisin_Gioro AGE = 52
+			CULTURE = cu:manchu RELIGION = rel:confucian IG = ig_armed_forces IDEOLOGY = ideology_traditionalist TRAIT = cautious
+			HOME = STATE_BEIJING SEAT = s:STATE_SOUTHERN_MANCHURIA
+		}
+		bg_historical_attach_region_effect = { SEAT = s:STATE_OUTER_MANCHURIA CENTER = s:STATE_SOUTHERN_MANCHURIA }
+		# 黑龙江将军 哈丰阿（富察氏，满洲镶黄旗；辖齐齐哈尔与黑龙江上游）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_hafenga LAST = bg_name_fuca AGE = 64
+			CULTURE = cu:manchu RELIGION = rel:confucian IG = ig_armed_forces IDEOLOGY = ideology_traditionalist TRAIT = brave
+			HOME = STATE_BEIJING SEAT = s:STATE_NORTHERN_MANCHURIA
+		}
+		bg_historical_attach_region_effect = { SEAT = s:STATE_AMUR CENTER = s:STATE_NORTHERN_MANCHURIA }
+		# 三将军辖区为军府：地方军事官僚制（与伊犁、乌里雅苏台一致）。
+		every_scope_state = {
+			limit = {
+				OR = {
+					state_region = s:STATE_SHENGJING
+					state_region = s:STATE_SOUTHERN_MANCHURIA
+					state_region = s:STATE_NORTHERN_MANCHURIA
+				}
+				has_variable = bg_governor_primary
+			}
+			bg_apply_historical_military_governorate_effect = yes
+		}
+
+		# ==== 巡抚 ====
+		# 山东巡抚 钟祥（满洲）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_zhongxiang LAST = bg_name_niohuru AGE = 56
+			CULTURE = cu:manchu RELIGION = rel:confucian IG = ig_landowners IDEOLOGY = ideology_traditionalist TRAIT = persistent
+			HOME = STATE_BEIJING SEAT = s:STATE_SHANDONG
+		}
+		# 山西巡抚 申启贤
+		bg_historical_governor_effect = {
+			FIRST = bg_name_qixian LAST = bg_name_shen AGE = 58
+			CULTURE = cu:han RELIGION = rel:confucian IG = ig_landowners IDEOLOGY = ideology_traditionalist TRAIT = meticulous
+			HOME = STATE_SHANXI SEAT = s:STATE_SHANXI
+		}
+		# 河南巡抚 桂良（满洲正红旗）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_guiliang LAST = bg_name_guwalgiya AGE = 51
+			CULTURE = cu:manchu RELIGION = rel:confucian IG = ig_landowners IDEOLOGY = ideology_moderate TRAIT = tactful
+			HOME = STATE_BEIJING SEAT = s:STATE_HENAN
+		}
+		# 江苏巡抚 林则徐（福建侯官人，原版开局已有此人，优先复用；辖江苏与苏州）
+		bg_historical_governor_CHI_lin_zexu_effect = yes
+		bg_historical_attach_region_effect = { SEAT = s:STATE_SUZHOU CENTER = s:STATE_JIANGSU }
+		# 安徽巡抚 色卜星额（蒙古/满洲，辖江南、江北）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_sebxingge LAST = Borjigin AGE = 56
+			CULTURE = cu:manchu RELIGION = rel:confucian IG = ig_landowners IDEOLOGY = ideology_traditionalist TRAIT = reserved
+			HOME = STATE_BEIJING SEAT = s:STATE_SOUTHERN_ANHUI
+		}
+		bg_historical_attach_region_effect = { SEAT = s:STATE_NORTHERN_ANHUI CENTER = s:STATE_SOUTHERN_ANHUI }
+		# 江西巡抚 周之琦（河南祥符人）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_zhiqi LAST = Zhou AGE = 54
+			CULTURE = cu:han RELIGION = rel:confucian IG = ig_intelligentsia IDEOLOGY = ideology_moderate TRAIT = literary
+			HOME = STATE_HENAN SEAT = s:STATE_JIANGXI
+		}
+		# 浙江巡抚 乌尔恭额（满洲）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_urgungge LAST = bg_name_niohuru AGE = 56
+			CULTURE = cu:manchu RELIGION = rel:confucian IG = ig_landowners IDEOLOGY = ideology_traditionalist TRAIT = inept
+			HOME = STATE_BEIJING SEAT = s:STATE_ZHEJIANG
+		}
+		# 福建巡抚 魏元烺（台湾尚属福建，驻台）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_yuanlang LAST = bg_name_wei AGE = 57
+			CULTURE = cu:han RELIGION = rel:confucian IG = ig_landowners IDEOLOGY = ideology_traditionalist TRAIT = direct
+			HOME = STATE_ZHILI SEAT = s:STATE_FORMOSA
+		}
+		# 湖北巡抚 尹济源（山东）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_jiyuan LAST = bg_name_yin AGE = 58
+			CULTURE = cu:han RELIGION = rel:confucian IG = ig_landowners IDEOLOGY = ideology_traditionalist TRAIT = compliant
+			HOME = STATE_SHANDONG SEAT = s:STATE_WESTERN_HUBEI
+		}
+		# 湖南巡抚 吴荣光（广东南海人）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_rongguang LAST = Wu AGE = 63
+			CULTURE = cu:han RELIGION = rel:confucian IG = ig_intelligentsia IDEOLOGY = ideology_traditionalist TRAIT = erudite
+			HOME = STATE_GUANGDONG SEAT = s:STATE_HUNAN
+		}
+		# 广东巡抚 祁贡（山西高平人，驻韶州，广州归总督）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_gong LAST = bg_name_qi AGE = 59
+			CULTURE = cu:han RELIGION = rel:confucian IG = ig_landowners IDEOLOGY = ideology_traditionalist TRAIT = cautious
+			HOME = STATE_SHANXI SEAT = s:STATE_SHAOZHOU
+		}
+		# 广西巡抚 惠吉（满洲）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_huiji LAST = bg_name_niohuru AGE = 56
+			CULTURE = cu:manchu RELIGION = rel:confucian IG = ig_landowners IDEOLOGY = ideology_traditionalist TRAIT = cautious
+			HOME = STATE_BEIJING SEAT = s:STATE_GUANGXI
+		}
+		# 陕西巡抚 史谱
+		bg_historical_governor_effect = {
+			FIRST = bg_name_pu LAST = bg_name_shi AGE = 56
+			CULTURE = cu:han RELIGION = rel:confucian IG = ig_landowners IDEOLOGY = ideology_traditionalist TRAIT = reserved
+			HOME = STATE_XIAN SEAT = s:STATE_XIAN
+		}
+		# 贵州巡抚 裕泰（满洲）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_yutai LAST = bg_name_niohuru AGE = 56
+			CULTURE = cu:manchu RELIGION = rel:confucian IG = ig_landowners IDEOLOGY = ideology_traditionalist TRAIT = persistent
+			HOME = STATE_BEIJING SEAT = s:STATE_GUIZHOU
+		}
+		# 云南巡抚与云贵总督同驻昆明，不重复设置。
+	}
+}
+
+# 直隶总督 琦善：原版 1836 年已作为八旗将领存在，优先复用而非新建。
+bg_historical_governor_CHI_qishan_effect = {
+	ordered_scope_character = {
+		limit = {
+			has_role_of_type = general
+			culture = cu:mongol
+			religion = rel:gelugpa
+			NOT = { has_variable = bg_governor_state }
+		}
+		position = 0
+		check_range_bounds = no
+		save_scope_as = bg_new_governor
+	}
+	ordered_scope_state = {
+		limit = {
+			state_region = s:STATE_ZHILI
+			NOT = { has_variable = bg_governor }
+		}
+		order_by = state_population
+		position = 0
+		check_range_bounds = no
+		save_scope_as = bg_hist_center
+	}
+	if = {
+		limit = {
+			exists = scope:bg_new_governor
+			exists = scope:bg_hist_center
+		}
+		debug_log = "bg hist qishan reuse"
+		scope:bg_hist_center = {
+			bg_assign_existing_governor_effect = yes
+		}
+	}
+	else = {
+		# 原版角色缺失时直接创建，保证直隶仍有历史长官。
+		bg_historical_governor_effect = {
+			FIRST = Qishan LAST = Borjigin AGE = 46
+			CULTURE = cu:manchu RELIGION = rel:confucian IG = ig_landowners IDEOLOGY = ideology_traditionalist TRAIT = cautious
+			HOME = STATE_BEIJING SEAT = s:STATE_ZHILI
+		}
+	}
+}
+
+# 伊犁将军 布彦泰：原版 1836 年已作为八旗将领存在，复用并修正特质（易怒改为雄心勃勃）。
+bg_historical_governor_CHI_buyantai_effect = {
+	ordered_scope_character = {
+		limit = {
+			has_template = CHI_buyantai_yanzha
+			NOT = { has_variable = bg_governor_state }
+		}
+		position = 0
+		check_range_bounds = no
+		save_scope_as = bg_new_governor
+	}
+	ordered_scope_state = {
+		limit = {
+			state_region = s:STATE_JETISY
+			NOT = { has_variable = bg_governor }
+		}
+		order_by = state_population
+		position = 0
+		check_range_bounds = no
+		save_scope_as = bg_hist_center
+	}
+	if = {
+		limit = {
+			exists = scope:bg_new_governor
+			exists = scope:bg_hist_center
+		}
+		debug_log = "bg hist buyantai reuse"
+		scope:bg_new_governor = {
+			if = { limit = { has_trait = wrathful } remove_trait = wrathful }
+			if = { limit = { NOT = { has_trait = ambitious } } add_trait = ambitious }
+			owner = {
+				ig:ig_armed_forces ?= { save_scope_as = bg_buyantai_ig }
+			}
+			if = {
+				limit = { exists = scope:bg_buyantai_ig }
+				set_interest_group = scope:bg_buyantai_ig
+			}
+		}
+		scope:bg_hist_center = {
+			bg_assign_existing_governor_effect = yes
+		}
+		c:CHI ?= {
+			every_scope_state = {
+				limit = { var:bg_governor ?= scope:bg_new_governor }
+				bg_refresh_governor_trait_modifiers_effect = yes
+			}
+		}
+	}
+	else = {
+		# 原版角色缺失时直接创建，保证伊犁仍有历史长官。
+		bg_historical_governor_effect = {
+			FIRST = Buyantai LAST = Yanzha AGE = 45
+			CULTURE = cu:manchu RELIGION = rel:confucian IG = ig_armed_forces IDEOLOGY = ideology_moderate TRAIT = basic_colonial_administrator
+			HOME = STATE_BEIJING SEAT = s:STATE_JETISY
+		}
+		scope:bg_new_governor ?= {
+			if = { limit = { NOT = { has_trait = ambitious } } add_trait = ambitious }
+		}
+		c:CHI ?= {
+			every_scope_state = {
+				limit = { var:bg_governor ?= scope:bg_new_governor }
+				bg_refresh_governor_trait_modifiers_effect = yes
+			}
+		}
+	}
+}
+
+# 盛京将军 奕经：原版 1836 年已作为宗室将领存在，复用而非新建。
+bg_historical_governor_CHI_yijing_effect = {
+	ordered_scope_character = {
+		limit = {
+			has_template = CHI_yijing_aisin_gioro
+			NOT = { has_variable = bg_governor_state }
+		}
+		position = 0
+		check_range_bounds = no
+		save_scope_as = bg_new_governor
+	}
+	ordered_scope_state = {
+		limit = {
+			state_region = s:STATE_SHENGJING
+			NOT = { has_variable = bg_governor }
+		}
+		order_by = state_population
+		position = 0
+		check_range_bounds = no
+		save_scope_as = bg_hist_center
+	}
+	if = {
+		limit = {
+			exists = scope:bg_new_governor
+			exists = scope:bg_hist_center
+		}
+		debug_log = "bg hist yijing reuse"
+		scope:bg_new_governor = {
+			# 军府长官：归入军队集团。
+			owner = {
+				ig:ig_armed_forces ?= { save_scope_as = bg_yijing_ig }
+			}
+			if = {
+				limit = { exists = scope:bg_yijing_ig }
+				set_interest_group = scope:bg_yijing_ig
+			}
+			if = { limit = { NOT = { has_trait = direct } } add_trait = direct }
+		}
+		scope:bg_hist_center = {
+			bg_assign_existing_governor_effect = yes
+		}
+	}
+	else = {
+		# 原版角色缺失时直接创建，保证盛京仍有历史长官。
+		bg_historical_governor_effect = {
+			FIRST = bg_name_yijing LAST = Aisin_Gioro AGE = 45
+			CULTURE = cu:manchu RELIGION = rel:confucian IG = ig_armed_forces IDEOLOGY = ideology_traditionalist TRAIT = direct
+			HOME = STATE_BEIJING SEAT = s:STATE_SHENGJING
+		}
+	}
+}
+
+# 江苏巡抚 林则徐：同样复用原版角色（其小资产阶级领袖身份保留）。
+bg_historical_governor_CHI_lin_zexu_effect = {
+	ordered_scope_character = {
+		limit = {
+			has_template = CHI_zexu_lin
+			NOT = { has_variable = bg_governor_state }
+		}
+		position = 0
+		check_range_bounds = no
+		save_scope_as = bg_new_governor
+	}
+	ordered_scope_state = {
+		limit = {
+			state_region = s:STATE_JIANGSU
+		}
+		order_by = state_population
+		position = 0
+		check_range_bounds = no
+		save_scope_as = bg_hist_center
+	}
+	if = {
+		limit = {
+			exists = scope:bg_new_governor
+			exists = scope:bg_hist_center
+		}
+		debug_log = "bg hist lin reuse"
+		scope:bg_hist_center = {
+			bg_assign_existing_governor_effect = yes
+		}
+	}
+	else = {
+		# 原版角色缺失时直接创建，保证江苏仍有历史长官。
+		bg_historical_governor_effect = {
+			FIRST = Zexu LAST = Lin AGE = 51
+			CULTURE = cu:han RELIGION = rel:confucian IG = ig_petty_bourgeoisie IDEOLOGY = ideology_traditionalist TRAIT = master_bureaucrat
+			HOME = STATE_FUJIAN SEAT = s:STATE_JIANGSU
+		}
+	}
+}
+
+# 西藏长官强制自愈：init 的最后一步执行（民族自治区设置之后）。
+# 先恢复楚臣嘉措的"西藏统治者"身份（国籍西藏 + ruler），再检查拉萨长官是否为其本人；
+# 不是（存活+藏族+格鲁派）则清空西藏辖区全部长官引用并重装——保证其 IG
+# （金刚乘佛教僧侣）与头衔（西藏的统治者）走西藏显示。
+bg_enforce_tibet_governor_effect = {
+	# 身份恢复：国籍保持西藏、统治者身份不丢。
+	# 西藏已被大清吞并时 c:TIB 不存在，直接 transfer 会报
+	# "Can't transfer to an invalid country"，故先校验目标国家存在。
+	scope:bg_tibet_ruler ?= {
+		if = {
+			limit = { exists = c:TIB }
+			transfer_character = c:TIB
+			set_character_as_ruler = yes
+		}
+	}
+	c:CHI ?= {
+		ordered_scope_state = {
+			limit = { state_region = s:STATE_LHASA }
+			order_by = state_population
+			position = 0
+			check_range_bounds = no
+			save_scope_as = bg_hist_center
+		}
+	}
+	if = {
+		limit = {
+			exists = scope:bg_hist_center
+			scope:bg_hist_center = {
+				NOT = {
+					var:bg_governor ?= {
+						AND = {
+							is_character_alive = yes
+							culture = cu:tibetan
+							religion = rel:gelugpa
+						}
+					}
+				}
+			}
+		}
+		debug_log = "bg tibet enforce reinstall"
+		scope:bg_hist_center = {
+			bg_remove_current_governor_effect = yes
+		}
+		c:CHI ?= {
+			every_scope_state = {
+				limit = {
+					OR = {
+						state_region = s:STATE_LHASA
+						state_region = s:STATE_NGARI
+						state_region = s:STATE_EASTERN_HIMALAYAS
+					}
+				}
+				bg_clear_governor_trait_modifiers_effect = yes
+				remove_variable = bg_governor
+				remove_variable = bg_governor_primary_state
+				remove_variable = bg_governor_primary
+				remove_variable = bg_governor_heir
+				remove_variable = bg_governor_term
+				remove_variable = bg_governor_elected_serving
+				remove_variable = bg_governor_pending
+			}
+		}
+		# 重装：楚臣嘉措（ruler scope 优先，缺失则创建并转归西藏）。
+		if = {
+			limit = {
+				exists = scope:bg_tibet_ruler
+				scope:bg_tibet_ruler = { is_character_alive = yes }
+			}
+			scope:bg_tibet_ruler = { save_scope_as = bg_new_governor }
+		}
+		else = {
+			c:CHI ?= {
+				create_character = {
+					first_name = Tsultrim
+					last_name = Gyatso
+					historical = yes
+					female = no
+					age = 20
+					culture = cu:tibetan
+					religion = rel:gelugpa
+					interest_group = ig_devout
+					ideology = ideology_theocrat
+					home_region = STATE_LHASA
+					on_created = {
+						add_trait = cautious
+					}
+					save_scope_as = bg_new_governor
+				}
+			}
+			scope:bg_new_governor = {
+				transfer_character = c:TIB
+				set_character_as_ruler = yes
+			}
+		}
+		scope:bg_hist_center = {
+			bg_assign_existing_governor_effect = yes
+		}
+		c:CHI ?= {
+			bg_historical_attach_region_effect = { SEAT = s:STATE_NGARI CENTER = s:STATE_LHASA }
+			bg_historical_attach_region_effect = { SEAT = s:STATE_EASTERN_HIMALAYAS CENTER = s:STATE_LHASA }
+		}
+	}
+	else = {
+		debug_log = "bg tibet enforce ok"
+	}
+	# 把现任长官写入国家变量，供西藏事务日志的角色 widget 显示。
+	# TODO：运行期长官换届/死亡时同步更新该变量。
+	c:CHI ?= {
+		set_variable = {
+			name = bg_tibet_governor_char
+			value = scope:bg_hist_center.var:bg_governor
+		}
+	}
+}

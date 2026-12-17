@@ -1,0 +1,134 @@
+﻿# 地区事务：两条通用进度条。所有数值均为每月变化量。
+# 数值由 bg_regional_refresh_effect 预先写入国家变量，这里只读，避免文化作用域问题。
+
+# 自治诉求：越高越接近获得自治。
+bg_regional_autonomy_bar = {
+	name = "bg_regional_autonomy_bar"
+	desc = "bg_regional_autonomy_bar"
+
+	default = yes
+
+	start_value = 10
+	min_value = 0
+	max_value = 100
+
+	monthly_progress = {
+		# 文化接纳度：(50 - 接纳度) / 50，范围 -1 至 +1。
+		add = {
+			desc = "bg_regional_monthly_acceptance"
+			value = 50
+			subtract = var:bg_regional_acceptance
+			divide = 50
+			max = 1
+			min = -1
+		}
+
+		# 本族少数派运动支持度：每 100% +0.50。
+		add = {
+			desc = "bg_regional_monthly_support"
+			value = var:bg_regional_support
+			multiply = 0.50
+		}
+
+		# 本族人士任地方长官：-0.30；否则 +0.30。
+		progress_condition = {
+			limit = { var:bg_regional_local_governor = 1 }
+			add = {
+				desc = "bg_regional_monthly_local_governor"
+				value = -0.30
+			}
+		}
+		progress_condition = {
+			limit = { var:bg_regional_local_governor = 0 }
+			add = {
+				desc = "bg_regional_monthly_no_local_governor"
+				value = 0.30
+			}
+		}
+
+		# 已设立民族自治区：-1.00。
+		progress_condition = {
+			limit = { var:bg_regional_autonomy = 1 }
+			add = {
+				desc = "bg_regional_monthly_autonomy"
+				value = -1.00
+			}
+		}
+
+		# 合法性：(合法性 - 50) / 100，范围 -0.50 至 +0.50。
+		add = {
+			desc = "bg_regional_monthly_legitimacy"
+			value = legitimacy
+			subtract = 50
+			divide = 100
+			max = 0.50
+			min = -0.50
+		}
+	}
+}
+
+# 离心倾向：越高越接近脱离。
+bg_regional_unrest_bar = {
+	name = "bg_regional_unrest_bar"
+	desc = "bg_regional_unrest_bar"
+
+	default_bad = yes
+
+	start_value = 20
+	min_value = 0
+	max_value = 100
+
+	monthly_progress = {
+		# 文化接纳度：(50 - 接纳度) / 50 × 0.8，范围 -0.8 至 +0.8。
+		add = {
+			desc = "bg_regional_monthly_acceptance"
+			value = 50
+			subtract = var:bg_regional_acceptance
+			divide = 50
+			multiply = 0.8
+			max = 0.8
+			min = -0.8
+		}
+
+		# 本族少数派运动支持度：每 100% +0.80。
+		add = {
+			desc = "bg_regional_monthly_support"
+			value = var:bg_regional_support
+			multiply = 0.80
+		}
+
+		# 本族人士任地方长官：-0.40；否则 +0.40。
+		progress_condition = {
+			limit = { var:bg_regional_local_governor = 1 }
+			add = {
+				desc = "bg_regional_monthly_local_governor"
+				value = -0.40
+			}
+		}
+		progress_condition = {
+			limit = { var:bg_regional_local_governor = 0 }
+			add = {
+				desc = "bg_regional_monthly_no_local_governor"
+				value = 0.40
+			}
+		}
+
+		# 已设立民族自治区：-0.80。
+		progress_condition = {
+			limit = { var:bg_regional_autonomy = 1 }
+			add = {
+				desc = "bg_regional_monthly_autonomy"
+				value = -0.80
+			}
+		}
+
+		# 该文化已无活跃运动：-0.50。
+		progress_condition = {
+			limit = { var:bg_regional_support < 0.01 }
+			add = {
+				desc = "bg_regional_monthly_no_movement"
+				value = -0.50
+			}
+		}
+	}
+}

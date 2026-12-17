@@ -1,0 +1,89 @@
+﻿# 「选举间隔」日志：问责 vs 治理 对抗式进度条（仿「不忠的地方」中央—地方条）。
+# 左端=问责（民众要求更频繁选举），右端=治理（精英要求更长施政周期）。
+# 两股相反的月度力量推拉：问责力量向左、治理力量向右；净方向储存在 swing，
+# 到 0/100 极限时由 JE 月度 pulse 自动改变间隔并翻转 swing 回摆。
+bg_election_accountability_bar = {
+	name = "bg_election_accountability_bar"
+	desc = "bg_election_accountability_bar_accountability_desc"
+	second_desc = "bg_election_accountability_bar_governance_desc"
+
+	left_icon = "gfx/interface/icons/generic_icons/population_radical.dds"
+	right_icon = "gfx/interface/icons/generic_icons/government_building_icon.dds"
+
+	progress_texture = "gfx/interface/progressbar/progressbar_green.dds"
+	background_texture = "gfx/interface/progressbar/progressbar_bad.dds"
+	glow_texture = "gfx/interface/progressbar/progressbar_green_glow.dds"
+	glow_line_texture = "gfx/interface/progressbar/progressbar_green_glow_line.dds"
+	marker = yes
+
+	start_value = 50
+	min_value = 0
+	max_value = 100
+
+	monthly_progress = {
+		# 净钟摆：swing 为 +N 往治理端 / -N 往问责端（自动改变后翻转，形成回摆）。
+		progress_condition = {
+			limit = { has_variable = bg_election_swing }
+			add = {
+				desc = "bg_election_monthly_swing"
+				value = var:bg_election_swing
+			}
+		}
+
+		# 问责力量（把条推向 0）：政府合法性越低，民众问责诉求越强。
+		add = {
+			desc = "bg_election_monthly_accountability"
+			value = 50
+			subtract = legitimacy
+			divide = 100
+			multiply = 2.00
+			max = 1.00
+			min = -1.00
+		}
+
+		# 激进派比例越高，问责/变革诉求越强（推向 0）。
+		add = {
+			desc = "bg_election_monthly_radicals"
+			value = radical_fraction
+			multiply = -2.00
+			max = 0
+			min = -1.00
+		}
+
+		# 治理力量（把条推向 100）：有强势内务机构，政府倾向延长周期。
+		progress_condition = {
+			limit = { has_institution = institution_home_affairs }
+			add = {
+				desc = "bg_election_monthly_home_affairs"
+				value = "institution_investment_level(institution_home_affairs)"
+				subtract = 3
+				multiply = 0.30
+			}
+		}
+
+		# 权威力充裕（治理端）：权威越足，政府越有底气维持长周期。
+		progress_condition = {
+			limit = { authority >= 100 }
+			add = {
+				desc = "bg_election_monthly_authority_high"
+				value = authority
+				subtract = 100
+				divide = 500
+				max = 0.30
+			}
+		}
+
+		# 权威力枯竭（问责端）：无力施政时，民众要求更频繁问责。
+		progress_condition = {
+			limit = { authority < 100 }
+			add = {
+				desc = "bg_election_monthly_authority_low"
+				value = authority
+				subtract = 100
+				divide = 300
+				max = 0
+				min = -0.30
+			}
+		}
+	}
+}

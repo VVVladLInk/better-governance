@@ -1,0 +1,283 @@
+﻿# 选举间隔修正案：结构参照本体 amendment_tradition_of_free_elections。
+# 刻意不设 parent（上位法）：parent 只决定各 IG 对该修正案的态度，并让 scope:approval 生效；
+# 没有 parent，本修正案就是一个纯粹的"脚本挂载"修正案，不隶属任何上位法。
+# possible=always=yes（由脚本 add_amendment 控制），效果全在 modifier 块。
+# 2 年一届选举间隔。
+amendment_bg_election_term_2 = {
+
+	allowed_laws = {
+		law_oligarchy
+		law_landed_voting
+		law_wealth_voting
+		law_census_voting
+		law_universal_suffrage
+		law_labour_suffrage
+		law_single_party_state
+	}
+
+	modifier = {
+	country_legitimacy_base_add = 10
+	country_opposition_ig_approval_add = 15
+	country_bureaucracy_investment_cost_factor_mult = 0.20
+	state_radicals_from_political_movements_mult = -0.20
+	}
+
+	possible = {
+		always = yes
+	}
+
+	can_repeal = {
+		# 间隔档位由脚本/事件独占管理，禁止在界面上废除（废除会让间隔变量与效果脱节）。
+		always = no
+	}
+
+	ai_will_revoke = {
+		always = no
+	}
+
+	would_sponsor = {
+		# 无上位法，利益集团不会自发提出此修正案；只能由脚本/事件添加。
+		always = no
+	}
+
+	amendment_activism_multiplier = 0.25
+}
+
+# 3 年一届选举间隔。
+amendment_bg_election_term_3 = {
+
+	allowed_laws = {
+		law_oligarchy
+		law_landed_voting
+		law_wealth_voting
+		law_census_voting
+		law_universal_suffrage
+		law_labour_suffrage
+		law_single_party_state
+	}
+
+	modifier = {
+	country_legitimacy_base_add = 7
+	country_opposition_ig_approval_add = 10
+	country_bureaucracy_investment_cost_factor_mult = 0.12
+	state_radicals_from_political_movements_mult = -0.12
+	}
+
+	possible = {
+		always = yes
+	}
+
+	can_repeal = {
+		# 间隔档位由脚本/事件独占管理，禁止在界面上废除（废除会让间隔变量与效果脱节）。
+		always = no
+	}
+
+	ai_will_revoke = {
+		always = no
+	}
+
+	would_sponsor = {
+		# 无上位法，利益集团不会自发提出此修正案；只能由脚本/事件添加。
+		always = no
+	}
+
+	amendment_activism_multiplier = 0.25
+}
+
+# 4 年一届选举间隔。
+amendment_bg_election_term_4 = {
+
+	allowed_laws = {
+		law_oligarchy
+		law_landed_voting
+		law_wealth_voting
+		law_census_voting
+		law_universal_suffrage
+		law_labour_suffrage
+		law_single_party_state
+	}
+
+	modifier = {
+	country_legitimacy_base_add = 4
+	country_opposition_ig_approval_add = 5
+	country_bureaucracy_investment_cost_factor_mult = 0.06
+	state_radicals_from_political_movements_mult = -0.06
+	}
+
+	possible = {
+		always = yes
+	}
+
+	can_repeal = {
+		# 间隔档位由脚本/事件独占管理，禁止在界面上废除（废除会让间隔变量与效果脱节）。
+		always = no
+	}
+
+	ai_will_revoke = {
+		always = no
+	}
+
+	would_sponsor = {
+		# 无上位法，利益集团不会自发提出此修正案；只能由脚本/事件添加。
+		always = no
+	}
+
+	amendment_activism_multiplier = 0.25
+}
+
+# 5 年一届选举间隔。
+amendment_bg_election_term_5 = {
+
+	allowed_laws = {
+		law_oligarchy
+		law_landed_voting
+		law_wealth_voting
+		law_census_voting
+		law_universal_suffrage
+		law_labour_suffrage
+		law_single_party_state
+	}
+
+	possible = {
+		always = yes
+	}
+
+	can_repeal = {
+		# 间隔档位由脚本/事件独占管理，禁止在界面上废除（废除会让间隔变量与效果脱节）。
+		always = no
+	}
+
+	ai_will_revoke = {
+		always = no
+	}
+
+	would_sponsor = {
+		# 无上位法，利益集团不会自发提出此修正案；只能由脚本/事件添加。
+		always = no
+	}
+
+	amendment_activism_multiplier = 0.25
+}
+
+# 6 年一届选举间隔。
+amendment_bg_election_term_6 = {
+
+	allowed_laws = {
+		law_oligarchy
+		law_landed_voting
+		law_wealth_voting
+		law_census_voting
+		law_universal_suffrage
+		law_labour_suffrage
+		law_single_party_state
+	}
+
+	modifier = {
+	country_authority_mult = 0.08
+	country_institution_size_change_speed_mult = 0.15
+	country_revolution_clock_time_add = 0.05
+	state_radicals_from_political_movements_mult = 0.06
+	}
+
+	possible = {
+		always = yes
+	}
+
+	can_repeal = {
+		# 间隔档位由脚本/事件独占管理，禁止在界面上废除（废除会让间隔变量与效果脱节）。
+		always = no
+	}
+
+	ai_will_revoke = {
+		always = no
+	}
+
+	would_sponsor = {
+		# 无上位法，利益集团不会自发提出此修正案；只能由脚本/事件添加。
+		always = no
+	}
+
+	amendment_activism_multiplier = 0.25
+}
+
+# 7 年一届选举间隔。
+amendment_bg_election_term_7 = {
+
+	allowed_laws = {
+		law_oligarchy
+		law_landed_voting
+		law_wealth_voting
+		law_census_voting
+		law_universal_suffrage
+		law_labour_suffrage
+		law_single_party_state
+	}
+
+	modifier = {
+	country_authority_mult = 0.15
+	country_institution_size_change_speed_mult = 0.30
+	country_revolution_clock_time_add = 0.10
+	state_radicals_from_political_movements_mult = 0.12
+	}
+
+	possible = {
+		always = yes
+	}
+
+	can_repeal = {
+		# 间隔档位由脚本/事件独占管理，禁止在界面上废除（废除会让间隔变量与效果脱节）。
+		always = no
+	}
+
+	ai_will_revoke = {
+		always = no
+	}
+
+	would_sponsor = {
+		# 无上位法，利益集团不会自发提出此修正案；只能由脚本/事件添加。
+		always = no
+	}
+
+	amendment_activism_multiplier = 0.25
+}
+
+# 8 年一届选举间隔。
+amendment_bg_election_term_8 = {
+
+	allowed_laws = {
+		law_oligarchy
+		law_landed_voting
+		law_wealth_voting
+		law_census_voting
+		law_universal_suffrage
+		law_labour_suffrage
+		law_single_party_state
+	}
+
+	modifier = {
+	country_authority_mult = 0.22
+	country_institution_size_change_speed_mult = 0.45
+	country_revolution_clock_time_add = 0.15
+	state_radicals_from_political_movements_mult = 0.18
+	}
+
+	possible = {
+		always = yes
+	}
+
+	can_repeal = {
+		# 间隔档位由脚本/事件独占管理，禁止在界面上废除（废除会让间隔变量与效果脱节）。
+		always = no
+	}
+
+	ai_will_revoke = {
+		always = no
+	}
+
+	would_sponsor = {
+		# 无上位法，利益集团不会自发提出此修正案；只能由脚本/事件添加。
+		always = no
+	}
+
+	amendment_activism_multiplier = 0.25
+}

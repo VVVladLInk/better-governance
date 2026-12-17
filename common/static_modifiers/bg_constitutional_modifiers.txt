@@ -1,0 +1,5 @@
+﻿# 宪法保障：最低合法性 +5（由 bg_apply_constitution_legitimacy_floor_effect 按纳入法律数缩放施加）。
+bg_constitutional_legitimacy_floor = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds
+	country_legitimacy_min_add = 5
+}

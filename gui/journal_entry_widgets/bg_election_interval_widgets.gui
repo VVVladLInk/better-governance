@@ -1,0 +1,45 @@
+﻿### 「选举间隔」日志 widget：进度条下方的“缩短/延长”按钮。
+### 按钮解锁由 sgui 的 IsValid 控制（进度条偏问责端解锁缩短、偏治理端解锁延长）。
+### 当前间隔年数显示在进度条两侧的 desc/second_desc 本地化里，此处不重复。
+
+flowcontainer = {
+	name = "widget_je_bg_election_interval"
+	direction = horizontal
+	parentanchor = hcenter
+	spacing = 20
+	visible = "[JournalEntry.GetCountry.IsValid]"
+
+	# 缩短间隔按钮（-1 年）。
+	button = {
+		visible = "[GetScriptedGui('bg_election_shorten_sgui').IsValid( GuiScope.SetRoot( JournalEntry.GetCountry.MakeScope ).End )]"
+		enabled = "[GetScriptedGui('bg_election_shorten_sgui').IsValid( GuiScope.SetRoot( JournalEntry.GetCountry.MakeScope ).End )]"
+		onclick = "[GetScriptedGui('bg_election_shorten_sgui').Execute( GuiScope.SetRoot( JournalEntry.GetCountry.MakeScope ).End )]"
+		using = default_button_action
+		size = { 200 34 }
+
+		textbox = {
+			parentanchor = center
+			autoresize = yes
+			align = center|nobaseline
+			text = "bg_election_shorten_button"
+			tooltip = "bg_election_shorten_button_tt"
+		}
+	}
+
+	# 延长间隔按钮（+1 年）。
+	button = {
+		visible = "[GetScriptedGui('bg_election_extend_sgui').IsValid( GuiScope.SetRoot( JournalEntry.GetCountry.MakeScope ).End )]"
+		enabled = "[GetScriptedGui('bg_election_extend_sgui').IsValid( GuiScope.SetRoot( JournalEntry.GetCountry.MakeScope ).End )]"
+		onclick = "[GetScriptedGui('bg_election_extend_sgui').Execute( GuiScope.SetRoot( JournalEntry.GetCountry.MakeScope ).End )]"
+		using = default_button_action
+		size = { 200 34 }
+
+		textbox = {
+			parentanchor = center
+			autoresize = yes
+			align = center|nobaseline
+			text = "bg_election_extend_button"
+			tooltip = "bg_election_extend_button_tt"
+		}
+	}
+}

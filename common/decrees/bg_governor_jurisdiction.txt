@@ -1,0 +1,8 @@
+﻿bg_jurisdiction_marker = {
+	texture = "gfx/interface/icons/decree/decree_road_maintenance.dds"
+	modifier = { }
+	cost = 0
+	country_trigger = { always = yes }
+	state_trigger = { always = yes }
+	ai_weight = { value = 0 }
+}

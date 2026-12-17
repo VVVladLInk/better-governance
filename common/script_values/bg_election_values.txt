@@ -1,0 +1,35 @@
+﻿# 国家选举间隔脚本值：真相源为国家变量 bg_election_interval（2-8 年）。
+# 由「选举间隔」日志的进度条钟摆与增减按钮维护，此处仅作读取/显示。
+
+# 间隔月数（供扩展/显示；排期实际用 bg_election_reschedule_effect）。
+# 当前间隔年数（供 UI「下次选举」与进度条标签显示）。
+bg_election_interval_years = {
+	value = 5
+	if = {
+		limit = { var:bg_election_interval = 2 }
+		value = 2
+	}
+	else_if = {
+		limit = { var:bg_election_interval = 3 }
+		value = 3
+	}
+	else_if = {
+		limit = { var:bg_election_interval = 4 }
+		value = 4
+	}
+	else_if = {
+		limit = { var:bg_election_interval = 5 }
+		value = 5
+	}
+	else_if = {
+		limit = { var:bg_election_interval = 6 }
+		value = 6
+	}
+	else_if = {
+		limit = { var:bg_election_interval = 7 }
+		value = 7
+	}
+	else_if = {
+		limit = { var:bg_election_interval = 8 }
+		value = 8
+	}}

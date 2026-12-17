@@ -1,0 +1,31 @@
+﻿# 大清：任命官僚制上的修正案——科举制度。
+# 修正案本身不提供全国修正；其效果由地方长官生成逻辑读取（见 bg_generate_governor_effect）。
+amendment_imperial_examinations = {
+
+	modifier = {
+	}
+
+	parent = law_appointed_bureaucrats
+
+	allowed_laws = {
+		law_appointed_bureaucrats
+	}
+
+	possible = {
+		c:CHI ?= this
+	}
+
+	would_sponsor = {
+		is_interest_group_type = ig_intelligentsia
+	}
+
+	ai_will_revoke = {
+		always = no
+	}
+
+	can_repeal = {
+		legitimacy >= legitimacy_to_repeal_amendment
+	}
+
+	amendment_activism_multiplier = 0.25
+}

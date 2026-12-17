@@ -1,0 +1,17 @@
+﻿l_english:
+ concept_bg_local_governor: "Local Governor"
+ concept_bg_local_governor_desc: "A local governor is an official appointed by the state to administer a state or a multi-state jurisdiction. Their interest group determines the jurisdiction's color on the #bold Local Administration#! map, while their loyalty, traits, and local laws shape how the region is governed."
+
+ # Local governor flavor titles (each shows its own name, description reuses the local governor entry)
+ concept_bg_governor_chi: "Governor"
+ concept_bg_governor_chi_desc: "A local governor is an official appointed by the state to administer a state or a multi-state jurisdiction. Their interest group determines the jurisdiction's color on the #bold Local Administration#! map, while their loyalty, traits, and local laws shape how the region is governed."
+ concept_bg_governor_usa: "Governor"
+ concept_bg_governor_usa_desc: "A local governor is an official appointed by the state to administer a state or a multi-state jurisdiction. Their interest group determines the jurisdiction's color on the #bold Local Administration#! map, while their loyalty, traits, and local laws shape how the region is governed."
+ concept_bg_governor_jap: "Domain Lord"
+ concept_bg_governor_jap_desc: "A local governor is an official appointed by the state to administer a state or a multi-state jurisdiction. Their interest group determines the jurisdiction's color on the #bold Local Administration#! map, while their loyalty, traits, and local laws shape how the region is governed."
+ concept_bg_governor_fra: "Prefect"
+ concept_bg_governor_fra_desc: "A local governor is an official appointed by the state to administer a state or a multi-state jurisdiction. Their interest group determines the jurisdiction's color on the #bold Local Administration#! map, while their loyalty, traits, and local laws shape how the region is governed."
+ concept_bg_governor_gbr: "Lord Lieutenant"
+ concept_bg_governor_gbr_desc: "A local governor is an official appointed by the state to administer a state or a multi-state jurisdiction. Their interest group determines the jurisdiction's color on the #bold Local Administration#! map, while their loyalty, traits, and local laws shape how the region is governed."
+ concept_bg_governor_rus: "Governor-General"
+ concept_bg_governor_rus_desc: "A local governor is an official appointed by the state to administer a state or a multi-state jurisdiction. Their interest group determines the jurisdiction's color on the #bold Local Administration#! map, while their loyalty, traits, and local laws shape how the region is governed."

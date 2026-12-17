@@ -1,0 +1,143 @@
+﻿# Root = state.
+# 有地方性官僚法律时优先采用地方制度，否则沿用国家法律。
+bg_is_hereditary_bureaucracy_trigger = {
+	trigger_if = {
+		limit = { has_variable = bg_law_bureaucracy }
+		OR = {
+			has_variable = bg_local_law_bureaucracy_hereditary
+			has_variable = bg_local_law_bureaucracy_crownland
+		}
+	}
+	trigger_else = {
+		owner ?= {
+			# crownland_diets 是 hereditary_bureaucrats 的变体，has_law_or_variant 只接受母法。
+			has_law_or_variant = law_type:law_hereditary_bureaucrats
+		}
+	}
+}
+
+bg_is_appointed_bureaucracy_trigger = {
+	trigger_if = {
+		limit = { has_variable = bg_law_bureaucracy }
+		OR = {
+			has_variable = bg_local_law_bureaucracy_appointed
+			has_variable = bg_local_law_bureaucracy_military
+		}
+	}
+	trigger_else = {
+		owner ?= {
+			OR = {
+				has_law_or_variant = law_type:law_appointed_bureaucrats
+				has_law_or_variant = law_type:law_military_bureaucrats
+			}
+		}
+	}
+}
+
+bg_is_elected_bureaucracy_trigger = {
+	trigger_if = {
+		limit = { has_variable = bg_law_bureaucracy }
+		has_variable = bg_local_law_bureaucracy_elected
+	}
+	trigger_else = {
+		owner ?= {
+			has_law_or_variant = law_type:law_elected_bureaucrats
+		}
+	}
+}
+
+# 军事官僚制（地方优先）：决定是否从将领中选任地方长官。
+bg_is_military_bureaucracy_trigger = {
+	trigger_if = {
+		limit = { has_variable = bg_law_bureaucracy }
+		has_variable = bg_local_law_bureaucracy_military
+	}
+	trigger_else = {
+		owner ?= {
+			has_law_or_variant = law_type:law_military_bureaucrats
+		}
+	}
+}
+
+bg_governor_mode_matches_law_trigger = {
+	trigger_if = {
+		limit = { bg_is_hereditary_bureaucracy_trigger = yes }
+		has_variable = bg_governor_mode_hereditary
+	}
+	trigger_else_if = {
+		limit = { bg_is_appointed_bureaucracy_trigger = yes }
+		has_variable = bg_governor_mode_appointed
+	}
+	trigger_else_if = {
+		limit = { bg_is_elected_bureaucracy_trigger = yes }
+		has_variable = bg_governor_mode_elected
+	}
+	trigger_else = {
+		has_variable = bg_governor_mode_random
+	}
+}
+
+# Country scope: whether women may hold local office.
+bg_allows_female_officials_trigger = {
+	OR = {
+		has_law_or_variant = law_type:law_women_in_the_workplace
+		has_law_or_variant = law_type:law_womens_suffrage
+	}
+}
+
+# IG scope：传统精英利益集团（地主、军队、教士、乡村民众）。
+# 未受承认国家的地方长官与继承人只从这些集团中产生。
+bg_traditional_elite_ig_trigger = {
+	OR = {
+		is_interest_group_type = ig_landowners
+		is_interest_group_type = ig_armed_forces
+		is_interest_group_type = ig_devout
+		is_interest_group_type = ig_rural_folk
+	}
+}
+
+# Country scope: 松散政权（原版 decentralized 国家）与松散治理下不再设立地方长官。
+bg_has_local_officials_trigger = {
+	NOT = { is_country_type = decentralized }
+	NOT = { has_law_or_variant = law_type:law_state_loose }
+}
+
+# Country scope: 本国至少有一名忠诚处于原版最低档“不忠”（Faithless，低于 25）的地方长官。
+bg_has_disloyal_governor_trigger = {
+	any_scope_state = {
+		var:bg_governor ?= {
+			loyalty < define:NCharacters|LOYALTY_UNCERTAIN_THRESHOLD
+		}
+	}
+}
+
+# State scope: 当前州是西藏自治区首府（藏族文化自治区），且现任长官为藏族格鲁派喇嘛。
+# 用于死亡继任拦截——喇嘛早逝走金瓶掣签事件链，而不是常规随机继任。
+bg_is_tibet_lama_state_trigger = {
+	var:bg_autonomy_culture ?= cu:tibetan
+	var:bg_governor ?= {
+		culture = cu:tibetan
+		religion = rel:gelugpa
+	}
+}
+
+# Country scope: 该国采用有全国选举的权力分配法律。
+bg_country_has_election_trigger = {
+	country_has_voting_franchise = yes
+}
+
+# State scope: 尚未配置地方长官、未在继任排队中，且不属于不设长官的情况。
+bg_state_needs_governor_initialization_trigger = {
+	exists = owner
+	owner = { bg_has_local_officials_trigger = yes }
+	NOT = { has_variable = bg_governor }
+	NOT = { has_variable = bg_governor_pending }
+	NOT = { has_modifier = bg_unadministered }
+}
+
+# Country scope: AI 国家仍有需要整批补建地方长官的州。
+bg_ai_governor_backfill_candidate_trigger = {
+	is_player = no
+	bg_has_local_officials_trigger = yes
+	any_scope_state = { bg_state_needs_governor_initialization_trigger = yes }
+}

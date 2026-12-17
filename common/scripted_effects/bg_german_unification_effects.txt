@@ -1,0 +1,287 @@
+﻿# 北德意志邦联成立时的地方法律、官僚制与地方长官安排。
+# Root = state 的辅助效果；Root = country 的两个主效果由事件 german_unification.1 调用。
+
+# 清除一州的机构类地方法律标记与类型变量。Root = state。
+bg_ngf_clear_local_laws_effect = {
+	remove_variable = bg_local_law_education_no_schools
+	remove_variable = bg_local_law_education_religious
+	remove_variable = bg_local_law_education_private
+	remove_variable = bg_local_law_education_terakoya
+	remove_variable = bg_local_law_education_public
+	remove_variable = bg_local_law_health_no_health_system
+	remove_variable = bg_local_law_health_charitable
+	remove_variable = bg_local_law_health_private
+	remove_variable = bg_local_law_health_public
+	remove_variable = bg_local_law_policing_no_police
+	remove_variable = bg_local_law_policing_local
+	remove_variable = bg_local_law_policing_dedicated
+	remove_variable = bg_local_law_policing_militarized
+	remove_variable = bg_local_law_labor_no_workers_rights
+	remove_variable = bg_local_law_labor_regulatory_bodies
+	remove_variable = bg_local_law_labor_worker_protections
+	remove_variable = bg_local_law_welfare_no_social_security
+	remove_variable = bg_local_law_welfare_chiefs
+	remove_variable = bg_local_law_welfare_poor_laws
+	remove_variable = bg_local_law_welfare_wage_subsidies
+	remove_variable = bg_local_law_welfare_old_age
+	remove_variable = bg_law_education
+	remove_variable = bg_law_health
+	remove_variable = bg_law_policing
+	remove_variable = bg_law_labor
+	remove_variable = bg_law_welfare
+}
+
+# 把所属国现行的国家法律逐项写成本州的地方法律。Root = state。
+bg_ngf_snapshot_laws_effect = {
+	bg_ngf_clear_local_laws_effect = yes
+	# 教育
+	if = {
+		limit = { owner ?= { has_law_or_variant = law_type:law_no_schools } }
+		set_variable = { name = bg_local_law_education_no_schools value = 0 }
+		set_variable = { name = bg_law_education value = law_type:law_no_schools }
+	}
+	else_if = {
+		limit = { owner ?= { has_law_or_variant = law_type:law_religious_schools } }
+		set_variable = { name = bg_local_law_education_religious value = 0 }
+		set_variable = { name = bg_law_education value = law_type:law_religious_schools }
+	}
+	else_if = {
+		limit = { owner ?= { has_law_or_variant = law_type:law_private_schools } }
+		set_variable = { name = bg_local_law_education_private value = 0 }
+		set_variable = { name = bg_law_education value = law_type:law_private_schools }
+	}
+	else_if = {
+		limit = { owner ?= { has_law_or_variant = law_type:law_terakoya } }
+		set_variable = { name = bg_local_law_education_terakoya value = 0 }
+		set_variable = { name = bg_law_education value = law_type:law_terakoya }
+	}
+	else = {
+		set_variable = { name = bg_local_law_education_public value = 0 }
+		set_variable = { name = bg_law_education value = law_type:law_public_schools }
+	}
+	# 医疗
+	if = {
+		limit = { owner ?= { has_law_or_variant = law_type:law_no_health_system } }
+		set_variable = { name = bg_local_law_health_no_health_system value = 0 }
+		set_variable = { name = bg_law_health value = law_type:law_no_health_system }
+	}
+	else_if = {
+		limit = { owner ?= { has_law_or_variant = law_type:law_charitable_health_system } }
+		set_variable = { name = bg_local_law_health_charitable value = 0 }
+		set_variable = { name = bg_law_health value = law_type:law_charitable_health_system }
+	}
+	else_if = {
+		limit = { owner ?= { has_law_or_variant = law_type:law_private_health_insurance } }
+		set_variable = { name = bg_local_law_health_private value = 0 }
+		set_variable = { name = bg_law_health value = law_type:law_private_health_insurance }
+	}
+	else = {
+		set_variable = { name = bg_local_law_health_public value = 0 }
+		set_variable = { name = bg_law_health value = law_type:law_public_health_insurance }
+	}
+	# 治安
+	if = {
+		limit = { owner ?= { has_law_or_variant = law_type:law_no_police } }
+		set_variable = { name = bg_local_law_policing_no_police value = 0 }
+		set_variable = { name = bg_law_policing value = law_type:law_no_police }
+	}
+	else_if = {
+		limit = { owner ?= { has_law_or_variant = law_type:law_local_police } }
+		set_variable = { name = bg_local_law_policing_local value = 0 }
+		set_variable = { name = bg_law_policing value = law_type:law_local_police }
+	}
+	else_if = {
+		limit = { owner ?= { has_law_or_variant = law_type:law_dedicated_police } }
+		set_variable = { name = bg_local_law_policing_dedicated value = 0 }
+		set_variable = { name = bg_law_policing value = law_type:law_dedicated_police }
+	}
+	else = {
+		set_variable = { name = bg_local_law_policing_militarized value = 0 }
+		set_variable = { name = bg_law_policing value = law_type:law_militarized_police }
+	}
+	# 劳工
+	if = {
+		limit = { owner ?= { has_law_or_variant = law_type:law_no_workers_rights } }
+		set_variable = { name = bg_local_law_labor_no_workers_rights value = 0 }
+		set_variable = { name = bg_law_labor value = law_type:law_no_workers_rights }
+	}
+	else_if = {
+		limit = { owner ?= { has_law_or_variant = law_type:law_regulatory_bodies } }
+		set_variable = { name = bg_local_law_labor_regulatory_bodies value = 0 }
+		set_variable = { name = bg_law_labor value = law_type:law_regulatory_bodies }
+	}
+	else = {
+		set_variable = { name = bg_local_law_labor_worker_protections value = 0 }
+		set_variable = { name = bg_law_labor value = law_type:law_worker_protections }
+	}
+	# 福利
+	if = {
+		limit = { owner ?= { has_law_or_variant = law_type:law_no_social_security } }
+		set_variable = { name = bg_local_law_welfare_no_social_security value = 0 }
+		set_variable = { name = bg_law_welfare value = law_type:law_no_social_security }
+	}
+	else_if = {
+		limit = { owner ?= { has_law_or_variant = law_type:law_chiefs_distribute_aid } }
+		set_variable = { name = bg_local_law_welfare_chiefs value = 0 }
+		set_variable = { name = bg_law_welfare value = law_type:law_chiefs_distribute_aid }
+	}
+	else_if = {
+		limit = { owner ?= { has_law_or_variant = law_type:law_poor_laws } }
+		set_variable = { name = bg_local_law_welfare_poor_laws value = 0 }
+		set_variable = { name = bg_law_welfare value = law_type:law_poor_laws }
+	}
+	else_if = {
+		limit = { owner ?= { has_law_or_variant = law_type:law_wage_subsidies } }
+		set_variable = { name = bg_local_law_welfare_wage_subsidies value = 0 }
+		set_variable = { name = bg_law_welfare value = law_type:law_wage_subsidies }
+	}
+	else = {
+		set_variable = { name = bg_local_law_welfare_old_age value = 0 }
+		set_variable = { name = bg_law_welfare value = law_type:law_old_age_pension }
+	}
+}
+
+# 全国所有州按当前国家法律快照。Root = country。
+bg_ngf_snapshot_country_laws_effect = {
+	every_scope_state = {
+		bg_ngf_snapshot_laws_effect = yes
+	}
+}
+
+# 标记一个即将并入邦联的邦国：地方法律、世袭官僚制、君主与首府。Root = 被吞并国。
+bg_ngf_mark_annexed_effect = {
+	save_scope_as = bg_ngf_source_country
+	capital ?= { save_scope_as = bg_ngf_source_capital }
+	ruler ?= { save_scope_as = bg_ngf_source_ruler }
+	every_scope_state = {
+		set_variable = { name = bg_ngf_annexed_state value = 0 }
+		set_variable = { name = bg_ngf_target_country value = scope:bg_ngf_root }
+		bg_ngf_snapshot_laws_effect = yes
+		# 官僚制度改为世袭官僚制。
+		bg_clear_local_bureaucracy_effect = yes
+		set_variable = { name = bg_local_law_bureaucracy_hereditary value = 0 }
+		set_variable = { name = bg_law_bureaucracy value = law_type:law_hereditary_bureaucrats }
+		if = {
+			limit = {
+				exists = scope:bg_ngf_source_capital
+				this = scope:bg_ngf_source_capital
+			}
+			set_variable = { name = bg_ngf_primary_state value = 0 }
+			if = {
+				limit = { exists = scope:bg_ngf_source_ruler }
+				set_variable = { name = bg_ngf_source_ruler value = scope:bg_ngf_source_ruler }
+			}
+		}
+		else_if = {
+			limit = { exists = scope:bg_ngf_source_capital }
+			set_variable = { name = bg_ngf_primary value = scope:bg_ngf_source_capital }
+		}
+		else = {
+			# 无首府时退化为每州独立辖区。
+			set_variable = { name = bg_ngf_primary_state value = 0 }
+			if = {
+				limit = { exists = scope:bg_ngf_source_ruler }
+				set_variable = { name = bg_ngf_source_ruler value = scope:bg_ngf_source_ruler }
+			}
+		}
+	}
+}
+
+# 为已并入的被吞并州安装原邦国君主为长官，并把同一原属国的其余州并入其辖区。Root = country。
+bg_ngf_install_governors_effect = {
+	save_scope_as = bg_ngf_installer
+	every_scope_state = {
+		limit = {
+			owner = { this = scope:bg_ngf_installer }
+			has_variable = bg_ngf_annexed_state
+			has_variable = bg_ngf_primary_state
+		}
+		save_scope_as = bg_ngf_primary_scope
+		# 原属国可能已给该州安排过长官，先解除。
+		if = {
+			limit = { has_variable = bg_governor }
+			var:bg_governor ?= {
+				if = {
+					limit = { var:bg_governor_state ?= root }
+					remove_variable = bg_governor_state
+				}
+			}
+			remove_variable = bg_governor
+			remove_variable = bg_governor_primary_state
+			remove_variable = bg_governor_primary
+		}
+		var:bg_ngf_source_ruler ?= { save_scope_as = bg_new_governor }
+		if = {
+			limit = { exists = scope:bg_new_governor }
+			owner = { transfer_character = scope:bg_new_governor }
+			bg_install_governor_effect = yes
+		}
+		else = {
+			bg_create_governor_effect = yes
+		}
+		# 同一原属国的其他州并入该辖区。
+		scope:bg_ngf_primary_scope = {
+			var:bg_governor ?= { save_scope_as = bg_ngf_new_governor }
+		}
+		if = {
+			limit = { exists = scope:bg_ngf_new_governor }
+			owner = {
+				every_scope_state = {
+					limit = { var:bg_ngf_primary ?= scope:bg_ngf_primary_scope }
+					set_variable = { name = bg_governor value = scope:bg_ngf_new_governor }
+					set_variable = { name = bg_governor_primary_state value = scope:bg_ngf_primary_scope }
+					remove_variable = bg_governor_primary
+					remove_variable = bg_ngf_annexed_state
+					remove_variable = bg_ngf_primary
+					remove_variable = bg_ngf_target_country
+					bg_refresh_governor_trait_modifiers_effect = yes
+				}
+			}
+			scope:bg_ngf_primary_scope = { set_variable = { name = bg_jurisdiction_dirty value = 0 } }
+		}
+		remove_variable = bg_ngf_annexed_state
+		remove_variable = bg_ngf_primary_state
+		remove_variable = bg_ngf_source_ruler
+		remove_variable = bg_ngf_target_country
+	}
+	# 晚于首府才并入的成员州：辖区已存在时直接挂靠。
+	every_scope_state = {
+		limit = {
+			owner = { this = scope:bg_ngf_installer }
+			has_variable = bg_ngf_annexed_state
+			has_variable = bg_ngf_primary
+			var:bg_ngf_primary ?= { has_variable = bg_governor }
+		}
+		var:bg_ngf_primary ?= {
+			save_scope_as = bg_ngf_primary_scope
+			var:bg_governor ?= { save_scope_as = bg_ngf_new_governor }
+		}
+		if = {
+			limit = {
+				exists = scope:bg_ngf_primary_scope
+				exists = scope:bg_ngf_new_governor
+			}
+			# 解除原属国留下的长官。
+			if = {
+				limit = { has_variable = bg_governor }
+				var:bg_governor ?= {
+					if = {
+						limit = { var:bg_governor_state ?= root }
+						remove_variable = bg_governor_state
+					}
+				}
+				remove_variable = bg_governor
+				remove_variable = bg_governor_primary_state
+				remove_variable = bg_governor_primary
+			}
+			set_variable = { name = bg_governor value = scope:bg_ngf_new_governor }
+			set_variable = { name = bg_governor_primary_state value = scope:bg_ngf_primary_scope }
+			scope:bg_ngf_primary_scope = { set_variable = { name = bg_jurisdiction_dirty value = 0 } }
+			remove_variable = bg_governor_primary
+			remove_variable = bg_ngf_annexed_state
+			remove_variable = bg_ngf_primary
+			remove_variable = bg_ngf_target_country
+			bg_refresh_governor_trait_modifiers_effect = yes
+		}
+	}
+}

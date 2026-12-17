@@ -1,0 +1,17 @@
+﻿# 「社会压力」日志按压力值缩放的国家效果（见 je_bg_constitutional_pressure 的 scaling_modifiers_while_active）。
+# 每 1 点压力 = +1%：压力 0-100 →
+#   立法速度 +0-100%、政治运动造成的激进派 +0-100%、pop 被政治运动吸引 +0-100%。
+
+bg_social_pressure_effects = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds
+	country_law_enactment_speed_mult = 0.01
+	state_radicals_from_political_movements_mult = 0.01
+	political_movement_pop_attraction_mult = 0.01
+}
+
+# 施加在政治运动作用域：该运动的诉求触及宪法保护的法律组时，额外激进化。
+# 参照原版 delhi_made_capital_modifier（political_movement_radicalism_add = -0.1）的用法。
+bg_protected_law_radicalism = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds
+	political_movement_radicalism_add = 0.1
+}

@@ -1,0 +1,251 @@
+﻿# Root = state.
+# 按全国机构等级（0-5）与集中化地方份额给地方法律修正叠加 multiplier。
+# 只有真正加了修正才标记 bg_local_law_modifiers_applied，避免无效果法律也触发后续清理/刷新。
+bg_apply_local_law_effect = {
+	if = {
+		limit = { NOT = { has_variable = bg_local_law_modifiers_applied } }
+		set_variable = { name = bg_local_law_modifiers_applied value = 0 }
+	}
+	if = {
+		limit = { owner = { institution_investment_level = { institution = $INSTITUTION$ value = 5 } } }
+		add_modifier = { name = $MOD$ multiplier = $M5$ }
+	}
+	else_if = {
+		limit = { owner = { institution_investment_level = { institution = $INSTITUTION$ value = 4 } } }
+		add_modifier = { name = $MOD$ multiplier = $M4$ }
+	}
+	else_if = {
+		limit = { owner = { institution_investment_level = { institution = $INSTITUTION$ value = 3 } } }
+		add_modifier = { name = $MOD$ multiplier = $M3$ }
+	}
+	else_if = {
+		limit = { owner = { institution_investment_level = { institution = $INSTITUTION$ value = 2 } } }
+		add_modifier = { name = $MOD$ multiplier = $M2$ }
+	}
+	else_if = {
+		limit = { owner = { institution_investment_level = { institution = $INSTITUTION$ value = 1 } } }
+		add_modifier = { name = $MOD$ multiplier = $M1$ }
+	}
+	else = {
+		# 国家没有该机构（等级 0）时，地方按最低 1 级自建，不额外消耗行政力。
+		add_modifier = { name = $MOD$ multiplier = $M1$ }
+	}
+}
+
+# 每个机构组：优先使用地方指定法律，否则使用国家现行法律。
+bg_apply_local_laws_effect = {
+	if = {
+		limit = { has_variable = bg_local_law_education_no_schools }
+		# 该法律无州级效果：不添加修正（保留分支以避免回退到国家法律）。
+	}
+	else_if = {
+		limit = { has_variable = bg_local_law_education_religious }
+		bg_apply_local_law_effect = { INSTITUTION = institution_schools MOD = bg_local_law_education_religious M1 = $M1$ M2 = $M2$ M3 = $M3$ M4 = $M4$ M5 = $M5$ }
+	}
+	else_if = {
+		limit = { has_variable = bg_local_law_education_private }
+		bg_apply_local_law_effect = { INSTITUTION = institution_schools MOD = bg_local_law_education_private M1 = $M1$ M2 = $M2$ M3 = $M3$ M4 = $M4$ M5 = $M5$ }
+	}
+	else_if = {
+		limit = { has_variable = bg_local_law_education_terakoya }
+		# 该法律无州级效果：不添加修正（保留分支以避免回退到国家法律）。
+	}
+	else_if = {
+		limit = { has_variable = bg_local_law_education_public }
+		bg_apply_local_law_effect = { INSTITUTION = institution_schools MOD = bg_local_law_education_public M1 = $M1$ M2 = $M2$ M3 = $M3$ M4 = $M4$ M5 = $M5$ }
+	}
+	else_if = {
+		limit = { owner ?= { has_law_or_variant = law_type:law_religious_schools } }
+		bg_apply_local_law_effect = { INSTITUTION = institution_schools MOD = bg_local_law_education_religious M1 = $M1$ M2 = $M2$ M3 = $M3$ M4 = $M4$ M5 = $M5$ }
+	}
+	else_if = {
+		limit = { owner ?= { has_law_or_variant = law_type:law_private_schools } }
+		bg_apply_local_law_effect = { INSTITUTION = institution_schools MOD = bg_local_law_education_private M1 = $M1$ M2 = $M2$ M3 = $M3$ M4 = $M4$ M5 = $M5$ }
+	}
+	else_if = {
+		limit = { owner ?= { has_law_or_variant = law_type:law_public_schools } }
+		bg_apply_local_law_effect = { INSTITUTION = institution_schools MOD = bg_local_law_education_public M1 = $M1$ M2 = $M2$ M3 = $M3$ M4 = $M4$ M5 = $M5$ }
+	}
+
+	# 医疗
+	if = {
+		limit = { has_variable = bg_local_law_health_no_health_system }
+		# 该法律无州级效果：不添加修正（保留分支以避免回退到国家法律）。
+	}
+	else_if = {
+		limit = { has_variable = bg_local_law_health_charitable }
+		bg_apply_local_law_effect = { INSTITUTION = institution_health_system MOD = bg_local_law_health_charitable M1 = $M1$ M2 = $M2$ M3 = $M3$ M4 = $M4$ M5 = $M5$ }
+	}
+	else_if = {
+		limit = { has_variable = bg_local_law_health_private }
+		bg_apply_local_law_effect = { INSTITUTION = institution_health_system MOD = bg_local_law_health_private M1 = $M1$ M2 = $M2$ M3 = $M3$ M4 = $M4$ M5 = $M5$ }
+	}
+	else_if = {
+		limit = { has_variable = bg_local_law_health_public }
+		bg_apply_local_law_effect = { INSTITUTION = institution_health_system MOD = bg_local_law_health_public M1 = $M1$ M2 = $M2$ M3 = $M3$ M4 = $M4$ M5 = $M5$ }
+	}
+	else_if = {
+		limit = { owner ?= { has_law_or_variant = law_type:law_charitable_health_system } }
+		bg_apply_local_law_effect = { INSTITUTION = institution_health_system MOD = bg_local_law_health_charitable M1 = $M1$ M2 = $M2$ M3 = $M3$ M4 = $M4$ M5 = $M5$ }
+	}
+	else_if = {
+		limit = { owner ?= { has_law_or_variant = law_type:law_private_health_insurance } }
+		bg_apply_local_law_effect = { INSTITUTION = institution_health_system MOD = bg_local_law_health_private M1 = $M1$ M2 = $M2$ M3 = $M3$ M4 = $M4$ M5 = $M5$ }
+	}
+	else_if = {
+		limit = { owner ?= { has_law_or_variant = law_type:law_public_health_insurance } }
+		bg_apply_local_law_effect = { INSTITUTION = institution_health_system MOD = bg_local_law_health_public M1 = $M1$ M2 = $M2$ M3 = $M3$ M4 = $M4$ M5 = $M5$ }
+	}
+
+	# 治安
+	if = {
+		limit = { has_variable = bg_local_law_policing_no_police }
+		# 该法律无州级效果：不添加修正（保留分支以避免回退到国家法律）。
+	}
+	else_if = {
+		limit = { has_variable = bg_local_law_policing_local }
+		bg_apply_local_law_effect = { INSTITUTION = institution_police MOD = bg_local_law_policing_local M1 = $M1$ M2 = $M2$ M3 = $M3$ M4 = $M4$ M5 = $M5$ }
+	}
+	else_if = {
+		limit = { has_variable = bg_local_law_policing_dedicated }
+		bg_apply_local_law_effect = { INSTITUTION = institution_police MOD = bg_local_law_policing_dedicated M1 = $M1$ M2 = $M2$ M3 = $M3$ M4 = $M4$ M5 = $M5$ }
+	}
+	else_if = {
+		limit = { has_variable = bg_local_law_policing_militarized }
+		bg_apply_local_law_effect = { INSTITUTION = institution_police MOD = bg_local_law_policing_militarized M1 = $M1$ M2 = $M2$ M3 = $M3$ M4 = $M4$ M5 = $M5$ }
+	}
+	else_if = {
+		limit = { owner ?= { has_law_or_variant = law_type:law_local_police } }
+		bg_apply_local_law_effect = { INSTITUTION = institution_police MOD = bg_local_law_policing_local M1 = $M1$ M2 = $M2$ M3 = $M3$ M4 = $M4$ M5 = $M5$ }
+	}
+	else_if = {
+		limit = { owner ?= { has_law_or_variant = law_type:law_dedicated_police } }
+		bg_apply_local_law_effect = { INSTITUTION = institution_police MOD = bg_local_law_policing_dedicated M1 = $M1$ M2 = $M2$ M3 = $M3$ M4 = $M4$ M5 = $M5$ }
+	}
+	else_if = {
+		limit = { owner ?= { has_law_or_variant = law_type:law_militarized_police } }
+		bg_apply_local_law_effect = { INSTITUTION = institution_police MOD = bg_local_law_policing_militarized M1 = $M1$ M2 = $M2$ M3 = $M3$ M4 = $M4$ M5 = $M5$ }
+	}
+
+	# 劳动保障
+	if = {
+		limit = { has_variable = bg_local_law_labor_no_workers_rights }
+		# 该法律无州级效果：不添加修正（保留分支以避免回退到国家法律）。
+	}
+	else_if = {
+		limit = { has_variable = bg_local_law_labor_regulatory_bodies }
+		# 该法律无州级效果：不添加修正（保留分支以避免回退到国家法律）。
+	}
+	else_if = {
+		limit = { has_variable = bg_local_law_labor_worker_protections }
+		bg_apply_local_law_effect = { INSTITUTION = institution_workplace_safety MOD = bg_local_law_labor_worker_protections M1 = $M1$ M2 = $M2$ M3 = $M3$ M4 = $M4$ M5 = $M5$ }
+	}
+	else_if = {
+		limit = { owner ?= { has_law_or_variant = law_type:law_worker_protections } }
+		bg_apply_local_law_effect = { INSTITUTION = institution_workplace_safety MOD = bg_local_law_labor_worker_protections M1 = $M1$ M2 = $M2$ M3 = $M3$ M4 = $M4$ M5 = $M5$ }
+	}
+
+	# 社会福利
+	if = {
+		limit = { has_variable = bg_local_law_welfare_no_social_security }
+		# 该法律无州级效果：不添加修正（保留分支以避免回退到国家法律）。
+	}
+	else_if = {
+		limit = { has_variable = bg_local_law_welfare_chiefs }
+		bg_apply_local_law_effect = { INSTITUTION = institution_social_security MOD = bg_local_law_welfare_chiefs M1 = $M1$ M2 = $M2$ M3 = $M3$ M4 = $M4$ M5 = $M5$ }
+	}
+	else_if = {
+		limit = { has_variable = bg_local_law_welfare_poor_laws }
+		bg_apply_local_law_effect = { INSTITUTION = institution_social_security MOD = bg_local_law_welfare_poor_laws M1 = $M1$ M2 = $M2$ M3 = $M3$ M4 = $M4$ M5 = $M5$ }
+	}
+	else_if = {
+		limit = { has_variable = bg_local_law_welfare_wage_subsidies }
+		bg_apply_local_law_effect = { INSTITUTION = institution_social_security MOD = bg_local_law_welfare_wage_subsidies M1 = $M1$ M2 = $M2$ M3 = $M3$ M4 = $M4$ M5 = $M5$ }
+	}
+	else_if = {
+		limit = { has_variable = bg_local_law_welfare_old_age }
+		bg_apply_local_law_effect = { INSTITUTION = institution_social_security MOD = bg_local_law_welfare_old_age M1 = $M1$ M2 = $M2$ M3 = $M3$ M4 = $M4$ M5 = $M5$ }
+	}
+	else_if = {
+		limit = { owner ?= { has_law = law_type:law_chiefs_distribute_aid } }
+		bg_apply_local_law_effect = { INSTITUTION = institution_social_security MOD = bg_local_law_welfare_chiefs M1 = $M1$ M2 = $M2$ M3 = $M3$ M4 = $M4$ M5 = $M5$ }
+	}
+	else_if = {
+		limit = { owner ?= { has_law_or_variant = law_type:law_poor_laws } }
+		bg_apply_local_law_effect = { INSTITUTION = institution_social_security MOD = bg_local_law_welfare_poor_laws M1 = $M1$ M2 = $M2$ M3 = $M3$ M4 = $M4$ M5 = $M5$ }
+	}
+	else_if = {
+		limit = { owner ?= { has_law = law_type:law_wage_subsidies } }
+		bg_apply_local_law_effect = { INSTITUTION = institution_social_security MOD = bg_local_law_welfare_wage_subsidies M1 = $M1$ M2 = $M2$ M3 = $M3$ M4 = $M4$ M5 = $M5$ }
+	}
+	else_if = {
+		limit = { owner ?= { has_law_or_variant = law_type:law_old_age_pension } }
+		bg_apply_local_law_effect = { INSTITUTION = institution_social_security MOD = bg_local_law_welfare_old_age M1 = $M1$ M2 = $M2$ M3 = $M3$ M4 = $M4$ M5 = $M5$ }
+	}
+}
+
+# 清掉本州全部地方法律修正。Root = state。
+bg_clear_local_law_modifiers_effect = {
+	remove_modifier = bg_local_law_education_religious
+	remove_modifier = bg_local_law_education_private
+	remove_modifier = bg_local_law_education_public
+	remove_modifier = bg_local_law_health_charitable
+	remove_modifier = bg_local_law_health_private
+	remove_modifier = bg_local_law_health_public
+	remove_modifier = bg_local_law_policing_local
+	remove_modifier = bg_local_law_policing_dedicated
+	remove_modifier = bg_local_law_policing_militarized
+	remove_modifier = bg_local_law_labor_worker_protections
+	remove_modifier = bg_local_law_welfare_chiefs
+	remove_modifier = bg_local_law_welfare_poor_laws
+	remove_modifier = bg_local_law_welfare_wage_subsidies
+	remove_modifier = bg_local_law_welfare_old_age
+	remove_modifier = bg_capital_institution_impact_50
+	remove_modifier = bg_capital_institution_impact_100
+	remove_variable = bg_local_law_modifiers_applied
+}
+
+# 州级：重建本州的地方法律修正。Root = state。
+# 单一制/权力下放不叠加任何地方法律修正：只有真正加过修正的州才做一次清理，
+# 其余州一次变量判断即返回，每月零修正开销。
+bg_refresh_local_institution_effect = {
+	if = {
+		limit = { has_variable = bg_local_law_modifiers_applied }
+		bg_clear_local_law_modifiers_effect = yes
+	}
+
+	if = {
+		limit = { owner ?= { has_law_or_variant = law_type:law_state_federal } }
+		if = {
+			limit = { is_capital = yes }
+			add_modifier = { name = bg_capital_institution_impact_50 }
+			set_variable = { name = bg_local_law_modifiers_applied value = 0 }
+		}
+		else = {
+			bg_apply_local_laws_effect = { M1 = 0.5 M2 = 1 M3 = 1.5 M4 = 2 M5 = 2.5 }
+		}
+	}
+	else_if = {
+		limit = {
+			owner ?= {
+				OR = {
+					has_law_or_variant = law_type:law_state_confederation
+					has_law_or_variant = law_type:law_state_loose
+				}
+			}
+		}
+		if = {
+			limit = { is_capital = yes }
+			add_modifier = { name = bg_capital_institution_impact_100 }
+			set_variable = { name = bg_local_law_modifiers_applied value = 0 }
+		}
+		else = {
+			bg_apply_local_laws_effect = { M1 = 1 M2 = 2 M3 = 3 M4 = 4 M5 = 5 }
+		}
+	}
+}
+
+# 国家作用域：重建本国所有州的地方法律修正（法律变更时调用）。
+bg_refresh_local_institutions_country_effect = {
+	every_scope_state = { bg_refresh_local_institution_effect = yes }
+}

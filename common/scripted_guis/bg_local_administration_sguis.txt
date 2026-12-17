@@ -1,0 +1,199 @@
+﻿# 地方行政面板：手动任命出缺的地方长官。
+
+bg_appoint_governor_sgui = {
+	scope = state
+
+	is_shown = {
+		owner = {
+			is_player = yes
+			bg_has_local_officials_trigger = yes
+		}
+		bg_is_appointed_bureaucracy_trigger = yes
+		NOT = { has_variable = bg_governor }
+		NOT = { has_modifier = bg_unadministered }
+		OR = {
+			has_variable = bg_governor_primary
+			var:bg_governor_primary_state ?= {
+				has_variable = bg_governor_primary
+				NOT = { has_variable = bg_governor }
+			}
+		}
+	}
+
+	effect = {
+		# 成员州也显示此按钮，但候选人事件始终以辖区首府为根作用域。
+		if = {
+			limit = {
+				NOT = { has_variable = bg_governor_primary }
+				var:bg_governor_primary_state ?= { has_variable = bg_governor_primary }
+			}
+			var:bg_governor_primary_state ?= {
+				save_scope_as = bg_manual_appointment_center
+			}
+		}
+		else = {
+			save_scope_as = bg_manual_appointment_center
+		}
+		scope:bg_manual_appointment_center = {
+			if = {
+				limit = {
+					owner = { is_player = yes }
+					bg_is_appointed_bureaucracy_trigger = yes
+					has_variable = bg_governor_primary
+					NOT = { has_variable = bg_governor }
+					NOT = { has_modifier = bg_unadministered }
+				}
+				if = {
+					limit = { NOT = { has_variable = bg_governor_pending } }
+					set_variable = { name = bg_governor_pending years = 1 }
+				}
+				trigger_event = { on_action = bg_governor_succession_on_action }
+			}
+		}
+	}
+}
+
+# 地区行政页签：打开地方长官候选人列表。Root = state。
+bg_open_governor_picker_sgui = {
+	scope = state
+
+	is_shown = {
+		bg_is_appointed_bureaucracy_trigger = yes
+		owner = {
+			is_player = yes
+			has_law_or_variant = law_type:law_state_unitary
+		}
+		has_variable = bg_governor
+	}
+
+	effect = {
+		save_scope_as = bg_picker_state
+		# 成员州也显示此按钮，但候选人事件始终以辖区首府为根作用域，
+		# 否则更换只作用于当前成员州，整个辖区不会一起更换（与 bg_appoint_governor_sgui 一致）。
+		if = {
+			limit = {
+				NOT = { has_variable = bg_governor_primary }
+				var:bg_governor_primary_state ?= { has_variable = bg_governor_primary }
+			}
+			var:bg_governor_primary_state ?= {
+				save_scope_as = bg_picker_center
+			}
+		}
+		else = {
+			save_scope_as = bg_picker_center
+		}
+		clear_variable_list = bg_governor_candidate_list
+		owner = {
+			set_variable = { name = bg_governor_picker_target value = scope:bg_picker_center }
+			every_scope_character = {
+				limit = {
+					is_adult = yes
+					OR = {
+						has_role = character_role_politician
+						has_role = character_role_magnate
+					}
+					NOT = { is_ruler = yes }
+					NOT = { has_variable = bg_governor_state }
+				}
+				scope:bg_picker_state = {
+					add_to_variable_list = { name = bg_governor_candidate_list target = prev }
+				}
+			}
+		}
+		set_variable = { name = bg_governor_picker_open value = 0 }
+	}
+}
+
+# 候选人列表中的某一位。Root = character。
+bg_choose_governor_sgui = {
+	scope = character
+
+	is_shown = { owner = { is_player = yes } }
+
+	effect = {
+		save_scope_as = bg_picked_governor
+		owner = {
+			var:bg_governor_picker_target ?= { save_scope_as = bg_pick_state }
+		}
+		if = {
+			limit = { exists = scope:bg_pick_state }
+			scope:bg_pick_state = { bg_assign_picked_governor_effect = yes }
+		}
+	}
+}
+
+# 关闭候选人列表。Root = state。
+bg_close_governor_picker_sgui = {
+	scope = state
+
+	is_shown = { has_variable = bg_governor_picker_open }
+
+	effect = {
+		remove_variable = bg_governor_picker_open
+		clear_variable_list = bg_governor_candidate_list
+		owner = { remove_variable = bg_governor_picker_target }
+	}
+}
+
+# 州面板“地方行政”子页：地方法律区块（标题 + 教育/医疗/治安/劳动/福利）的可见性。
+# 单一制（law_state_unitary）下隐藏；官僚制度一组不套用本 sgui，单独由 bg_law_bureaucracy 变量控制。
+# 用脚本层 has_law_or_variant 判断，避开 GUI data system 无法解析带字面量参数的 GetActiveLawFromGroup/GetLawType。
+# Root = state。
+bg_local_laws_visible_sgui = {
+	scope = state
+
+	is_shown = {
+		owner = {
+			NOT = { has_law_or_variant = law_type:law_state_unitary }
+		}
+	}
+}
+
+# 「不忠的地方」widget：是否"已无不忠长官"（反对派放弃对抗）。Root = country。
+# 供 GUI 桥接显示"目前反对派已经放弃对抗"文案，替代三名不忠长官头像。
+# 读周度刷新写入的缓存变量，避免 GUI 每帧遍历全国州。
+bg_disloyal_none_sgui = {
+	scope = country
+
+	is_shown = {
+		NOT = { has_variable = bg_disloyal_exists }
+	}
+}
+
+
+# ==== 选举间隔日志：延长/缩短按钮 ====
+# Root = country。tilt 由 JE 月度 pulse 按进度条位置设置（1=解锁延长，-1=解锁缩短）。
+# 点按钮：改间隔变量、翻转 swing 使进度条回摆、即时重排选举日，并把 tilt 归零等待下一轮。
+bg_election_extend_sgui = {
+	scope = country
+
+	is_shown = {
+		var:bg_election_tilt = 1
+		var:bg_election_interval < 8
+	}
+
+	effect = {
+		change_variable = { name = bg_election_interval add = 1 }
+		set_variable = { name = bg_election_swing value = -3 }
+		set_variable = { name = bg_election_tilt value = 0 }
+		bg_election_reschedule_effect = yes
+	}
+}
+
+bg_election_shorten_sgui = {
+	scope = country
+
+	is_shown = {
+		var:bg_election_tilt = -1
+		var:bg_election_interval > 2
+	}
+
+	effect = {
+		change_variable = { name = bg_election_interval add = -1 }
+		set_variable = { name = bg_election_swing value = 3 }
+		set_variable = { name = bg_election_tilt value = 0 }
+		bg_election_reschedule_effect = yes
+	}
+}
+
+# 当前间隔年数（供 GUI 文本显示）。

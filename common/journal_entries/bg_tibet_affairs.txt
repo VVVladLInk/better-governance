@@ -1,0 +1,44 @@
+﻿# 西藏事务：大清专属开局日志——骨架。
+# 卡片：长官角色 widget + 三条进度条 + 四个按钮（效果骨架，待后续填充）。
+
+je_bg_tibetan_affairs = {
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+
+	# 与"脆弱的统一"（je_warlord_china）同组。
+	group = je_group_qing
+	context = country
+
+	# 由初始化直接激活；仍需提供激活说明，否则引擎判定为缺失。
+	activation_description = {
+		always = yes
+	}
+
+	# 大清专属：即使是旧档或切换国家后进入，也会自行出现在日志/潜在列表中，
+	# 不依赖初始化阶段那次 add_journal_entry。
+	is_shown_when_inactive = {
+		this = c:CHI
+	}
+
+	possible = {
+		this = c:CHI
+	}
+
+	# 卡片顶部：现任西藏地方长官角色。
+	widget = {
+		gui = "gui/journal_entry_widgets/bg_tibet_widgets.gui"
+		name = "widget_je_bg_tibetan_affairs_character"
+		container = "custom_widget_container_je_icon"
+	}
+
+	scripted_progress_bar = bg_tibet_central_authority_bar
+	scripted_progress_bar = bg_tibet_local_power_bar
+	scripted_progress_bar = bg_tibet_local_favor_bar
+
+	scripted_button = bg_tibet_strengthen_amban_button
+	scripted_button = bg_tibet_counterbalance_kashag_button
+	scripted_button = bg_tibet_garrison_button
+	scripted_button = bg_tibet_depose_dalai_button
+
+	should_be_pinned_by_default_uninvolved_or_context = yes
+	weight = 900
+}

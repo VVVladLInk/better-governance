@@ -1,0 +1,85 @@
+﻿# 民族自治区相关修正。
+
+# 授予民族自治区的地方长官：永久 +30 忠诚；此修正存在期间不得撤销自治区。
+bg_autonomy_loyalty = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_statue_positive.dds
+	character_loyalty_add = 30
+}
+
+# 设立民族自治区的一次性权威力代价（100 权威力）。
+bg_autonomy_authority_cost = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fist_negative.dds
+	country_authority_cost_add = 1
+}
+
+# 设置军区的一次性权威力代价（100 权威力）。
+bg_military_district_authority_cost = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fist_negative.dds
+	country_authority_cost_add = 1
+}
+
+# 武力镇压：未整合地区的临时高压统治（2 年）。
+bg_armed_suppression = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fist_negative.dds
+	state_mortality_mult = 0.1
+	state_turmoil_effects_mult = -0.4
+}
+
+# 民族自治区辖区的文化保护：阻止该地区的同化与皈依。
+# 授予自治区时生效，撤销自治区时移除。
+bg_autonomy_assimilation = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds
+	state_assimilation_mult = -1.0
+	state_conversion_mult = -0.8
+}
+
+# 未受中央管辖：该州不设立地方长官，也不参与补缺与辖区合并。
+# 中央机构只能部分发挥作用（机构效果 -50%），同时人口行政力花费更低（-50%）。
+bg_unadministered = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds
+	state_institution_impact_add = -0.5
+	state_bureaucracy_population_base_cost_factor_mult = -0.5
+}
+
+# 长官地位：每控制一州 +10 名望，multiplier = 州数（封顶 3）。
+bg_governor_standing = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_statue_positive.dds
+	character_prominence_add = 10
+}
+
+# 不忠的地方：中央压服后长官暂时收敛。
+bg_disloyal_submission = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_statue_positive.dds
+	character_loyalty_add = 25
+}
+
+# 不忠的地方：地方获得事实上的自治。
+bg_disloyal_autonomy = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds
+	state_tax_collection_mult = -0.25
+	state_institution_impact_add = -0.25
+	state_bureaucracy_population_base_cost_factor_mult = -0.25
+}
+
+# 不忠的地方：地方长官发动政变后的动荡。
+bg_disloyal_coup = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fist_negative.dds
+	state_radicals_from_political_movements_mult = 1.0
+	state_turmoil_effects_mult = 0.5
+	state_loyalists_from_political_movements_mult = -0.5
+}
+
+# 不忠的地方：地方陷入内战。
+bg_disloyal_civil_war = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fist_negative.dds
+	state_radicals_from_political_movements_mult = 2.0
+	state_turmoil_effects_mult = 1.0
+	state_mortality_mult = 0.1
+	state_tax_collection_mult = -0.5
+}
+
+# 不忠的地方：中央胜利——权威大振（1 年内权威力 +100）。
+bg_disloyal_victory = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_statue_positive.dds
+	country_authority_add = 100
+}

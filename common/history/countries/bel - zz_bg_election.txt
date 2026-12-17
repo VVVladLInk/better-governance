@@ -1,0 +1,12 @@
+﻿# 选举间隔修正案增量：照抄 bpm "zz_" 增量文件 + 本体自由选举传统 add_amendment 写法。
+COUNTRIES = {
+	c:BEL ?= {
+		set_variable = { name = bg_election_interval value = 5 }
+		active_law:lawgroup_distribution_of_power ?= {
+			add_amendment = {
+				type = amendment_bg_election_term_5
+				sponsor = PREV.ig:ig_intelligentsia
+			}
+		}
+	}
+}

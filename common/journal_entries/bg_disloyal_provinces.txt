@@ -1,0 +1,167 @@
+﻿# 不忠的地方：当地方长官忠诚处于原版最低档“不忠”（Faithless，低于 25）时开启。
+# 顶部展示名望前三的不忠长官；地方—中央对抗条决定中央能否压服；
+# 地方诉求条决定不忠地方最终走寻求自治、政变还是内战。
+
+je_bg_disloyal_provinces = {
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+
+	group = je_group_bg_local_administration
+	context = country
+
+	activation_description = {
+		always = yes
+	}
+
+	# 潜在列表始终可见（与同组“地方行政”一致），便于玩家知道有此日志；实际激活仍由下方 possible 触发。
+	is_shown_when_inactive = {
+		is_player = yes
+	}
+
+	possible = {
+		bg_has_disloyal_governor_trigger = yes
+	}
+
+	widget = {
+		gui = "gui/journal_entry_widgets/bg_disloyal_widgets.gui"
+		name = "widget_je_bg_disloyal_provinces"
+		container = "custom_widget_container_je_icon"
+	}
+
+	scripted_progress_bar = bg_disloyal_balance_bar
+	scripted_progress_bar = bg_disloyal_demand_bar
+
+	immediate = {
+		bg_disloyal_refresh_effect = yes
+	}
+
+	# 周度刷新：忠诚波动较快，按周重选不忠者头像与统计，避免头像停留在已回升者的旧状态。
+	on_weekly_pulse = {
+		effect = {
+			bg_disloyal_refresh_effect = yes
+		}
+	}
+
+	# 结局一：中央胜利（对抗条完全偏向中央）。奖励 1 年 100 点权威力，冷却后重新进入潜在状态。
+	outcome = {
+		header = je_bg_disloyal_victory_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_bg_disloyal_victory_conclusion_desc
+		trigger = {
+			custom_tooltip = {
+				text = je_bg_disloyal_victory_conditions
+				scope:journal_entry = {
+					"scripted_bar_progress(bg_disloyal_balance_bar)" >= 100
+				}
+			}
+		}
+		effect = {
+			every_scope_character = {
+				limit = {
+					has_variable = bg_governor_state
+					loyalty < define:NCharacters|LOYALTY_UNCERTAIN_THRESHOLD
+				}
+				add_modifier = {
+					name = bg_disloyal_submission
+					years = 10
+				}
+			}
+			# 中央胜利：国家获得 1 年 100 点权威力。
+			add_modifier = { name = bg_disloyal_victory years = 1 }
+			set_variable = { name = bg_disloyal_cooldown years = 2 }
+		}
+	}
+
+	# 结局二：寻求自治。
+	outcome = {
+		header = je_standard_completion_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_bg_disloyal_autonomy_conclusion_desc
+		trigger = {
+			custom_tooltip = {
+				text = je_bg_disloyal_autonomy_conditions
+				scope:journal_entry = {
+					"scripted_bar_progress(bg_disloyal_balance_bar)" <= 0
+				}
+				scope:journal_entry = {
+					"scripted_bar_progress(bg_disloyal_demand_bar)" < 40
+				}
+			}
+		}
+		effect = {
+			every_scope_state = {
+				limit = { var:bg_governor ?= { loyalty < define:NCharacters|LOYALTY_UNCERTAIN_THRESHOLD } }
+				add_modifier = {
+					name = bg_disloyal_autonomy
+					years = 10
+				}
+			}
+			set_variable = { name = bg_disloyal_cooldown years = 3 }
+		}
+	}
+
+	# 结局三：政变。
+	outcome = {
+		header = je_standard_failure_header
+		effect_header = je_standard_on_failure_header
+		color = "blue_negative"
+		conclusion_desc = je_bg_disloyal_coup_conclusion_desc
+		trigger = {
+			custom_tooltip = {
+				text = je_bg_disloyal_coup_conditions
+				scope:journal_entry = {
+					"scripted_bar_progress(bg_disloyal_balance_bar)" <= 0
+				}
+				scope:journal_entry = {
+					"scripted_bar_progress(bg_disloyal_demand_bar)" >= 40
+				}
+				scope:journal_entry = {
+					"scripted_bar_progress(bg_disloyal_demand_bar)" < 70
+				}
+			}
+		}
+		effect = {
+			every_scope_state = {
+				limit = { var:bg_governor ?= { loyalty < define:NCharacters|LOYALTY_UNCERTAIN_THRESHOLD } }
+				add_modifier = {
+					name = bg_disloyal_coup
+					years = 5
+				}
+			}
+			set_variable = { name = bg_disloyal_cooldown years = 3 }
+		}
+	}
+
+	# 结局四：内战。
+	outcome = {
+		header = je_standard_failure_header
+		effect_header = je_standard_on_failure_header
+		color = "blue_negative"
+		conclusion_desc = je_bg_disloyal_civil_war_conclusion_desc
+		trigger = {
+			custom_tooltip = {
+				text = je_bg_disloyal_civilwar_conditions
+				scope:journal_entry = {
+					"scripted_bar_progress(bg_disloyal_balance_bar)" <= 0
+				}
+				scope:journal_entry = {
+					"scripted_bar_progress(bg_disloyal_demand_bar)" >= 70
+				}
+			}
+		}
+		effect = {
+			every_scope_state = {
+				limit = { var:bg_governor ?= { loyalty < define:NCharacters|LOYALTY_UNCERTAIN_THRESHOLD } }
+				add_modifier = {
+					name = bg_disloyal_civil_war
+					years = 5
+				}
+			}
+			set_variable = { name = bg_disloyal_cooldown years = 5 }
+		}
+	}
+
+	should_be_pinned_by_default_uninvolved_or_context = yes
+	weight = 850
+}

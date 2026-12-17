@@ -1,0 +1,386 @@
+﻿# 原版特质在担任地方长官时的州级效果（每个特质独立修正）。
+
+bg_state_trait_direct = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_tax_waste_add = -0.03
+	state_turmoil_effects_mult = -0.03
+}
+
+bg_state_trait_persistent = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_construction_mult = 0.05
+	state_infrastructure_mult = 0.03
+}
+
+bg_state_trait_cautious = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_turmoil_effects_mult = -0.05
+	state_construction_mult = -0.05
+}
+
+bg_state_trait_arrogant = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_turmoil_effects_mult = 0.05
+	state_pop_qualifications_mult = 0.03
+}
+
+bg_state_trait_bigoted = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_assimilation_mult = -0.1
+	state_radicals_from_political_movements_mult = 0.05
+}
+
+bg_state_trait_tolerant = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_radicals_from_political_movements_mult = -0.05
+	state_loyalists_from_political_movements_mult = 0.05
+}
+
+bg_state_trait_reckless = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_construction_mult = 0.1
+	state_mortality_mult = 0.03
+}
+
+bg_state_trait_tactful = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_turmoil_effects_mult = -0.05
+	state_loyalists_from_political_movements_mult = 0.05
+}
+
+bg_state_trait_ambitious = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_construction_mult = 0.05
+	state_migration_pull_mult = 0.03
+}
+
+bg_state_trait_imperious = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_tax_collection_mult = 0.05
+	state_radicals_from_political_movements_mult = 0.05
+}
+
+bg_state_trait_wrathful = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_turmoil_effects_mult = -0.05
+	state_mortality_mult = 0.03
+	state_radicals_from_political_movements_mult = 0.03
+}
+
+bg_state_trait_reserved = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_migration_pull_mult = -0.03
+	state_radicals_from_political_movements_mult = -0.03
+}
+
+bg_state_trait_cruel = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_turmoil_effects_mult = -0.1
+	state_mortality_mult = 0.05
+}
+
+bg_state_trait_meticulous = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_pop_qualifications_mult = 0.05
+	state_tax_waste_add = -0.03
+}
+
+bg_state_trait_charismatic = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_standard_of_living_add = 0.05
+	state_loyalists_from_political_movements_mult = 0.05
+}
+
+bg_state_trait_romantic = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_standard_of_living_add = 0.05
+	state_construction_mult = -0.05
+}
+
+bg_state_trait_brave = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_devastation_decay_mult = 0.1
+	state_turmoil_effects_mult = -0.03
+}
+
+bg_state_trait_innovative = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_education_access_add = 0.05
+	state_construction_mult = 0.05
+}
+
+bg_state_trait_hedonist = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_standard_of_living_add = 0.1
+	state_tax_waste_add = 0.03
+}
+
+bg_state_trait_pious = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_conversion_mult = 0.1
+	state_loyalists_from_political_movements_mult = 0.05
+}
+
+bg_state_trait_imposing = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_turmoil_effects_mult = -0.05
+	state_conscription_rate_add = 0.02
+}
+
+bg_state_trait_honorable = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_tax_waste_add = -0.03
+	state_radicals_and_loyalists_from_sol_change_mult = -0.05
+}
+
+bg_state_trait_ruthless = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_turmoil_effects_mult = -0.08
+	state_radicals_from_political_movements_mult = -0.05
+	state_mortality_mult = 0.03
+}
+
+bg_state_trait_compliant = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_infrastructure_mult = -0.05
+	state_construction_mult = -0.03
+}
+
+bg_state_trait_aesthete = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_standard_of_living_add = 0.05
+	state_education_access_add = 0.03
+}
+
+bg_state_trait_scandalous = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_loyalists_from_political_movements_mult = -0.05
+	state_radicals_from_political_movements_mult = 0.05
+}
+
+bg_state_trait_erudite = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_education_access_add = 0.05
+	state_pop_qualifications_mult = 0.05
+}
+
+bg_state_trait_master_bureaucrat = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_bureaucracy_population_base_cost_factor_mult = -0.1
+	state_tax_waste_add = -0.03
+}
+
+bg_state_trait_political_appointee = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_loyalists_from_political_movements_mult = 0.05
+	state_pop_qualifications_mult = -0.03
+}
+
+bg_state_trait_engineer = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_infrastructure_mult = 0.05
+	state_construction_mult = 0.05
+}
+
+bg_state_trait_surveyor = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_infrastructure_mult = 0.03
+	state_incorporation_speed_mult = 0.1
+}
+
+bg_state_trait_literary = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_education_access_add = 0.05
+	state_assimilation_mult = 0.03
+}
+
+bg_state_trait_bandit = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_tax_waste_add = 0.05
+	state_market_access_price_impact = 0.03
+	state_turmoil_effects_mult = 0.05
+}
+
+bg_state_trait_social_bandit = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_turmoil_effects_mult = -0.05
+	state_radicals_from_political_movements_mult = -0.05
+	state_tax_waste_add = 0.03
+}
+
+bg_state_trait_inept = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_infrastructure_mult = -0.05
+	state_tax_waste_add = 0.03
+}
+
+bg_state_trait_inexperienced = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_infrastructure_mult = -0.03
+	state_construction_mult = -0.03
+}
+
+bg_state_trait_elder = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_turmoil_effects_mult = -0.05
+	state_pop_qualifications_mult = 0.03
+}
+
+bg_state_trait_basic_political_operator = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_loyalists_from_political_movements_mult = 0.03
+}
+
+bg_state_trait_experienced_political_operator = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_loyalists_from_political_movements_mult = 0.05
+	state_radicals_from_political_movements_mult = -0.02
+}
+
+bg_state_trait_expert_political_operator = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_loyalists_from_political_movements_mult = 0.08
+	state_radicals_from_political_movements_mult = -0.03
+}
+
+bg_state_trait_inspirational_orator = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_loyalists_from_political_movements_mult = 0.05
+	state_radicals_from_political_movements_mult = 0.03
+}
+
+bg_state_trait_demagogue = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_radicals_from_political_movements_mult = 0.05
+	state_loyalists_from_political_movements_mult = 0.05
+}
+
+bg_state_trait_firebrand = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_radicals_from_political_movements_mult = 0.08
+	state_turmoil_effects_mult = 0.05
+}
+
+bg_state_trait_explorer = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_incorporation_speed_mult = 0.1
+	state_migration_pull_mult = 0.05
+}
+
+bg_state_trait_basic_colonial_administrator = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_incorporation_speed_mult = 0.1
+	state_non_homeland_mortality_mult = -0.05
+}
+
+bg_state_trait_experienced_colonial_administrator = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_incorporation_speed_mult = 0.15
+	state_non_homeland_mortality_mult = -0.1
+}
+
+bg_state_trait_expert_colonial_administrator = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_incorporation_speed_mult = 0.2
+	state_non_homeland_mortality_mult = -0.15
+}
+
+bg_state_trait_alcoholic = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_tax_waste_add = 0.02
+	state_mortality_mult = 0.02
+}
+
+bg_state_trait_opium_addiction = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_turmoil_effects_mult = 0.05
+	state_mortality_mult = 0.02
+}
+
+bg_state_trait_cocaine_addiction = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_infrastructure_mult = -0.03
+	state_mortality_mult = 0.02
+}
+
+bg_state_trait_cancer = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_mortality_mult = 0.03
+	state_pop_qualifications_mult = -0.03
+}
+
+bg_state_trait_tuberculosis = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_mortality_mult = 0.03
+	state_infrastructure_mult = -0.02
+}
+
+bg_state_trait_syphilis = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_mortality_mult = 0.02
+	state_pop_qualifications_mult = -0.03
+}
+
+bg_state_trait_hemophilia = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_mortality_mult = 0.02
+}
+
+bg_state_trait_kidney_stones = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_mortality_mult = 0.01
+	state_infrastructure_mult = -0.02
+}
+
+bg_state_trait_sickly = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_mortality_mult = 0.03
+	state_construction_mult = -0.03
+}
+
+bg_state_trait_senile = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_infrastructure_mult = -0.03
+	state_pop_qualifications_mult = -0.05
+}
+
+bg_state_trait_wounded = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_mortality_mult = 0.02
+	state_infrastructure_mult = -0.02
+}
+
+bg_state_trait_scarred = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_turmoil_effects_mult = -0.03
+}
+
+bg_state_trait_shellshocked = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_turmoil_effects_mult = 0.05
+	state_mortality_mult = 0.01
+}
+
+bg_state_trait_psychological_affliction = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_turmoil_effects_mult = 0.05
+	state_pop_qualifications_mult = -0.03
+}
+
+bg_state_trait_war_criminal = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_turmoil_effects_mult = -0.05
+	state_radicals_from_political_movements_mult = 0.08
+}
+
+bg_state_trait_grifter = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_tax_waste_add = 0.05
+	state_market_access_price_impact = 0.03
+}
+
+bg_state_trait_expensive_tastes = {
+	icon = gfx/interface/icons/generic_icons/state.dds
+	state_tax_waste_add = 0.05
+	state_standard_of_living_add = 0.05
+}

@@ -1,0 +1,16 @@
+﻿# 腐败的国家修正；multiplier = 腐败值 / 100（0-1）。
+# 腐败越高：合法性越低、执政集团吸引力越低（相对利于在野集团）。
+bg_corruption_modifier = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_negative.dds
+	# 腐败抬高税收浪费（每州；100 腐败时 +20%），与目标里的浪费比例形成正反馈。
+	state_tax_waste_add = 0.2
+	country_legitimacy_base_add = -30
+	interest_group_in_government_attraction_mult = -0.30
+}
+
+# 官僚阶层分肥：multiplier = bg_wage_capture_multiplier。
+# 只提高政府工资，金额由“税收浪费 / 行政净成本”推出，且系统性少于浪费本身。
+bg_bureaucratic_capture_modifier = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_government_wages_mult = 1
+}

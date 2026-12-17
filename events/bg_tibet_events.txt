@@ -1,0 +1,373 @@
+﻿namespace = bg_tibet
+
+# 西藏喇嘛接连早逝 + 金瓶掣签事件链。
+# 触发：bg_tibet_reincarnation_effect（死亡拦截为主、历史年份兜底）。
+# 传承动荡 bg_tibet_succession_crisis 为数值：每次早逝 +10，掣签偏离史实再 +15。
+
+bg_tibet.1 = {
+	type = country_event
+	placement = ROOT
+	title = bg_tibet.1.t
+	desc = bg_tibet.1.d
+	event_image = { video = "southamerica_aristocrats" }
+	icon = "gfx/interface/icons/event_icons/event_portrait.dds"
+	duration = 3
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	trigger = {
+		has_variable = bg_tibet_reincarnation_pending
+		this = c:CHI
+	}
+
+	immediate = {
+		# 早逝本身累加传承动荡。
+		change_variable = { name = bg_tibet_succession_crisis add = 10 }
+		# 按当前世系触发对应掣签事件。
+		if = {
+			limit = { NOT = { has_variable = bg_tibet_lama_generation } }
+			trigger_event = { id = bg_tibet.2 days = 0 popup = yes }
+		}
+		else_if = {
+			limit = { var:bg_tibet_lama_generation = 1 }
+			trigger_event = { id = bg_tibet.3 days = 0 popup = yes }
+		}
+		else_if = {
+			limit = { var:bg_tibet_lama_generation = 2 }
+			trigger_event = { id = bg_tibet.4 days = 0 popup = yes }
+		}
+	}
+
+	option = {
+		name = bg_tibet.1.a
+	}
+}
+
+bg_tibet.2 = {
+	type = country_event
+	placement = ROOT
+	title = bg_tibet.2.t
+	desc = bg_tibet.2.d
+	event_image = { video = "southamerica_aristocrats" }
+	icon = "gfx/interface/icons/event_icons/event_portrait.dds"
+	duration = 3
+
+	trigger = {
+		has_variable = bg_tibet_reincarnation_pending
+		NOT = { has_variable = bg_tibet_lama_generation }
+	}
+
+	option = {
+		name = bg_tibet_2_kangding
+		desc = bg_tibet_2_kangding_desc
+		create_character = {
+			first_name = Khedrup
+			last_name = Gyatso
+			historical = yes
+			female = no
+			age = 5
+			culture = cu:tibetan
+			religion = rel:gelugpa
+			interest_group = ig_devout
+			ideology = ideology_theocrat
+			home_region = STATE_LHASA
+			on_created = {
+				add_trait = cautious
+			}
+			save_scope_as = bg_picked_lama
+		}
+		s:STATE_LHASA = {
+			scope:bg_picked_lama = { save_scope_as = bg_new_governor }
+			bg_install_governor_effect = yes
+		}
+		c:CHI = {
+			set_variable = { name = bg_tibet_governor_char value = scope:bg_picked_lama }
+			set_variable = { name = bg_tibet_lama_generation value = 1 }
+			remove_variable = bg_tibet_reincarnation_pending
+		}
+	}
+
+	option = {
+		name = bg_tibet_2_litang
+		desc = bg_tibet_2_litang_desc
+		create_character = {
+			first_name = Khedrup
+			last_name = Gyatso
+			historical = no
+			female = no
+			age = 5
+			culture = cu:tibetan
+			religion = rel:gelugpa
+			interest_group = ig_devout
+			ideology = ideology_theocrat
+			home_region = STATE_LHASA
+			on_created = {
+				add_trait = cautious
+			}
+			save_scope_as = bg_picked_lama
+		}
+		s:STATE_LHASA = {
+			scope:bg_picked_lama = { save_scope_as = bg_new_governor }
+			bg_install_governor_effect = yes
+		}
+		# 掣签偏离史实结果，加重传承动荡。
+		change_variable = { name = bg_tibet_succession_crisis add = 15 }
+		c:CHI = {
+			set_variable = { name = bg_tibet_governor_char value = scope:bg_picked_lama }
+			set_variable = { name = bg_tibet_lama_generation value = 1 }
+			remove_variable = bg_tibet_reincarnation_pending
+		}
+	}
+
+	option = {
+		name = bg_tibet_2_qinghai
+		desc = bg_tibet_2_qinghai_desc
+		create_character = {
+			first_name = Khedrup
+			last_name = Gyatso
+			historical = no
+			female = no
+			age = 5
+			culture = cu:tibetan
+			religion = rel:gelugpa
+			interest_group = ig_devout
+			ideology = ideology_theocrat
+			home_region = STATE_LHASA
+			on_created = {
+				add_trait = cautious
+			}
+			save_scope_as = bg_picked_lama
+		}
+		s:STATE_LHASA = {
+			scope:bg_picked_lama = { save_scope_as = bg_new_governor }
+			bg_install_governor_effect = yes
+		}
+		# 掣签偏离史实结果，加重传承动荡。
+		change_variable = { name = bg_tibet_succession_crisis add = 15 }
+		c:CHI = {
+			set_variable = { name = bg_tibet_governor_char value = scope:bg_picked_lama }
+			set_variable = { name = bg_tibet_lama_generation value = 1 }
+			remove_variable = bg_tibet_reincarnation_pending
+		}
+	}
+
+}
+
+bg_tibet.3 = {
+	type = country_event
+	placement = ROOT
+	title = bg_tibet.3.t
+	desc = bg_tibet.3.d
+	event_image = { video = "southamerica_aristocrats" }
+	icon = "gfx/interface/icons/event_icons/event_portrait.dds"
+	duration = 3
+
+	trigger = {
+		has_variable = bg_tibet_reincarnation_pending
+		var:bg_tibet_lama_generation = 1
+	}
+
+	option = {
+		name = bg_tibet_3_nyemo
+		desc = bg_tibet_3_nyemo_desc
+		create_character = {
+			first_name = Trinley
+			last_name = Gyatso
+			historical = yes
+			female = no
+			age = 5
+			culture = cu:tibetan
+			religion = rel:gelugpa
+			interest_group = ig_devout
+			ideology = ideology_theocrat
+			home_region = STATE_LHASA
+			on_created = {
+				add_trait = cautious
+			}
+			save_scope_as = bg_picked_lama
+		}
+		s:STATE_LHASA = {
+			scope:bg_picked_lama = { save_scope_as = bg_new_governor }
+			bg_install_governor_effect = yes
+		}
+		c:CHI = {
+			set_variable = { name = bg_tibet_governor_char value = scope:bg_picked_lama }
+			set_variable = { name = bg_tibet_lama_generation value = 2 }
+			remove_variable = bg_tibet_reincarnation_pending
+		}
+	}
+
+	option = {
+		name = bg_tibet_3_gongbu
+		desc = bg_tibet_3_gongbu_desc
+		create_character = {
+			first_name = Trinley
+			last_name = Gyatso
+			historical = no
+			female = no
+			age = 5
+			culture = cu:tibetan
+			religion = rel:gelugpa
+			interest_group = ig_devout
+			ideology = ideology_theocrat
+			home_region = STATE_LHASA
+			on_created = {
+				add_trait = cautious
+			}
+			save_scope_as = bg_picked_lama
+		}
+		s:STATE_LHASA = {
+			scope:bg_picked_lama = { save_scope_as = bg_new_governor }
+			bg_install_governor_effect = yes
+		}
+		# 掣签偏离史实结果，加重传承动荡。
+		change_variable = { name = bg_tibet_succession_crisis add = 15 }
+		c:CHI = {
+			set_variable = { name = bg_tibet_governor_char value = scope:bg_picked_lama }
+			set_variable = { name = bg_tibet_lama_generation value = 2 }
+			remove_variable = bg_tibet_reincarnation_pending
+		}
+	}
+
+	option = {
+		name = bg_tibet_3_huoer
+		desc = bg_tibet_3_huoer_desc
+		create_character = {
+			first_name = Trinley
+			last_name = Gyatso
+			historical = no
+			female = no
+			age = 5
+			culture = cu:tibetan
+			religion = rel:gelugpa
+			interest_group = ig_devout
+			ideology = ideology_theocrat
+			home_region = STATE_LHASA
+			on_created = {
+				add_trait = cautious
+			}
+			save_scope_as = bg_picked_lama
+		}
+		s:STATE_LHASA = {
+			scope:bg_picked_lama = { save_scope_as = bg_new_governor }
+			bg_install_governor_effect = yes
+		}
+		# 掣签偏离史实结果，加重传承动荡。
+		change_variable = { name = bg_tibet_succession_crisis add = 15 }
+		c:CHI = {
+			set_variable = { name = bg_tibet_governor_char value = scope:bg_picked_lama }
+			set_variable = { name = bg_tibet_lama_generation value = 2 }
+			remove_variable = bg_tibet_reincarnation_pending
+		}
+	}
+
+}
+
+bg_tibet.4 = {
+	type = country_event
+	placement = ROOT
+	title = bg_tibet.4.t
+	desc = bg_tibet.4.d
+	event_image = { video = "southamerica_aristocrats" }
+	icon = "gfx/interface/icons/event_icons/event_portrait.dds"
+	duration = 3
+
+	trigger = {
+		has_variable = bg_tibet_reincarnation_pending
+		var:bg_tibet_lama_generation = 2
+	}
+
+	option = {
+		name = bg_tibet_4_langdun
+		desc = bg_tibet_4_langdun_desc
+		create_character = {
+			first_name = Thubten
+			last_name = Gyatso
+			historical = yes
+			female = no
+			age = 5
+			culture = cu:tibetan
+			religion = rel:gelugpa
+			interest_group = ig_devout
+			ideology = ideology_theocrat
+			home_region = STATE_LHASA
+			on_created = {
+				add_trait = cautious
+			}
+			save_scope_as = bg_picked_lama
+		}
+		s:STATE_LHASA = {
+			scope:bg_picked_lama = { save_scope_as = bg_new_governor }
+			bg_install_governor_effect = yes
+		}
+		c:CHI = {
+			set_variable = { name = bg_tibet_governor_char value = scope:bg_picked_lama }
+			set_variable = { name = bg_tibet_lama_generation value = 3 }
+			remove_variable = bg_tibet_reincarnation_pending
+		}
+	}
+
+	option = {
+		name = bg_tibet_4_bianba
+		desc = bg_tibet_4_bianba_desc
+		create_character = {
+			first_name = Thubten
+			last_name = Gyatso
+			historical = no
+			female = no
+			age = 5
+			culture = cu:tibetan
+			religion = rel:gelugpa
+			interest_group = ig_devout
+			ideology = ideology_theocrat
+			home_region = STATE_LHASA
+			on_created = {
+				add_trait = cautious
+			}
+			save_scope_as = bg_picked_lama
+		}
+		s:STATE_LHASA = {
+			scope:bg_picked_lama = { save_scope_as = bg_new_governor }
+			bg_install_governor_effect = yes
+		}
+		# 掣签偏离史实结果，加重传承动荡。
+		change_variable = { name = bg_tibet_succession_crisis add = 15 }
+		c:CHI = {
+			set_variable = { name = bg_tibet_governor_char value = scope:bg_picked_lama }
+			set_variable = { name = bg_tibet_lama_generation value = 3 }
+			remove_variable = bg_tibet_reincarnation_pending
+		}
+	}
+
+	option = {
+		name = bg_tibet_4_pulan
+		desc = bg_tibet_4_pulan_desc
+		create_character = {
+			first_name = Thubten
+			last_name = Gyatso
+			historical = no
+			female = no
+			age = 5
+			culture = cu:tibetan
+			religion = rel:gelugpa
+			interest_group = ig_devout
+			ideology = ideology_theocrat
+			home_region = STATE_LHASA
+			on_created = {
+				add_trait = cautious
+			}
+			save_scope_as = bg_picked_lama
+		}
+		s:STATE_LHASA = {
+			scope:bg_picked_lama = { save_scope_as = bg_new_governor }
+			bg_install_governor_effect = yes
+		}
+		# 掣签偏离史实结果，加重传承动荡。
+		change_variable = { name = bg_tibet_succession_crisis add = 15 }
+		c:CHI = {
+			set_variable = { name = bg_tibet_governor_char value = scope:bg_picked_lama }
+			set_variable = { name = bg_tibet_lama_generation value = 3 }
+			remove_variable = bg_tibet_reincarnation_pending
+		}
+	}
+
+}

@@ -1,0 +1,1189 @@
+﻿# Root = state.
+
+# ==== IG 选择 ====
+
+bg_pick_random_ig_effect = {
+	owner = {
+		# 未受承认国家的地方长官只出自传统精英，其余国家不限。
+		if = {
+			limit = { is_country_type = unrecognized }
+			random_interest_group = {
+				limit = { bg_traditional_elite_ig_trigger = yes }
+				save_scope_as = bg_chosen_ig
+			}
+		}
+		else = {
+			random_interest_group = {
+				save_scope_as = bg_chosen_ig
+			}
+		}
+		# 国内不存在符合条件者时回退到任意 IG。
+		if = {
+			limit = { NOT = { exists = scope:bg_chosen_ig } }
+			random_interest_group = {
+				save_scope_as = bg_chosen_ig
+			}
+		}
+	}
+}
+
+bg_pick_elected_ig_effect = {
+	save_scope_as = bg_local_state
+	owner = {
+		# 选举制：按该州各集团的政治力量占比排序，由当地最有力量的集团产生长官。
+		ordered_interest_group = {
+			# 用全国政治力量排序（本体标准写法）。原写法在 order_by 中调用
+			# ig_state_pol_strength_share(this) 会大量报 Invalid IG，见 2026-11-29 崩溃日志。
+			order_by = ig_clout
+			position = 0
+			check_range_bounds = no
+			save_scope_as = bg_chosen_ig
+		}
+		# 州内无任何政治力量时逐级放宽。
+		if = {
+			limit = { NOT = { exists = scope:bg_chosen_ig } }
+			random_interest_group = {
+				limit = { ig_counts_as_marginal = no }
+				save_scope_as = bg_chosen_ig
+			}
+		}
+		if = {
+			limit = { NOT = { exists = scope:bg_chosen_ig } }
+			random_interest_group = { save_scope_as = bg_chosen_ig }
+		}
+	}
+}
+
+# 军队文职：无可用将领时，地方长官出自军队利益集团。
+bg_pick_army_ig_effect = {
+	owner = {
+		ig:ig_armed_forces ?= { save_scope_as = bg_chosen_ig }
+		if = {
+			limit = { NOT = { exists = scope:bg_chosen_ig } }
+			bg_pick_random_ig_effect = yes
+		}
+	}
+}
+
+# 继承人 IG：与地方长官同一套人选范围。
+bg_pick_heir_ig_effect = {
+	owner = {
+		if = {
+			limit = { is_country_type = unrecognized }
+			random_interest_group = {
+				limit = { bg_traditional_elite_ig_trigger = yes }
+				save_scope_as = bg_heir_ig
+			}
+		}
+		else = {
+			random_interest_group = { save_scope_as = bg_heir_ig }
+		}
+		if = {
+			limit = { NOT = { exists = scope:bg_heir_ig } }
+			random_interest_group = { save_scope_as = bg_heir_ig }
+		}
+	}
+}
+
+# ==== 角色创建与安装 ====
+
+bg_create_governor_body_effect = {
+	# 民族自治区锁定文化；选举制：文化与宗教取自州内成年人口（反映本地选民构成）；其余政体取国家主流文化。
+	if = {
+		limit = {
+			var:bg_governor_primary_state ?= { has_variable = bg_autonomy_culture }
+		}
+		# 民族自治区：本地官员的文化锁定为自治区文化。
+		var:bg_governor_primary_state = {
+			var:bg_autonomy_culture = { save_scope_as = bg_state_culture }
+		}
+		owner = {
+			religion = { save_scope_as = bg_state_religion }
+		}
+	}
+	else_if = {
+		limit = { bg_is_elected_bureaucracy_trigger = yes }
+		# 选举制：文化与宗教取自本地最大的人群（排除奴隶），确保由当地人出任。
+		ordered_scope_pop = {
+			limit = { NOT = { is_pop_type = slaves } }
+			order_by = total_size
+			position = 0
+			check_range_bounds = no
+			save_scope_as = bg_local_pop
+		}
+		if = {
+			limit = { exists = scope:bg_local_pop }
+			scope:bg_local_pop = {
+				culture = { save_scope_as = bg_state_culture }
+				religion = { save_scope_as = bg_state_religion }
+			}
+		}
+		else = {
+			owner = {
+				random_primary_culture = { save_scope_as = bg_state_culture }
+				religion = { save_scope_as = bg_state_religion }
+			}
+		}
+	}
+	else = {
+		owner = {
+			random_primary_culture = { save_scope_as = bg_state_culture }
+			religion = { save_scope_as = bg_state_religion }
+		}
+	}
+	owner = {
+		save_scope_as = bg_governor_country
+		# 残留的 IG 可能属于别的国家：先验证归属，不属于本国则重新选取。
+		if = {
+			limit = {
+				NOT = {
+					exists = scope:bg_chosen_ig
+					scope:bg_chosen_ig = { owner = { this = scope:bg_governor_country } }
+				}
+			}
+			random_interest_group = { save_scope_as = bg_chosen_ig }
+		}
+		# IG / 文化 / 宗教缺失时跳过，交由下一次校验重试，避免无效角色与报错。
+		if = {
+			limit = {
+				exists = scope:bg_chosen_ig
+				scope:bg_chosen_ig = { owner = { this = scope:bg_governor_country } }
+				exists = scope:bg_state_culture
+				exists = scope:bg_state_religion
+			}
+			create_character = {
+				female = $FEMALE$
+				historical = no
+				role = character_role_bg_governor
+				age = $AGE$
+				culture = scope:bg_state_culture
+				religion = scope:bg_state_religion
+				interest_group = scope:bg_chosen_ig
+				dna = random
+				save_scope_as = bg_created_governor
+			}
+		}
+	}
+}
+
+# 生成并安装一名地方长官。年龄用 random_list 只掷出一个变量，
+# 真正的建人与安装都放在 random_list 外，避免分支内 scope 不可见的问题。
+bg_generate_governor_effect = {
+	if = {
+		limit = { NOT = { exists = scope:bg_chosen_ig } }
+		bg_pick_random_ig_effect = yes
+	}
+	random_list = {
+		3 = { set_variable = { name = bg_roll_age value = 30 } }
+		6 = { set_variable = { name = bg_roll_age value = 34 } }
+		8 = { set_variable = { name = bg_roll_age value = 38 } }
+		8 = { set_variable = { name = bg_roll_age value = 42 } }
+		6 = { set_variable = { name = bg_roll_age value = 46 } }
+		4 = { set_variable = { name = bg_roll_age value = 50 } }
+		2 = { set_variable = { name = bg_roll_age value = 54 } }
+		1 = { set_variable = { name = bg_roll_age value = 58 } }
+	}
+	if = {
+		limit = { var:bg_roll_age = 30 }
+		bg_create_governor_body_effect = { AGE = 30 FEMALE = $FEMALE$ }
+	}
+	else_if = {
+		limit = { var:bg_roll_age = 34 }
+		bg_create_governor_body_effect = { AGE = 34 FEMALE = $FEMALE$ }
+	}
+	else_if = {
+		limit = { var:bg_roll_age = 38 }
+		bg_create_governor_body_effect = { AGE = 38 FEMALE = $FEMALE$ }
+	}
+	else_if = {
+		limit = { var:bg_roll_age = 42 }
+		bg_create_governor_body_effect = { AGE = 42 FEMALE = $FEMALE$ }
+	}
+	else_if = {
+		limit = { var:bg_roll_age = 46 }
+		bg_create_governor_body_effect = { AGE = 46 FEMALE = $FEMALE$ }
+	}
+	else_if = {
+		limit = { var:bg_roll_age = 50 }
+		bg_create_governor_body_effect = { AGE = 50 FEMALE = $FEMALE$ }
+	}
+	else_if = {
+		limit = { var:bg_roll_age = 54 }
+		bg_create_governor_body_effect = { AGE = 54 FEMALE = $FEMALE$ }
+	}
+	else = {
+		bg_create_governor_body_effect = { AGE = 58 FEMALE = $FEMALE$ }
+	}
+	remove_variable = bg_roll_age
+	if = {
+		limit = { exists = scope:bg_created_governor }
+		debug_log = "bg created"
+		scope:bg_created_governor = {
+			save_scope_as = bg_new_governor
+		}
+		# 科举制度：新任命的地方官获得“政治运作者”；已有则晋升为“政治运作专家”。
+		if = {
+			limit = { owner = { has_amendment = amendment_type:amendment_imperial_examinations } }
+			scope:bg_new_governor = {
+				if = {
+					limit = { NOT = { has_trait = expert_political_operator } }
+					if = {
+						limit = {
+							OR = {
+								has_trait = basic_political_operator
+								has_trait = experienced_political_operator
+							}
+						}
+						if = { limit = { has_trait = basic_political_operator } remove_trait = basic_political_operator }
+						if = { limit = { has_trait = experienced_political_operator } remove_trait = experienced_political_operator }
+						add_trait = expert_political_operator
+					}
+					else = { add_trait = basic_political_operator }
+				}
+			}
+		}
+		bg_install_governor_effect = yes
+	}
+}
+
+# 已整合州：优先并入同一州区域内已有的辖区。
+# 未整合州：整个战略区域共用一个辖区，首府取区域内 GDP 最高的未整合州。
+bg_create_governor_effect = {
+	if = {
+		limit = {
+			OR = {
+				state_region = s:STATE_LHASA
+				state_region = s:STATE_NGARI
+				state_region = s:STATE_EASTERN_HIMALAYAS
+			}
+		}
+		# 西藏专项探针：历史辖区州若走到随机补任，日志直接实锤。
+		debug_log = "bg ensure TIBET STATE"
+	}
+	if = {
+		limit = {
+			exists = owner
+			# 松散政权 / 松散治理不设地方长官：提前返回，避免为国家每个州各做数次
+			# ordered_scope_state 排序（这类国家最终也建不出辖区，属于纯浪费）。
+			owner = { bg_has_local_officials_trigger = yes }
+			NOT = { has_variable = bg_governor }
+			NOT = { has_modifier = bg_unadministered }
+			has_global_variable = bg_ready
+		}
+		debug_log = "bg ensure"
+		save_scope_as = bg_new_state_scope
+		remove_variable = bg_joined_primary
+		if = {
+			limit = { has_variable = bg_governor_no_auto_join }
+			bg_create_new_governor_effect = yes
+		}
+		else = {
+			if = {
+				limit = { is_incorporated = no }
+				# 同一州区域内的辖区优先：历史辖区按州区域划分，不应被战略区域规则合并。
+				owner = {
+					ordered_scope_state = {
+						limit = {
+							is_incorporated = no
+							state_region = scope:bg_new_state_scope.state_region
+							has_variable = bg_governor_primary
+							has_variable = bg_governor
+						}
+						order_by = gdp
+						position = 0
+						check_range_bounds = no
+						save_scope_as = bg_existing_primary
+						scope:bg_new_state_scope = {
+							set_variable = { name = bg_joined_primary value = 0 }
+						}
+					}
+				}
+				# 没有同区域辖区时，才按战略区域并入普通辖区；历史辖区不跨州区域吞并。
+				if = {
+					limit = { NOT = { has_variable = bg_joined_primary } }
+					owner = {
+						ordered_scope_state = {
+							limit = {
+								is_incorporated = no
+								region = scope:bg_new_state_scope.region
+								has_variable = bg_governor_primary
+								has_variable = bg_governor
+								NOT = { has_variable = bg_jurisdiction_state_region }
+							}
+							order_by = gdp
+							position = 0
+							check_range_bounds = no
+							save_scope_as = bg_existing_primary
+							scope:bg_new_state_scope = {
+								set_variable = { name = bg_joined_primary value = 0 }
+							}
+						}
+					}
+				}
+			}
+			else = {
+				owner = {
+					ordered_scope_state = {
+						limit = {
+							is_incorporated = yes
+							state_region = scope:bg_new_state_scope.state_region
+							has_variable = bg_governor_primary
+							has_variable = bg_governor
+						}
+						order_by = state_population
+						position = 0
+						check_range_bounds = no
+						save_scope_as = bg_existing_primary
+						scope:bg_new_state_scope = {
+							set_variable = { name = bg_joined_primary value = 0 }
+						}
+					}
+				}
+			}
+			if = {
+				limit = { has_variable = bg_joined_primary }
+				scope:bg_existing_primary = {
+					var:bg_governor ?= { save_scope_as = bg_shared_governor }
+				}
+				set_variable = {
+					name = bg_governor
+					value = scope:bg_shared_governor
+				}
+				set_variable = {
+					name = bg_governor_primary_state
+					value = scope:bg_existing_primary
+				}
+				scope:bg_existing_primary = { set_variable = { name = bg_jurisdiction_dirty value = 0 } }
+				remove_variable = bg_governor_primary
+				bg_refresh_governor_trait_modifiers_effect = yes
+			}
+			else = {
+				if = {
+					limit = { is_incorporated = no }
+					owner = {
+						ordered_scope_state = {
+							limit = {
+								is_incorporated = no
+								region = scope:bg_new_state_scope.region
+							}
+							order_by = gdp
+							position = 0
+							check_range_bounds = no
+							save_scope_as = bg_region_capital_state
+						}
+					}
+					scope:bg_region_capital_state = {
+						bg_create_new_governor_effect = yes
+					}
+				}
+				else = {
+					bg_create_new_governor_effect = yes
+				}
+			}
+		}
+	}
+}
+
+bg_create_new_governor_effect = {
+	# 全局月度配额闸门（2026-11-29 开局崩溃修复）：
+	# 角色创建是开局/读档的内存峰值来源；用带 1 个月过期的全局变量限流，
+	# 过期后自动重建，无需新增月度钩子。配额耗尽时跳过，交由后续月度 pulse 重试。
+	if = {
+		limit = { NOT = { has_global_variable = bg_gov_spawn_quota } }
+		set_global_variable = { name = bg_gov_spawn_quota value = 30 months = 1 }
+	}
+	if = {
+		limit = {
+			global_var:bg_gov_spawn_quota > 0
+			OR = {
+				state_region = s:STATE_LHASA
+				state_region = s:STATE_NGARI
+				state_region = s:STATE_EASTERN_HIMALAYAS
+			}
+		}
+		debug_log = "bg create_new TIBET STATE"
+	}
+	if = {
+		limit = {
+			global_var:bg_gov_spawn_quota > 0
+			owner = { bg_has_local_officials_trigger = yes }
+			NOT = { has_modifier = bg_unadministered }
+		}
+		change_global_variable = { name = bg_gov_spawn_quota add = -1 }
+		save_scope_as = bg_primary_state_self
+		set_variable = { name = bg_governor_primary value = 0 }
+		set_variable = {
+			name = bg_governor_primary_state
+			value = scope:bg_primary_state_self
+		}
+		set_variable = { name = bg_jurisdiction_dirty value = 0 }
+		remove_variable = bg_general_picked
+		remove_variable = bg_admiral_picked
+		# 军事官僚制：优先由未任职的陆军将领出任。
+		if = {
+			limit = { bg_is_military_bureaucracy_trigger = yes }
+			owner = {
+				ordered_scope_character = {
+					limit = {
+						has_role_of_type = general
+						is_ruler_of_own_country = no
+						is_heir_of_own_country = no
+						NOT = { has_variable = bg_governor_state }
+					}
+					order_by = age
+					position = 0
+					check_range_bounds = no
+					save_scope_as = bg_new_governor
+					scope:bg_primary_state_self = {
+						set_variable = { name = bg_general_picked value = 0 }
+					}
+				}
+			}
+		}
+		# 陆军将领用尽后，海军将领可出任，优先级低于陆军。
+		if = {
+			limit = {
+				bg_is_military_bureaucracy_trigger = yes
+				NOT = { has_variable = bg_general_picked }
+			}
+			owner = {
+				ordered_scope_character = {
+					limit = {
+						has_role_of_type = admiral
+						is_ruler_of_own_country = no
+						is_heir_of_own_country = no
+						NOT = { has_variable = bg_governor_state }
+					}
+					order_by = age
+					position = 0
+					check_range_bounds = no
+					save_scope_as = bg_new_governor
+					scope:bg_primary_state_self = {
+						set_variable = { name = bg_admiral_picked value = 0 }
+					}
+				}
+			}
+		}
+		if = {
+			limit = {
+				OR = {
+					has_variable = bg_general_picked
+					has_variable = bg_admiral_picked
+				}
+			}
+			bg_install_governor_effect = yes
+		}
+		else = {
+			if = {
+				limit = { bg_is_elected_bureaucracy_trigger = yes }
+				bg_pick_elected_ig_effect = yes
+			}
+			else_if = {
+				limit = { bg_is_military_bureaucracy_trigger = yes }
+				# 军事官僚制无可用将领时，任命军队文职（军队利益集团出身）。
+				bg_pick_army_ig_effect = yes
+			}
+			else = {
+				bg_pick_random_ig_effect = yes
+			}
+			if = {
+				limit = { exists = scope:bg_chosen_ig }
+				debug_log = "bg create_new picked"
+			}
+			else = {
+				debug_log = "bg create_new no ig"
+			}
+			# 女性出任比例取决于女性权利法律。
+			random_list = {
+				20 = { bg_generate_governor_effect = { FEMALE = no } }
+				1 = {
+					trigger = { owner ?= { has_law_or_variant = law_type:law_women_in_the_workplace } }
+					bg_generate_governor_effect = { FEMALE = yes }
+				}
+				4 = {
+					trigger = { owner ?= { has_law_or_variant = law_type:law_womens_suffrage } }
+					bg_generate_governor_effect = { FEMALE = yes }
+				}
+			}
+		}
+	}
+}
+
+# ==== 特质 ====
+
+# 特质州级效果定义在 bg_state_trait_modifiers.txt。
+
+# ==== 任期与模式 ====
+
+bg_set_governor_mode_effect = {
+	save_scope_as = bg_mode_state
+	if = {
+		limit = { has_variable = bg_governor }
+		set_variable = {
+			name = bg_governor_primary_state
+			value = scope:bg_mode_state
+		}
+		set_variable = { name = bg_jurisdiction_dirty value = 0 }
+		set_variable = { name = bg_governor_primary value = 0 }
+	}
+	remove_variable = bg_governor_mode_hereditary
+	remove_variable = bg_governor_mode_appointed
+	remove_variable = bg_governor_mode_elected
+	remove_variable = bg_governor_mode_random
+	remove_variable = bg_governor_term
+	remove_variable = bg_governor_elected_serving
+	if = {
+		limit = { bg_is_hereditary_bureaucracy_trigger = yes }
+		set_variable = { name = bg_governor_mode_hereditary value = 0 }
+	}
+	else_if = {
+		limit = { bg_is_appointed_bureaucracy_trigger = yes }
+		# 任命制无任期限制。
+		set_variable = { name = bg_governor_mode_appointed value = 0 }
+	}
+	else_if = {
+		limit = { bg_is_elected_bureaucracy_trigger = yes }
+		set_variable = { name = bg_governor_mode_elected value = 0 }
+		set_variable = { name = bg_governor_term years = 6 }
+		# 持久标记：本任选举长官已排定任期。
+		# 只有“有标记但任期计时变量消失”才算任期届满，避免任期变量被别的分支清掉时误换人。
+		set_variable = { name = bg_governor_elected_serving value = 0 }
+	}
+	else = {
+		set_variable = { name = bg_governor_mode_random value = 0 }
+	}
+}
+
+# ==== 继承人 ====
+
+bg_ensure_governor_heir_effect = {
+	save_scope_as = bg_heir_state
+	if = {
+		limit = {
+			bg_is_hereditary_bureaucracy_trigger = yes
+			NOT = { has_variable = bg_governor_heir }
+		}
+		if = {
+			limit = {
+				var:bg_governor_primary_state ?= { has_variable = bg_autonomy_culture }
+			}
+			# 民族自治区：继承人也锁定为自治区文化。
+			var:bg_governor_primary_state = {
+				var:bg_autonomy_culture = { save_scope_as = bg_heir_culture }
+			}
+			bg_pick_heir_ig_effect = yes
+			owner = {
+				religion = { save_scope_as = bg_heir_religion }
+			}
+		}
+		else = {
+			bg_pick_heir_ig_effect = yes
+			owner = {
+				random_primary_culture = { save_scope_as = bg_heir_culture }
+				religion = { save_scope_as = bg_heir_religion }
+			}
+		}
+		owner = {
+			create_character = {
+				female = no
+				historical = no
+				age = 24
+				culture = scope:bg_heir_culture
+				religion = scope:bg_heir_religion
+				interest_group = scope:bg_heir_ig
+				dna = random
+				save_scope_as = bg_heir_character
+			}
+		}
+		scope:bg_heir_character ?= {
+			place_character_in_void = 10000
+			set_home_state = scope:bg_heir_state
+		}
+		if = {
+			limit = { exists = scope:bg_heir_character }
+			set_variable = {
+				name = bg_governor_heir
+				value = scope:bg_heir_character
+			}
+		}
+	}
+}
+
+# ==== 安装 / 卸任 / 继任 ====
+
+bg_install_governor_effect = {
+	if = {
+		limit = {
+			OR = {
+				state_region = s:STATE_LHASA
+				state_region = s:STATE_NGARI
+				state_region = s:STATE_EASTERN_HIMALAYAS
+			}
+		}
+		debug_log = "bg install TIBET STATE"
+	}
+	save_scope_as = bg_install_state
+	scope:bg_new_governor = {
+		# 仅在非军事官僚制下解除将领身份；军事官僚制下军官留任将领（文职兼任）。
+		# 玩家点选的政治家/权贵保留原有身份（将领等），只有随机生成的新长官才解除军职。
+		if = {
+			limit = {
+				has_role_of_type = general
+				NOT = { scope:bg_install_state = { has_variable = bg_install_keep_roles } }
+				scope:bg_install_state = { bg_is_military_bureaucracy_trigger = no }
+			}
+			remove_character_role = general
+		}
+		# 不放入虚空：虚空角色不进入人物统计，也不能成为利益集团领袖候选。
+		# 继承人候选存放在虚空池，上任时移出，确保新长官可见。
+		if = {
+			limit = { is_in_void = yes }
+			free_character_from_void = yes
+		}
+		# 历史人物与玩家点选的人物保留自己的家乡；随机生成的长官家乡设为任职州。
+		if = {
+			limit = {
+				NOT = { has_variable = bg_historical_governor }
+				NOT = { scope:bg_install_state = { has_variable = bg_install_keep_roles } }
+			}
+			set_home_state = scope:bg_install_state
+		}
+		if = {
+			limit = { NOT = { has_role = character_role_bg_governor } }
+			add_character_role = character_role_bg_governor
+		}
+		# 兼任政治家：让长官能出现在人物统计并可成为潜在政党领袖。
+		if = {
+			limit = { NOT = { has_role = character_role_politician } }
+			add_character_role = character_role_politician
+		}
+		set_variable = {
+			name = bg_governor_state
+			value = scope:bg_install_state
+		}
+	}
+	set_variable = {
+		name = bg_governor
+		value = scope:bg_new_governor
+	}
+	set_variable = {
+		name = bg_governor_primary_state
+		value = scope:bg_install_state
+	}
+	set_variable = { name = bg_governor_primary value = 0 }
+	remove_variable = bg_governor_pending
+	bg_set_governor_mode_effect = yes
+	bg_refresh_governor_trait_modifiers_effect = yes
+	if = {
+		limit = { bg_is_hereditary_bureaucracy_trigger = yes }
+		bg_ensure_governor_heir_effect = yes
+	}
+	else = {
+		if = { limit = { has_variable = bg_governor_heir } remove_variable = bg_governor_heir }
+	}
+	bg_propagate_governor_effect = yes
+	# 辖区是否含多个州（用于风味头衔，如总督/巡抚）。
+	if = {
+		limit = {
+			owner = {
+				any_scope_state = {
+					NOT = { this = scope:bg_install_state }
+					var:bg_governor_primary_state ?= scope:bg_install_state
+				}
+			}
+		}
+		set_variable = { name = bg_jurisdiction_multi value = 0 }
+	}
+	else = {
+		remove_variable = bg_jurisdiction_multi
+	}
+}
+
+# 同一州区域、同一所有者的所有州共享同一位地方官。
+bg_propagate_governor_effect = {
+	save_scope_as = bg_propagation_primary
+	# 辖区成员发生变化：让地方法律缓存列表在下次使用时重建。
+	set_variable = { name = bg_jurisdiction_dirty value = 0 }
+	# 同步一份成员州到长官人物身上，供人物页面立即显示。
+	var:bg_governor ?= { clear_variable_list = bg_governor_jurisdiction_states }
+	owner = {
+		every_scope_state = {
+			limit = {
+				NOT = { has_modifier = bg_unadministered }
+				OR = {
+					var:bg_governor_primary_state ?= scope:bg_propagation_primary
+					AND = {
+						scope:bg_propagation_primary = {
+							is_incorporated = no
+							NOT = { has_variable = bg_historical_install }
+						}
+						is_incorporated = no
+						region = scope:bg_propagation_primary.region
+						NOT = { has_variable = bg_governor_primary_state }
+						NOT = { has_variable = bg_governor_no_auto_join }
+					}
+					# 历史辖区：未整合州也只按州区域合并，不吞并整个战略区域。
+					AND = {
+						scope:bg_propagation_primary = {
+							is_incorporated = no
+							OR = {
+								has_variable = bg_historical_install
+								has_variable = bg_jurisdiction_state_region
+							}
+						}
+						is_incorporated = no
+						state_region = scope:bg_propagation_primary.state_region
+						NOT = { has_variable = bg_governor_primary_state }
+						NOT = { has_variable = bg_governor_no_auto_join }
+					}
+					AND = {
+						scope:bg_propagation_primary = { is_incorporated = yes }
+						is_incorporated = yes
+						state_region = scope:bg_propagation_primary.state_region
+						NOT = { has_variable = bg_governor_primary_state }
+						NOT = { has_variable = bg_governor_no_auto_join }
+					}
+				}
+			}
+			set_variable = {
+				name = bg_governor
+				value = scope:bg_new_governor
+			}
+			set_variable = {
+				name = bg_governor_primary_state
+				value = scope:bg_propagation_primary
+			}
+			save_scope_as = bg_propagated_state
+			scope:bg_propagation_primary = {
+				var:bg_governor ?= {
+					add_to_variable_list = { name = bg_governor_jurisdiction_states target = scope:bg_propagated_state }
+				}
+			}
+			remove_variable = bg_governor_primary
+			bg_refresh_governor_trait_modifiers_effect = yes
+		}
+	}
+	scope:bg_propagation_primary = {
+		set_variable = { name = bg_governor_primary value = 0 }
+	}
+}
+
+bg_remove_current_governor_effect = {
+	if = {
+		limit = { has_variable = bg_governor }
+		var:bg_governor ?= {
+			remove_variable = bg_governor_state
+			if = {
+				limit = { has_role = character_role_bg_governor }
+				remove_character_role = character_role_bg_governor
+			}
+			if = {
+				limit = {
+					is_character_alive = yes
+					NOT = { has_variable = bg_historical_governor }
+					# 仍持有将领/海军将领身份者卸任后回归军职，不处死。
+					NOT = { has_role_of_type = general }
+					NOT = { has_role_of_type = admiral }
+				}
+				kill_character = { hidden = yes }
+			}
+		}
+		remove_variable = bg_governor
+	}
+}
+
+bg_hereditary_succession_effect = {
+	if = {
+		limit = { has_variable = bg_governor_heir }
+		if = {
+			limit = { var:bg_governor_heir ?= { is_character_alive = yes } }
+			debug_log = "bg heir succeeded"
+			var:bg_governor_heir ?= {
+				save_scope_as = bg_new_governor
+			}
+			remove_variable = bg_governor_heir
+			bg_install_governor_effect = yes
+		}
+		else = {
+			debug_log = "bg heir dead recreate"
+			remove_variable = bg_governor_heir
+			bg_create_new_governor_effect = yes
+		}
+	}
+	else = {
+		debug_log = "bg succession no heir"
+		bg_create_new_governor_effect = yes
+	}
+}
+
+bg_governor_succession_effect = {
+	# 西藏喇嘛（藏族+格鲁派首府）死亡：走"接连早逝+金瓶掣签"事件链，不进入常规随机继任。
+	if = {
+		limit = {
+			bg_is_tibet_lama_state_trigger = yes
+			NOT = { has_variable = bg_tibet_reincarnation_pending }
+			owner = { this = c:CHI }
+		}
+		bg_tibet_reincarnation_effect = yes
+	}
+	else = {
+	if = {
+		limit = { NOT = { has_variable = bg_governor_pending } }
+		save_scope_as = bg_succession_center
+		bg_clear_governor_trait_modifiers_effect = yes
+		bg_remove_current_governor_effect = yes
+		# 全辖区统一清空失效的地方长官引用与特质修正，避免成员州残留已故长官的修正。
+		owner = {
+			every_scope_state = {
+				limit = {
+					var:bg_governor_primary_state ?= scope:bg_succession_center
+				}
+				bg_clear_governor_trait_modifiers_effect = yes
+				remove_variable = bg_governor
+			}
+		}
+		if = {
+			limit = { bg_is_hereditary_bureaucracy_trigger = yes }
+			debug_log = "bg succession hereditary"
+			bg_hereditary_succession_effect = yes
+		}
+		else_if = {
+			limit = {
+				bg_is_appointed_bureaucracy_trigger = yes
+				owner = { is_player = yes }
+				NOT = { has_global_variable = bg_initializing }
+			}
+			set_variable = { name = bg_governor_pending years = 1 }
+			trigger_event = { on_action = bg_governor_succession_on_action }
+		}
+		else_if = {
+			limit = { bg_is_elected_bureaucracy_trigger = yes }
+			bg_create_new_governor_effect = yes
+		}
+		else = {
+			bg_create_new_governor_effect = yes
+		}
+	}
+	}
+}
+
+# 罢免地方长官（单一制互动）：卸任但不处死，随后按地方法律补任。
+# Root = 辖区首府州。
+bg_dismiss_governor_effect = {
+	save_scope_as = bg_dismiss_center
+	bg_clear_governor_trait_modifiers_effect = yes
+	if = {
+		limit = { has_variable = bg_governor }
+		var:bg_governor ?= {
+			remove_variable = bg_governor_state
+			if = {
+				limit = { has_role = character_role_bg_governor }
+				remove_character_role = character_role_bg_governor
+			}
+		}
+		remove_variable = bg_governor
+	}
+	# 全辖区统一清空引用与特质修正。
+	owner = {
+		every_scope_state = {
+			limit = { var:bg_governor_primary_state ?= scope:bg_dismiss_center }
+			bg_clear_governor_trait_modifiers_effect = yes
+			remove_variable = bg_governor
+		}
+	}
+	if = {
+		limit = { bg_is_hereditary_bureaucracy_trigger = yes }
+		bg_hereditary_succession_effect = yes
+	}
+	else_if = {
+		limit = {
+			bg_is_appointed_bureaucracy_trigger = yes
+			owner = { is_player = yes }
+			NOT = { has_global_variable = bg_initializing }
+		}
+		set_variable = { name = bg_governor_pending years = 1 }
+		trigger_event = { on_action = bg_governor_succession_on_action }
+	}
+	else = {
+		bg_create_new_governor_effect = yes
+	}
+}
+
+# 任命制下的主动更换：由玩家从候选人列表中选择一位接任。
+# Root = 辖区首府州；候选人由 bg_choose_governor_sgui 保存为 scope:bg_picked_governor。
+bg_assign_picked_governor_effect = {
+	if = {
+		limit = {
+			bg_is_appointed_bureaucracy_trigger = yes
+			owner = { has_law_or_variant = law_type:law_state_unitary }
+			exists = scope:bg_picked_governor
+			scope:bg_picked_governor = { owner = { this = root.owner } }
+		}
+		save_scope_as = bg_assign_center
+		bg_clear_governor_trait_modifiers_effect = yes
+		if = {
+			limit = { has_variable = bg_governor }
+			var:bg_governor ?= {
+				remove_variable = bg_governor_state
+				if = {
+					limit = { has_role = character_role_bg_governor }
+					remove_character_role = character_role_bg_governor
+				}
+			}
+			remove_variable = bg_governor
+		}
+		# 全辖区清空旧长官引用与状态修正。
+		owner = {
+			every_scope_state = {
+				limit = { var:bg_governor_primary_state ?= scope:bg_assign_center }
+				bg_clear_governor_trait_modifiers_effect = yes
+				remove_variable = bg_governor
+			}
+		}
+		# 玩家在候选人列表中点选的那一位直接上任，并保留其原有身份与家乡。
+		set_variable = { name = bg_install_keep_roles value = 0 }
+		scope:bg_picked_governor = { save_scope_as = bg_new_governor }
+		bg_install_governor_effect = yes
+		remove_variable = bg_install_keep_roles
+	}
+	remove_variable = bg_governor_picker_open
+	clear_variable_list = bg_governor_candidate_list
+	owner = { remove_variable = bg_governor_picker_target }
+}
+
+# 州易主：本州脱离旧辖区，并入新所有者的辖区或新建。
+bg_replace_governor_effect = {
+	# 批量易主（如载入时吞并）期间跳过，交由随后的历史人物预置与随机生成处理。
+	if = {
+		limit = { NOT = { has_global_variable = bg_skip_governor_replace } }
+	save_scope_as = bg_detach_state
+	# 州易主/脱离辖区：旧首府的成员缓存置脏（已失效的旧成员由列表内 limit 过滤）。
+	if = {
+		limit = { has_variable = bg_governor_primary_state }
+		var:bg_governor_primary_state ?= { set_variable = { name = bg_jurisdiction_dirty value = 0 } }
+	}
+	bg_clear_governor_trait_modifiers_effect = yes
+	if = {
+		limit = {
+			has_variable = bg_governor
+			var:bg_governor ?= {
+				var:bg_governor_state ?= scope:bg_detach_state
+			}
+		}
+		var:bg_governor ?= {
+			remove_variable = bg_governor_state
+		}
+	}
+	remove_variable = bg_governor
+	remove_variable = bg_governor_primary_state
+	remove_variable = bg_governor_primary
+	remove_variable = bg_governor_term
+	remove_variable = bg_governor_elected_serving
+	remove_variable = bg_governor_pending
+	remove_variable = bg_governor_heir
+	remove_variable = bg_governor_no_auto_join
+	bg_create_governor_effect = yes
+	}
+}
+
+# ==== 年度校验 ====
+
+bg_validate_governor_effect = {
+	save_scope_as = bg_audit_state
+	# 国家官僚法律与地方一致时撤销地方性官僚法律（保持一致即不显示）。
+	if = {
+		limit = { has_variable = bg_law_bureaucracy }
+		bg_clear_matching_local_bureaucracy_effect = yes
+	}
+	if = {
+		limit = {
+			OR = {
+				has_modifier = bg_unadministered
+				owner ?= { NOT = { bg_has_local_officials_trigger = yes } }
+			}
+		}
+		if = {
+			limit = { has_variable = bg_governor }
+			debug_log = "bg audit remove governor"
+			bg_clear_governor_trait_modifiers_effect = yes
+			bg_remove_current_governor_effect = yes
+		}
+		remove_variable = bg_governor_primary
+		remove_variable = bg_governor_primary_state
+		remove_variable = bg_governor_term
+		remove_variable = bg_governor_elected_serving
+		remove_variable = bg_governor_pending
+		if = {
+			limit = { has_variable = bg_governor_heir }
+			var:bg_governor_heir ?= {
+				if = {
+					limit = { is_character_alive = yes }
+					kill_character = { hidden = yes }
+				}
+			}
+			remove_variable = bg_governor_heir
+		}
+	}
+	else = {
+	if = {
+		limit = {
+			has_variable = bg_governor_primary_state
+			NOT = { has_variable = bg_governor_primary }
+		}
+		if = {
+			limit = {
+				var:bg_governor_primary_state ?= {
+					owner = scope:bg_audit_state.owner
+					has_variable = bg_governor
+					var:bg_governor ?= { is_character_alive = yes }
+				}
+			}
+			var:bg_governor_primary_state ?= {
+				var:bg_governor ?= { save_scope_as = bg_sync_governor }
+			}
+			set_variable = {
+				name = bg_governor
+				value = scope:bg_sync_governor
+			}
+			bg_refresh_governor_trait_modifiers_effect = yes
+		}
+		else_if = {
+			limit = {
+				var:bg_governor_primary_state ?= { has_variable = bg_governor_pending }
+			}
+			# 首府正在等待补任：保持辖区完整，等待新长官上任后统一同步。
+			bg_clear_governor_trait_modifiers_effect = yes
+		}
+		else = {
+			# 首府已失效：成员州脱离辖区并重新补任，日志留痕以便定位。
+			debug_log = "bg audit detach"
+			remove_variable = bg_governor
+			remove_variable = bg_governor_primary_state
+			remove_variable = bg_governor_primary
+			bg_create_governor_effect = yes
+		}
+	}
+	else = {
+		if = {
+			limit = {
+				has_variable = bg_governor
+				var:bg_governor ?= { is_female = yes }
+				owner ?= { NOT = { bg_allows_female_officials_trigger = yes } }
+			}
+			bg_governor_succession_effect = yes
+		}
+		if = {
+			limit = {
+				has_variable = bg_governor
+				NOT = { exists = var:bg_governor }
+			}
+			remove_variable = bg_governor
+		}
+		else_if = {
+			limit = {
+				has_variable = bg_governor
+				var:bg_governor ?= { is_character_alive = no }
+			}
+			remove_variable = bg_governor
+		}
+		if = {
+			limit = {
+				NOT = { has_variable = bg_governor }
+				NOT = { has_variable = bg_governor_pending }
+			}
+			if = {
+				limit = {
+					exists = owner
+					bg_is_appointed_bureaucracy_trigger = yes
+					owner = { is_player = yes }
+					has_variable = bg_governor_primary
+					NOT = { has_variable = bg_governor_no_auto_join }
+					NOT = { has_global_variable = bg_initializing }
+				}
+				set_variable = { name = bg_governor_pending years = 1 }
+				trigger_event = { on_action = bg_governor_succession_on_action }
+			}
+			else = {
+				# 2026-12-05：AI 国家不再按州随机补建（原每月每州 1/4 概率几乎补不动），
+				# 改由全局月度脉冲 bg_ai_governor_backfill_effect 逐国整批补全。
+				if = {
+					limit = { owner ?= { is_player = yes } }
+					bg_create_governor_effect = yes
+				}
+			}
+		}
+		else_if = {
+			limit = {
+				has_variable = bg_governor
+				NOT = { bg_governor_mode_matches_law_trigger = yes }
+			}
+			bg_set_governor_mode_effect = yes
+			if = {
+				limit = { bg_is_hereditary_bureaucracy_trigger = yes }
+				bg_ensure_governor_heir_effect = yes
+			}
+			else_if = {
+				# 由世袭改为任命/军事等制度时，清除已生成的继承人。
+				limit = { has_variable = bg_governor_heir }
+				remove_variable = bg_governor_heir
+			}
+		}
+		else_if = {
+			limit = {
+				has_variable = bg_governor
+				bg_is_elected_bureaucracy_trigger = yes
+				NOT = { has_variable = bg_governor_elected_serving }
+			}
+			# 选举制但尚无任期记录（历史安装后任期变量被清除、易主重设等）：
+			# 补设任期，不直接换人。
+			bg_set_governor_mode_effect = yes
+		}
+		else_if = {
+			limit = {
+				has_variable = bg_governor
+				bg_is_elected_bureaucracy_trigger = yes
+				has_variable = bg_governor_elected_serving
+				NOT = { has_variable = bg_governor_term }
+			}
+			# 仅选举制有任期：已在任且排定过任期，计时变量消失即视为任期届满，换届。
+			bg_governor_succession_effect = yes
+		}
+		# 每年同步一次特质修正，用于捕捉任内新增/失去的特质。
+		# 只做差量增删，不整体清空重加，避免每年 64 次移除 + 重新添加引发的修正重算。
+		if = {
+			limit = { has_variable = bg_governor }
+			bg_sync_governor_trait_modifiers_effect = yes
+		}
+	}
+	}
+}
+
+# AI 国家地方长官整批补全（全局月度脉冲调用，无 root 作用域）：
+# 每月按「待补州数」从多到少挑国家，整国补齐其所有缺长官的州；
+# 当月名额（按州数计，120）用完后停止。
+# 这样既避免开局一次性创建数百角色，也不会像按州随机补建那样长期补不动。
+bg_ai_governor_backfill_effect = {
+	if = {
+		limit = { has_global_variable = bg_ready }
+		set_global_variable = { name = bg_gov_init_budget value = 200 }
+		# 一次排序后按待补州数从多到少遍历；名额用完只跳过剩余项，不再每补一国重新排序。
+		# 旧写法 while + ordered_country 每轮都对全部候选国重算 bg_state_needs_governor_count（每国全州扫描）。
+		ordered_country = {
+			limit = { bg_ai_governor_backfill_candidate_trigger = yes }
+			order_by = bg_state_needs_governor_count
+			if = {
+				limit = { global_var:bg_gov_init_budget > 0 }
+				set_variable = { name = bg_gov_init_count value = bg_state_needs_governor_count }
+				every_scope_state = {
+					limit = { bg_state_needs_governor_initialization_trigger = yes }
+					bg_create_governor_effect = yes
+				}
+				change_global_variable = { name = bg_gov_init_budget subtract = var:bg_gov_init_count }
+				# 兜底：即使计数异常为 0，也保证每次都有消耗。
+				change_global_variable = { name = bg_gov_init_budget subtract = 1 }
+				remove_variable = bg_gov_init_count
+			}
+		}
+		remove_global_variable = bg_gov_init_budget
+	}
+}

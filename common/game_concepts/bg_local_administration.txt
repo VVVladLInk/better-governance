@@ -1,0 +1,23 @@
+﻿concept_bg_local_governor = {
+	texture = "gfx/interface/icons/character_role_icons/executive.dds"
+}
+
+# 地方长官风味称谓词条（悬停复用地方长官解释）
+concept_bg_governor_chi = {
+	texture = "gfx/interface/icons/character_role_icons/executive.dds"
+}
+concept_bg_governor_usa = {
+	texture = "gfx/interface/icons/character_role_icons/executive.dds"
+}
+concept_bg_governor_jap = {
+	texture = "gfx/interface/icons/character_role_icons/executive.dds"
+}
+concept_bg_governor_fra = {
+	texture = "gfx/interface/icons/character_role_icons/executive.dds"
+}
+concept_bg_governor_gbr = {
+	texture = "gfx/interface/icons/character_role_icons/executive.dds"
+}
+concept_bg_governor_rus = {
+	texture = "gfx/interface/icons/character_role_icons/executive.dds"
+}

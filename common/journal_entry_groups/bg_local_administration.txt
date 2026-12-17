@@ -1,0 +1,21 @@
+﻿je_group_bg_local_administration = {
+	context = country
+	# 封面与"旧宗主国"日志一致（历史内容组插图）
+	illustration = "gfx/interface/illustrations/journal/je_group_illu_historical_content.dds"
+	themed = yes
+}
+
+# 选举制度：选举间隔的问责—治理钟摆。
+je_group_bg_election_system = {
+	context = country
+	# 封面用内政组插图
+	illustration = "gfx/interface/illustrations/journal/je_group_illu_internal_affairs.dds"
+	themed = yes
+}
+
+# 宪政体制：宪政压力 / 宪政危机。
+je_group_bg_constitution = {
+	context = country
+	illustration = "gfx/interface/illustrations/journal/je_group_illu_internal_affairs.dds"
+	themed = yes
+}

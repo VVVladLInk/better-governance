@@ -1,0 +1,104 @@
+﻿# 「不忠的地方」周度刷新。Root = country。
+# 汇总不忠长官所辖州的数量、忠诚、激进派与动乱，并保存名望最高的三名长官供 GUI 使用。
+# 每次刷新都无条件重选 top1/2/3：忠诚<25 的地方长官始终存在，重选即可持续反映当前不忠者，
+# 无需锁定（锁定会把忠诚回升者的头像钉住不再更新）。
+
+bg_disloyal_refresh_effect = {
+	# 头像目标：先清除上一轮结果，再按当前不忠者重选。
+	remove_variable = bg_disloyal_top1
+	remove_variable = bg_disloyal_top2
+	remove_variable = bg_disloyal_top3
+
+	# ---- 统计变量：每次刷新重算 ----
+	set_variable = { name = bg_disloyal_count value = 0 }
+	set_variable = { name = bg_disloyal_loyalty_sum value = 0 }
+	set_variable = { name = bg_disloyal_radicals_sum value = 0 }
+	set_variable = { name = bg_disloyal_turmoil_sum value = 0 }
+	set_variable = { name = bg_disloyal_movement value = 0 }
+
+	# 只统计长官忠诚处于原版最低档"不忠"（Faithless，低于 25）的州；同一长官辖多州时按州计。
+	every_scope_state = {
+		limit = { var:bg_governor ?= { loyalty < define:NCharacters|LOYALTY_UNCERTAIN_THRESHOLD } }
+		var:bg_governor ?= { save_scope_as = bg_disloyal_char }
+		ROOT = {
+			change_variable = { name = bg_disloyal_count add = 1 }
+			change_variable = {
+				name = bg_disloyal_loyalty_sum
+				add = scope:bg_disloyal_char.loyalty
+			}
+			change_variable = {
+				name = bg_disloyal_radicals_sum
+				add = prev.radical_fraction
+			}
+			change_variable = {
+				name = bg_disloyal_turmoil_sum
+				add = prev.turmoil
+			}
+		}
+	}
+
+	# 本国存在有分量的政治运动时，诉求条额外加速。
+	if = {
+		limit = { any_political_movement = { political_movement_support > 0.10 } }
+		set_variable = { name = bg_disloyal_movement value = 1 }
+	}
+
+	# 名望前三的不忠长官：第一名居中，二、三名分列两侧。
+	# 先做一次轻量判断，没有不忠长官时跳过三次全角色排序。
+	# 结果缓存：GUI/进度条等高频读取处用 bg_disloyal_exists，避免每帧遍历全国州。
+	if = {
+		limit = {
+			any_scope_character = {
+				has_variable = bg_governor_state
+				loyalty < define:NCharacters|LOYALTY_UNCERTAIN_THRESHOLD
+			}
+		}
+		set_variable = { name = bg_disloyal_exists value = 0 }
+		ordered_scope_character = {
+			limit = {
+				has_variable = bg_governor_state
+				loyalty < define:NCharacters|LOYALTY_UNCERTAIN_THRESHOLD
+			}
+			order_by = prominence
+			position = 0
+			check_range_bounds = no
+			save_scope_as = bg_disloyal_1
+		}
+		ordered_scope_character = {
+			limit = {
+				has_variable = bg_governor_state
+				loyalty < define:NCharacters|LOYALTY_UNCERTAIN_THRESHOLD
+			}
+			order_by = prominence
+			position = 1
+			check_range_bounds = no
+			save_scope_as = bg_disloyal_2
+		}
+		ordered_scope_character = {
+			limit = {
+				has_variable = bg_governor_state
+				loyalty < define:NCharacters|LOYALTY_UNCERTAIN_THRESHOLD
+			}
+			order_by = prominence
+			position = 2
+			check_range_bounds = no
+			save_scope_as = bg_disloyal_3
+		}
+	}
+	else = {
+		remove_variable = bg_disloyal_exists
+	}
+
+	if = {
+		limit = { exists = scope:bg_disloyal_1 }
+		set_variable = { name = bg_disloyal_top1 value = scope:bg_disloyal_1 }
+	}
+	if = {
+		limit = { exists = scope:bg_disloyal_2 }
+		set_variable = { name = bg_disloyal_top2 value = scope:bg_disloyal_2 }
+	}
+	if = {
+		limit = { exists = scope:bg_disloyal_3 }
+		set_variable = { name = bg_disloyal_top3 value = scope:bg_disloyal_3 }
+	}
+}

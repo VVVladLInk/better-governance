@@ -1,0 +1,324 @@
+﻿# 「社会压力」：国家掌握「民主」科技后解锁。
+# 压力按 14 项因子逐月累积（每项乘以识字率），抵达 100 时转入「政治危机」。
+# 数值定义见 common/scripted_progress_bars/bg_constitutional_pressure_bar.txt。
+
+je_bg_constitutional_pressure = {
+	icon = "gfx/interface/icons/event_icons/event_protest.dds"
+
+	group = je_group_bg_constitution
+	context = country
+
+	activation_description = {
+		always = yes
+	}
+
+	# 本体规则：仅当 is_shown_when_inactive 与 possible 同时为真时日志才会自动激活；
+	# 缺少 is_shown_when_inactive 会导致日志既不激活、也不出现在「潜在日志」列表。
+	# 这里放宽到「所有正常国家」，未研究民主科技前显示为潜在日志。
+	is_shown_when_inactive = {
+		NOT = { has_variable = bg_cp_crisis_fired }
+		NOT = { has_variable = bg_civil_war_country }
+	}
+
+	possible = {
+		has_technology_researched = democracy
+		# 危机一旦爆发即由「宪政危机」日志接管；清掉该变量可让压力重新累积。
+		NOT = { has_variable = bg_cp_crisis_fired }
+		# 内战诞生的新国家无宪法，永不触发社会压力。
+		NOT = { has_variable = bg_civil_war_country }
+	}
+
+	scripted_progress_bar = bg_constitutional_pressure_bar
+
+	# 动态状态：按国家宪法变量显示该国宪法承认/限制的法律；无宪法则提示尚未走向宪政。
+	# root = 拥有国；first_valid 取第一条满足的 triggered_desc。
+	# 权力原则大组：按 bg_const_law_* 逐部显示被承认的政体（即其余政体被宪法禁止）。
+	status_desc = {
+		# 第 1 行：宪政总起（含治理原则及其现行法律）或非宪政。
+		first_valid = {
+			triggered_desc = {
+				desc = bg_const_status_head
+				trigger = { has_variable = bg_constitution }
+			}
+			desc = bg_const_status_none
+		}
+		# state_centralization（受宪法保护时各占一行）
+		first_valid = {
+			triggered_desc = {
+				desc = bg_seg_state_centralization
+				trigger = { has_variable = bg_const_group_state_centralization }
+			}
+		}
+		# church_and_state（受宪法保护时各占一行）
+		first_valid = {
+			triggered_desc = {
+				desc = bg_seg_church_and_state
+				trigger = { has_variable = bg_const_group_church_and_state }
+			}
+		}
+		# distribution_of_power（受宪法保护时各占一行）
+		first_valid = {
+			triggered_desc = {
+				desc = bg_seg_distribution_of_power
+				trigger = { has_variable = bg_const_group_distribution_of_power }
+			}
+		}
+		# free_speech（受宪法保护时各占一行）
+		first_valid = {
+			triggered_desc = {
+				desc = bg_seg_free_speech
+				trigger = { has_variable = bg_const_group_free_speech }
+			}
+		}
+		# land_reform（受宪法保护时各占一行）
+		first_valid = {
+			triggered_desc = {
+				desc = bg_seg_land_reform
+				trigger = { has_variable = bg_const_group_land_reform }
+			}
+		}
+		# citizenship（受宪法保护时各占一行）
+		first_valid = {
+			triggered_desc = {
+				desc = bg_seg_citizenship
+				trigger = { has_variable = bg_const_group_citizenship }
+			}
+		}
+		# slavery（受宪法保护时各占一行）
+		first_valid = {
+			triggered_desc = {
+				desc = bg_seg_slavery
+				trigger = { has_variable = bg_const_group_slavery }
+			}
+		}
+		# education（受宪法保护时各占一行）
+		first_valid = {
+			triggered_desc = {
+				desc = bg_seg_education
+				trigger = { has_variable = bg_const_group_education }
+			}
+		}
+	}
+
+	immediate = {
+		bg_constitutional_pressure_update_effect = yes
+
+		# 初始化压力快照，供 scaling_modifiers_while_active 使用（避免变量缺失）。
+		set_variable = { name = bg_cp_pressure_value value = 0 }
+
+		# 不在此处立宪：无宪法国家同样运行压力日志（状态显示「尚未走向宪政」），
+		# 宪法仅由史实预置（bg_initialize_world_on_action）或后续危机内容/其他立宪条件授予。
+	}
+
+	# 日志效果随压力值缩放（X = 当前压力值）：
+	# 立法速度 +X%，政治运动造成的激进派 +X%，pop 被政治运动吸引 +X%。
+	scaling_modifiers_while_active = {
+		modifier = bg_social_pressure_effects
+		value = { value = var:bg_cp_pressure_value }
+	}
+
+	on_monthly_pulse = {
+		effect = {
+			# 先刷新计数变量，进度条下个月的增量才准确。
+			bg_constitutional_pressure_update_effect = yes
+
+			# 记录当前压力值：压力日志一旦因危机失效，进度条数值即丢失，
+			# 而「政治危机」日志要用它初始化改革热情（政变/革命触发危机时读的就是这里的值）。
+			set_variable = { name = bg_cp_pressure_value value = "scope:journal_entry.scripted_bar_progress(bg_constitutional_pressure_bar)" }
+
+			# 抵达 100：置标记，压力日志立刻失效，政治危机激活。
+			if = {
+				limit = { scope:journal_entry = { "scripted_bar_progress(bg_constitutional_pressure_bar)" >= 100 } }
+				bg_trigger_constitutional_crisis_effect = { CAUSE = flag:bg_pc_cause_pressure }
+			}
+		}
+	}
+
+	should_be_pinned_by_default_uninvolved_or_context = yes
+	weight = 300
+	# 内战新国家不继承本日志。
+	can_revolution_inherit = no
+}
+
+# 「政治危机」：社会压力抵达 100（或政变成功 / 爆发革命）后接管。
+# 目前仅作为占位状态；后续如需设计解除方式，清掉 bg_cp_crisis_fired 即回到「社会压力」。
+je_bg_constitutional_crisis = {
+	icon = "gfx/interface/icons/event_icons/event_revolutionary_flag.dds"
+
+	group = je_group_bg_constitution
+	context = country
+
+	activation_description = {
+		always = yes
+	}
+
+	# 同上：缺少 is_shown_when_inactive 时日志不会自动激活。
+	# 仅在危机标记写入后可见并激活，平时不进入潜在列表。
+	is_shown_when_inactive = {
+		has_variable = bg_cp_crisis_fired
+		NOT = { has_variable = bg_civil_war_country }
+	}
+
+	possible = {
+		has_variable = bg_cp_crisis_fired
+		# 内战诞生的新国家永不触发政治危机。
+		NOT = { has_variable = bg_civil_war_country }
+	}
+
+	# 危机开始时把「改革热情」初始化为爆发瞬间的社会压力。
+	# 压力值由社会压力日志每月写入 bg_cp_pressure_value。
+	# 暂不设计实际玩法，仅保存数值。
+	immediate = {
+		if = {
+			limit = { has_variable = bg_cp_pressure_value }
+			set_variable = { name = bg_reform_zeal value = var:bg_cp_pressure_value }
+		}
+		else = {
+			set_variable = { name = bg_reform_zeal value = 0 }
+		}
+		# 按危机成因初始化当前主导势力。
+		bg_pc_initialize_dominant_faction_effect = yes
+		# 指定本次危机的外部势力（亲善方 / 敌对方；均无则不设，外部势力禁用）。
+		bg_pc_designate_foreign_power_effect = yes
+	}
+
+	# 与「社会压力」同一套状态描述：危机中同样显示宪法承认的政体 / 尚未立宪。
+	status_desc = {
+		# 第 1 行：宪政总起（含治理原则及其现行法律）或非宪政。
+		first_valid = {
+			triggered_desc = {
+				desc = bg_const_status_head
+				trigger = { has_variable = bg_constitution }
+			}
+			desc = bg_const_status_none
+		}
+		# state_centralization（受宪法保护时各占一行）
+		first_valid = {
+			triggered_desc = {
+				desc = bg_seg_state_centralization
+				trigger = { has_variable = bg_const_group_state_centralization }
+			}
+		}
+		# church_and_state（受宪法保护时各占一行）
+		first_valid = {
+			triggered_desc = {
+				desc = bg_seg_church_and_state
+				trigger = { has_variable = bg_const_group_church_and_state }
+			}
+		}
+		# distribution_of_power（受宪法保护时各占一行）
+		first_valid = {
+			triggered_desc = {
+				desc = bg_seg_distribution_of_power
+				trigger = { has_variable = bg_const_group_distribution_of_power }
+			}
+		}
+		# free_speech（受宪法保护时各占一行）
+		first_valid = {
+			triggered_desc = {
+				desc = bg_seg_free_speech
+				trigger = { has_variable = bg_const_group_free_speech }
+			}
+		}
+		# land_reform（受宪法保护时各占一行）
+		first_valid = {
+			triggered_desc = {
+				desc = bg_seg_land_reform
+				trigger = { has_variable = bg_const_group_land_reform }
+			}
+		}
+		# citizenship（受宪法保护时各占一行）
+		first_valid = {
+			triggered_desc = {
+				desc = bg_seg_citizenship
+				trigger = { has_variable = bg_const_group_citizenship }
+			}
+		}
+		# slavery（受宪法保护时各占一行）
+		first_valid = {
+			triggered_desc = {
+				desc = bg_seg_slavery
+				trigger = { has_variable = bg_const_group_slavery }
+			}
+		}
+		# education（受宪法保护时各占一行）
+		first_valid = {
+			triggered_desc = {
+				desc = bg_seg_education
+				trigger = { has_variable = bg_const_group_education }
+			}
+		}
+		# 当前主导势力（危机开始时由 bg_pc_initialize_dominant_faction_effect 初始化）。
+first_valid = {
+			triggered_desc = {
+				desc = bg_pc_status_faction_oligarchs
+				trigger = {
+					has_variable = bg_pc_dominant_faction
+					var:bg_pc_dominant_faction ?= flag:bg_faction_oligarchs
+				}
+			}
+			triggered_desc = {
+				desc = bg_pc_status_faction_church
+				trigger = {
+					has_variable = bg_pc_dominant_faction
+					var:bg_pc_dominant_faction ?= flag:bg_faction_church
+				}
+			}
+			triggered_desc = {
+				desc = bg_pc_status_faction_army
+				trigger = {
+					has_variable = bg_pc_dominant_faction
+					var:bg_pc_dominant_faction ?= flag:bg_faction_army
+				}
+			}
+			triggered_desc = {
+				desc = bg_pc_status_faction_parliament
+				trigger = {
+					has_variable = bg_pc_dominant_faction
+					var:bg_pc_dominant_faction ?= flag:bg_faction_parliament
+				}
+			}
+			triggered_desc = {
+				desc = bg_pc_status_faction_bureaucracy
+				trigger = {
+					has_variable = bg_pc_dominant_faction
+					var:bg_pc_dominant_faction ?= flag:bg_faction_bureaucracy
+				}
+			}
+			triggered_desc = {
+				desc = bg_pc_status_faction_political_association
+				trigger = {
+					has_variable = bg_pc_dominant_faction
+					var:bg_pc_dominant_faction ?= flag:bg_faction_political_association
+				}
+			}
+			triggered_desc = {
+				desc = bg_pc_status_faction_masses
+				trigger = {
+					has_variable = bg_pc_dominant_faction
+					var:bg_pc_dominant_faction ?= flag:bg_faction_masses
+				}
+			}
+			triggered_desc = {
+				desc = bg_pc_status_faction_head_of_state
+				trigger = {
+					has_variable = bg_pc_dominant_faction
+					var:bg_pc_dominant_faction ?= flag:bg_faction_head_of_state
+				}
+			}
+			triggered_desc = {
+				desc = bg_pc_status_faction_foreign_powers
+				trigger = {
+					has_variable = bg_pc_dominant_faction
+					var:bg_pc_dominant_faction ?= flag:bg_faction_foreign_powers
+				}
+			}
+			desc = bg_pc_status_faction_none
+		}
+	}
+
+	should_be_pinned_by_default_uninvolved_or_context = yes
+	weight = 500
+	# 内战新国家不继承本日志。
+	can_revolution_inherit = no
+}

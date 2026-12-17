@@ -1,0 +1,23 @@
+﻿# 地区事务：民族诉求日志的通用判定。Root = country。
+
+# 国内存在有分量的非主流文化少数派运动，且未处于冷却期。
+bg_regional_movement_candidate_trigger = {
+	NOT = { has_variable = bg_regional_cooldown }
+	any_political_movement = {
+		is_political_movement_type = movement_cultural_minority
+		political_movement_support >= 0.1
+		# 部分少数派运动没有 culture（会返回 invalid object），必须用空安全作用域链接。
+		culture ?= {
+			NOT = { is_primary_culture_of = ROOT }
+		}
+	}
+}
+
+# 潜在列表的展示条件：只要有非主流文化少数派运动，或全国主体文化占比不足 75% 即可。
+# 不要求运动支持度——这样 1836 年尚未形成运动的民族也会出现在潜在列表中。
+# 该文化是否已在本国有生效的民族自治区。Root = country；scope:bg_regional_cul = 文化。
+bg_regional_has_autonomy_trigger = {
+	any_scope_state = {
+		var:bg_autonomy_culture ?= { this = scope:bg_regional_cul }
+	}
+}

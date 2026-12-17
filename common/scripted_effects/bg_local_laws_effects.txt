@@ -1,0 +1,586 @@
+﻿# Root = state.
+# 在辖区所有州上设置/清除地方性法律标记。
+
+# Root = 辖区首府州。把“以本州为首府的全部成员州”缓存到列表变量 bg_jurisdiction_members，
+# 改法时直接遍历列表，不再对全国所有州做一次 every_scope_state 扫描。
+# 只有列表缺失或 bg_jurisdiction_dirty 置脏时才重建；任何新增成员的代码路径都必须置脏。
+bg_rebuild_jurisdiction_members_effect = {
+	save_scope_as = bg_jurisdiction_center
+	clear_variable_list = bg_jurisdiction_members
+	# 同一份成员列表同步到长官人物身上，供人物页面直接读取（GUI 不能可靠地把州变量转成州作用域）。
+	var:bg_governor ?= { clear_variable_list = bg_governor_jurisdiction_states }
+	# 与旧扫描的 limit 保持一致：首府自己也只有当其 primary_state 指向自己时才纳入。
+	if = {
+		limit = { var:bg_governor_primary_state ?= scope:bg_jurisdiction_center }
+		add_to_variable_list = { name = bg_jurisdiction_members target = this }
+		var:bg_governor ?= {
+			add_to_variable_list = { name = bg_governor_jurisdiction_states target = scope:bg_jurisdiction_center }
+		}
+	}
+	owner ?= {
+		every_scope_state = {
+			limit = {
+				NOT = { this = scope:bg_jurisdiction_center }
+				var:bg_governor_primary_state ?= scope:bg_jurisdiction_center
+			}
+			save_scope_as = bg_jurisdiction_member
+			scope:bg_jurisdiction_center = {
+				add_to_variable_list = { name = bg_jurisdiction_members target = scope:bg_jurisdiction_member }
+				var:bg_governor ?= {
+					add_to_variable_list = { name = bg_governor_jurisdiction_states target = scope:bg_jurisdiction_member }
+				}
+			}
+		}
+	}
+	remove_variable = bg_jurisdiction_dirty
+}
+
+bg_set_local_law_education_effect = {
+	# 记录本次改动属于哪一类机构法律（供事件说明文案使用）。
+	set_variable = { name = bg_local_law_last_kind value = 1 }
+	if = {
+		limit = { has_variable = bg_governor_primary_state }
+		var:bg_governor_primary_state ?= { save_scope_as = bg_law_primary }
+	}
+	else = { save_scope_as = bg_law_primary }
+	if = {
+		limit = { exists = scope:bg_law_primary }
+		scope:bg_law_primary = {
+			# 列表缺失或成员变动后首次改法：重建一次（与旧的全国扫描等价）。
+			if = {
+				limit = {
+					OR = {
+						NOT = { has_variable = bg_jurisdiction_members }
+						has_variable = bg_jurisdiction_dirty
+					}
+				}
+				bg_rebuild_jurisdiction_members_effect = yes
+			}
+			every_in_list = {
+				variable = bg_jurisdiction_members
+				# 双保险：列表里即使有已脱离辖区的旧成员，也不会被改写。
+				limit = { var:bg_governor_primary_state ?= scope:bg_law_primary }
+				remove_variable = bg_local_law_education_no_schools
+				remove_variable = bg_local_law_education_religious
+				remove_variable = bg_local_law_education_private
+				remove_variable = bg_local_law_education_terakoya
+				remove_variable = bg_local_law_education_public
+				set_variable = { name = bg_local_law_education_$LAW$ value = scope:bg_law_primary }
+				# 记录地方性法律类型，供州界面渲染法律卡片。
+				if = {
+					limit = { has_variable = bg_local_law_education_no_schools }
+					set_variable = { name = bg_law_education value = law_type:law_no_schools }
+				}
+				else_if = {
+					limit = { has_variable = bg_local_law_education_religious }
+					set_variable = { name = bg_law_education value = law_type:law_religious_schools }
+				}
+				else_if = {
+					limit = { has_variable = bg_local_law_education_private }
+					set_variable = { name = bg_law_education value = law_type:law_private_schools }
+				}
+				else_if = {
+					limit = { has_variable = bg_local_law_education_terakoya }
+					set_variable = { name = bg_law_education value = law_type:law_terakoya }
+				}
+				else = {
+					set_variable = { name = bg_law_education value = law_type:law_public_schools }
+				}
+				bg_refresh_local_institution_effect = yes
+			}
+		}
+	}
+}
+
+bg_set_local_law_health_effect = {
+	set_variable = { name = bg_local_law_last_kind value = 2 }
+	if = {
+		limit = { has_variable = bg_governor_primary_state }
+		var:bg_governor_primary_state ?= { save_scope_as = bg_law_primary }
+	}
+	else = { save_scope_as = bg_law_primary }
+	if = {
+		limit = { exists = scope:bg_law_primary }
+		scope:bg_law_primary = {
+			if = {
+				limit = {
+					OR = {
+						NOT = { has_variable = bg_jurisdiction_members }
+						has_variable = bg_jurisdiction_dirty
+					}
+				}
+				bg_rebuild_jurisdiction_members_effect = yes
+			}
+			every_in_list = {
+				variable = bg_jurisdiction_members
+				limit = { var:bg_governor_primary_state ?= scope:bg_law_primary }
+				remove_variable = bg_local_law_health_no_health_system
+				remove_variable = bg_local_law_health_charitable
+				remove_variable = bg_local_law_health_private
+				remove_variable = bg_local_law_health_public
+				set_variable = { name = bg_local_law_health_$LAW$ value = scope:bg_law_primary }
+				if = {
+					limit = { has_variable = bg_local_law_health_no_health_system }
+					set_variable = { name = bg_law_health value = law_type:law_no_health_system }
+				}
+				else_if = {
+					limit = { has_variable = bg_local_law_health_charitable }
+					set_variable = { name = bg_law_health value = law_type:law_charitable_health_system }
+				}
+				else_if = {
+					limit = { has_variable = bg_local_law_health_private }
+					set_variable = { name = bg_law_health value = law_type:law_private_health_insurance }
+				}
+				else = {
+					set_variable = { name = bg_law_health value = law_type:law_public_health_insurance }
+				}
+				bg_refresh_local_institution_effect = yes
+			}
+		}
+	}
+}
+
+bg_set_local_law_policing_effect = {
+	set_variable = { name = bg_local_law_last_kind value = 3 }
+	if = {
+		limit = { has_variable = bg_governor_primary_state }
+		var:bg_governor_primary_state ?= { save_scope_as = bg_law_primary }
+	}
+	else = { save_scope_as = bg_law_primary }
+	if = {
+		limit = { exists = scope:bg_law_primary }
+		scope:bg_law_primary = {
+			if = {
+				limit = {
+					OR = {
+						NOT = { has_variable = bg_jurisdiction_members }
+						has_variable = bg_jurisdiction_dirty
+					}
+				}
+				bg_rebuild_jurisdiction_members_effect = yes
+			}
+			every_in_list = {
+				variable = bg_jurisdiction_members
+				limit = { var:bg_governor_primary_state ?= scope:bg_law_primary }
+				remove_variable = bg_local_law_policing_no_police
+				remove_variable = bg_local_law_policing_local
+				remove_variable = bg_local_law_policing_dedicated
+				remove_variable = bg_local_law_policing_militarized
+				set_variable = { name = bg_local_law_policing_$LAW$ value = scope:bg_law_primary }
+				if = {
+					limit = { has_variable = bg_local_law_policing_no_police }
+					set_variable = { name = bg_law_policing value = law_type:law_no_police }
+				}
+				else_if = {
+					limit = { has_variable = bg_local_law_policing_local }
+					set_variable = { name = bg_law_policing value = law_type:law_local_police }
+				}
+				else_if = {
+					limit = { has_variable = bg_local_law_policing_dedicated }
+					set_variable = { name = bg_law_policing value = law_type:law_dedicated_police }
+				}
+				else = {
+					set_variable = { name = bg_law_policing value = law_type:law_militarized_police }
+				}
+				bg_refresh_local_institution_effect = yes
+			}
+		}
+	}
+}
+
+bg_set_local_law_labor_effect = {
+	set_variable = { name = bg_local_law_last_kind value = 4 }
+	if = {
+		limit = { has_variable = bg_governor_primary_state }
+		var:bg_governor_primary_state ?= { save_scope_as = bg_law_primary }
+	}
+	else = { save_scope_as = bg_law_primary }
+	if = {
+		limit = { exists = scope:bg_law_primary }
+		scope:bg_law_primary = {
+			if = {
+				limit = {
+					OR = {
+						NOT = { has_variable = bg_jurisdiction_members }
+						has_variable = bg_jurisdiction_dirty
+					}
+				}
+				bg_rebuild_jurisdiction_members_effect = yes
+			}
+			every_in_list = {
+				variable = bg_jurisdiction_members
+				limit = { var:bg_governor_primary_state ?= scope:bg_law_primary }
+				remove_variable = bg_local_law_labor_no_workers_rights
+				remove_variable = bg_local_law_labor_regulatory_bodies
+				remove_variable = bg_local_law_labor_worker_protections
+				set_variable = { name = bg_local_law_labor_$LAW$ value = scope:bg_law_primary }
+				if = {
+					limit = { has_variable = bg_local_law_labor_no_workers_rights }
+					set_variable = { name = bg_law_labor value = law_type:law_no_workers_rights }
+				}
+				else_if = {
+					limit = { has_variable = bg_local_law_labor_regulatory_bodies }
+					set_variable = { name = bg_law_labor value = law_type:law_regulatory_bodies }
+				}
+				else = {
+					set_variable = { name = bg_law_labor value = law_type:law_worker_protections }
+				}
+				bg_refresh_local_institution_effect = yes
+			}
+		}
+	}
+}
+
+bg_set_local_law_welfare_effect = {
+	set_variable = { name = bg_local_law_last_kind value = 5 }
+	if = {
+		limit = { has_variable = bg_governor_primary_state }
+		var:bg_governor_primary_state ?= { save_scope_as = bg_law_primary }
+	}
+	else = { save_scope_as = bg_law_primary }
+	if = {
+		limit = { exists = scope:bg_law_primary }
+		scope:bg_law_primary = {
+			if = {
+				limit = {
+					OR = {
+						NOT = { has_variable = bg_jurisdiction_members }
+						has_variable = bg_jurisdiction_dirty
+					}
+				}
+				bg_rebuild_jurisdiction_members_effect = yes
+			}
+			every_in_list = {
+				variable = bg_jurisdiction_members
+				limit = { var:bg_governor_primary_state ?= scope:bg_law_primary }
+				remove_variable = bg_local_law_welfare_no_social_security
+				remove_variable = bg_local_law_welfare_chiefs
+				remove_variable = bg_local_law_welfare_poor_laws
+				remove_variable = bg_local_law_welfare_wage_subsidies
+				remove_variable = bg_local_law_welfare_old_age
+				set_variable = { name = bg_local_law_welfare_$LAW$ value = scope:bg_law_primary }
+				if = {
+					limit = { has_variable = bg_local_law_welfare_no_social_security }
+					set_variable = { name = bg_law_welfare value = law_type:law_no_social_security }
+				}
+				else_if = {
+					limit = { has_variable = bg_local_law_welfare_chiefs }
+					set_variable = { name = bg_law_welfare value = law_type:law_chiefs_distribute_aid }
+				}
+				else_if = {
+					limit = { has_variable = bg_local_law_welfare_poor_laws }
+					set_variable = { name = bg_law_welfare value = law_type:law_poor_laws }
+				}
+				else_if = {
+					limit = { has_variable = bg_local_law_welfare_wage_subsidies }
+					set_variable = { name = bg_law_welfare value = law_type:law_wage_subsidies }
+				}
+				else = {
+					set_variable = { name = bg_law_welfare value = law_type:law_old_age_pension }
+				}
+				bg_refresh_local_institution_effect = yes
+			}
+		}
+	}
+}
+
+# 官僚制度：默认与国家一致；与国家一致时不设地方标记（界面不显示）。
+# 仅影响地方长官产生逻辑，不影响机构效果，故不刷新机构。
+bg_set_local_law_bureaucracy_effect = {
+	if = {
+		limit = { has_variable = bg_governor_primary_state }
+		var:bg_governor_primary_state ?= { save_scope_as = bg_law_primary }
+	}
+	else = { save_scope_as = bg_law_primary }
+	if = {
+		limit = { exists = scope:bg_law_primary }
+		scope:bg_law_primary = {
+			if = {
+				limit = {
+					OR = {
+						NOT = { has_variable = bg_jurisdiction_members }
+						has_variable = bg_jurisdiction_dirty
+					}
+				}
+				bg_rebuild_jurisdiction_members_effect = yes
+			}
+			every_in_list = {
+				variable = bg_jurisdiction_members
+				limit = { var:bg_governor_primary_state ?= scope:bg_law_primary }
+				bg_clear_local_bureaucracy_effect = yes
+				if = {
+					limit = { NOT = { owner = { has_law = law_type:law_$LAW_TYPE$ } } }
+					set_variable = { name = bg_local_law_bureaucracy_$LAW$ value = scope:bg_law_primary }
+					set_variable = { name = bg_law_bureaucracy value = law_type:law_$LAW_TYPE$ }
+				}
+			}
+		}
+	}
+}
+
+# 清除地方性官僚法律标记与法律类型变量（Root = state）。
+bg_clear_local_bureaucracy_effect = {
+	remove_variable = bg_local_law_bureaucracy_hereditary
+	remove_variable = bg_local_law_bureaucracy_elected
+	remove_variable = bg_local_law_bureaucracy_appointed
+	remove_variable = bg_local_law_bureaucracy_military
+	remove_variable = bg_local_law_bureaucracy_crownland
+	remove_variable = bg_law_bureaucracy
+}
+
+# 国家官僚法律改为与地方一致时撤销地方性官僚法律（与国家一致即不显示）。
+bg_clear_matching_local_bureaucracy_effect = {
+	if = {
+		limit = {
+			has_variable = bg_local_law_bureaucracy_hereditary
+			owner ?= { has_law_or_variant = law_type:law_hereditary_bureaucrats }
+		}
+		bg_clear_local_bureaucracy_effect = yes
+	}
+	else_if = {
+		limit = {
+			has_variable = bg_local_law_bureaucracy_elected
+			owner ?= { has_law_or_variant = law_type:law_elected_bureaucrats }
+		}
+		bg_clear_local_bureaucracy_effect = yes
+	}
+	else_if = {
+		limit = {
+			has_variable = bg_local_law_bureaucracy_appointed
+			owner ?= { has_law_or_variant = law_type:law_appointed_bureaucrats }
+		}
+		bg_clear_local_bureaucracy_effect = yes
+	}
+	else_if = {
+		limit = {
+			has_variable = bg_local_law_bureaucracy_military
+			owner ?= { has_law_or_variant = law_type:law_military_bureaucrats }
+		}
+		bg_clear_local_bureaucracy_effect = yes
+	}
+	else_if = {
+		limit = {
+			has_variable = bg_local_law_bureaucracy_crownland
+			owner ?= { has_law = law_type:law_crownland_diets }
+		}
+		bg_clear_local_bureaucracy_effect = yes
+	}
+}
+
+bg_unify_jurisdiction_local_laws_effect = {
+	if = {
+		limit = { has_variable = bg_governor_primary_state }
+		var:bg_governor_primary_state ?= { save_scope_as = bg_law_primary }
+	}
+	else = { save_scope_as = bg_law_primary }
+	if = {
+		limit = { exists = scope:bg_law_primary }
+		scope:bg_law_primary = {
+			if = {
+				limit = {
+					OR = {
+						NOT = { has_variable = bg_jurisdiction_members }
+						has_variable = bg_jurisdiction_dirty
+					}
+				}
+				bg_rebuild_jurisdiction_members_effect = yes
+			}
+			every_in_list = {
+				variable = bg_jurisdiction_members
+				limit = { var:bg_governor_primary_state ?= scope:bg_law_primary }
+				remove_variable = bg_local_law_education_no_schools
+				remove_variable = bg_local_law_education_religious
+				remove_variable = bg_local_law_education_private
+				remove_variable = bg_local_law_education_terakoya
+				remove_variable = bg_local_law_education_public
+				remove_variable = bg_local_law_health_no_health_system
+				remove_variable = bg_local_law_health_charitable
+				remove_variable = bg_local_law_health_private
+				remove_variable = bg_local_law_health_public
+				remove_variable = bg_local_law_policing_no_police
+				remove_variable = bg_local_law_policing_local
+				remove_variable = bg_local_law_policing_dedicated
+				remove_variable = bg_local_law_policing_militarized
+				remove_variable = bg_local_law_labor_no_workers_rights
+				remove_variable = bg_local_law_labor_regulatory_bodies
+				remove_variable = bg_local_law_labor_worker_protections
+				remove_variable = bg_local_law_welfare_no_social_security
+				remove_variable = bg_local_law_welfare_chiefs
+				remove_variable = bg_local_law_welfare_poor_laws
+				remove_variable = bg_local_law_welfare_wage_subsidies
+				remove_variable = bg_local_law_welfare_old_age
+				remove_variable = bg_law_education
+				remove_variable = bg_law_health
+				remove_variable = bg_law_policing
+				remove_variable = bg_law_labor
+				remove_variable = bg_law_welfare
+				bg_clear_local_bureaucracy_effect = yes
+				bg_refresh_local_institution_effect = yes
+			}
+		}
+	}
+}
+
+# 依据 scope:bg_law_actor（IG 或政治运动）支持的法律随机选一项。
+bg_random_supported_local_law_effect = {
+	random_list = {
+		10 = {
+			trigger = { scope:bg_law_actor ?= { law_stance = { law = law_type:law_no_schools value > neutral } } }
+			bg_set_local_law_education_effect = { LAW = no_schools }
+		}
+		10 = {
+			trigger = { scope:bg_law_actor ?= { law_stance = { law = law_type:law_religious_schools value > neutral } } }
+			bg_set_local_law_education_effect = { LAW = religious }
+		}
+		10 = {
+			trigger = { scope:bg_law_actor ?= { law_stance = { law = law_type:law_private_schools value > neutral } } }
+			bg_set_local_law_education_effect = { LAW = private }
+		}
+		10 = {
+			trigger = { scope:bg_law_actor ?= { law_stance = { law = law_type:law_terakoya value > neutral } } }
+			bg_set_local_law_education_effect = { LAW = terakoya }
+		}
+		10 = {
+			trigger = { scope:bg_law_actor ?= { law_stance = { law = law_type:law_public_schools value > neutral } } }
+			bg_set_local_law_education_effect = { LAW = public }
+		}
+		10 = {
+			trigger = { scope:bg_law_actor ?= { law_stance = { law = law_type:law_no_health_system value > neutral } } }
+			bg_set_local_law_health_effect = { LAW = no_health_system }
+		}
+		10 = {
+			trigger = { scope:bg_law_actor ?= { law_stance = { law = law_type:law_charitable_health_system value > neutral } } }
+			bg_set_local_law_health_effect = { LAW = charitable }
+		}
+		10 = {
+			trigger = { scope:bg_law_actor ?= { law_stance = { law = law_type:law_private_health_insurance value > neutral } } }
+			bg_set_local_law_health_effect = { LAW = private }
+		}
+		10 = {
+			trigger = { scope:bg_law_actor ?= { law_stance = { law = law_type:law_public_health_insurance value > neutral } } }
+			bg_set_local_law_health_effect = { LAW = public }
+		}
+		10 = {
+			trigger = { scope:bg_law_actor ?= { law_stance = { law = law_type:law_no_police value > neutral } } }
+			bg_set_local_law_policing_effect = { LAW = no_police }
+		}
+		10 = {
+			trigger = { scope:bg_law_actor ?= { law_stance = { law = law_type:law_local_police value > neutral } } }
+			bg_set_local_law_policing_effect = { LAW = local }
+		}
+		10 = {
+			trigger = { scope:bg_law_actor ?= { law_stance = { law = law_type:law_dedicated_police value > neutral } } }
+			bg_set_local_law_policing_effect = { LAW = dedicated }
+		}
+		10 = {
+			trigger = { scope:bg_law_actor ?= { law_stance = { law = law_type:law_militarized_police value > neutral } } }
+			bg_set_local_law_policing_effect = { LAW = militarized }
+		}
+		10 = {
+			trigger = { scope:bg_law_actor ?= { law_stance = { law = law_type:law_no_workers_rights value > neutral } } }
+			bg_set_local_law_labor_effect = { LAW = no_workers_rights }
+		}
+		10 = {
+			trigger = { scope:bg_law_actor ?= { law_stance = { law = law_type:law_regulatory_bodies value > neutral } } }
+			bg_set_local_law_labor_effect = { LAW = regulatory_bodies }
+		}
+		10 = {
+			trigger = { scope:bg_law_actor ?= { law_stance = { law = law_type:law_worker_protections value > neutral } } }
+			bg_set_local_law_labor_effect = { LAW = worker_protections }
+		}
+		10 = {
+			trigger = { scope:bg_law_actor ?= { law_stance = { law = law_type:law_no_social_security value > neutral } } }
+			bg_set_local_law_welfare_effect = { LAW = no_social_security }
+		}
+		10 = {
+			trigger = { scope:bg_law_actor ?= { law_stance = { law = law_type:law_chiefs_distribute_aid value > neutral } } }
+			bg_set_local_law_welfare_effect = { LAW = chiefs }
+		}
+		10 = {
+			trigger = { scope:bg_law_actor ?= { law_stance = { law = law_type:law_poor_laws value > neutral } } }
+			bg_set_local_law_welfare_effect = { LAW = poor_laws }
+		}
+		10 = {
+			trigger = { scope:bg_law_actor ?= { law_stance = { law = law_type:law_wage_subsidies value > neutral } } }
+			bg_set_local_law_welfare_effect = { LAW = wage_subsidies }
+		}
+		10 = {
+			trigger = { scope:bg_law_actor ?= { law_stance = { law = law_type:law_old_age_pension value > neutral } } }
+			bg_set_local_law_welfare_effect = { LAW = old_age }
+		}
+		# 官僚制度不参与地方势力的随机改法：它决定地方长官的产生方式，
+		# 只能由历史设置、国家法律或“设置军区”等明确操作改变，避免随机出现军区。
+		1 = { set_variable = { name = bg_local_law_noop value = 0 } }
+	}
+}
+
+# 开局历史地方法律：仅限联邦制美国的州际差异（教育、治安、济贫）。
+# 其余国家不预置地方法律，地方自动沿用 owner 的国家法律。
+# 需在地方长官建立后调用。
+bg_apply_historical_local_laws_effect = {
+	c:USA ?= {
+		# 新英格兰：公立学校、地方警察、济贫法
+		every_scope_state = {
+			limit = {
+				OR = {
+					state_region = s:STATE_MAINE
+					state_region = s:STATE_NEW_HAMPSHIRE
+					state_region = s:STATE_VERMONT
+					state_region = s:STATE_MASSACHUSETTS
+					state_region = s:STATE_RHODE_ISLAND
+					state_region = s:STATE_CONNECTICUT
+				}
+			}
+			bg_set_local_law_education_effect = { LAW = public }
+			bg_set_local_law_policing_effect = { LAW = local }
+			bg_set_local_law_welfare_effect = { LAW = poor_laws }
+		}
+
+		# 中部与中西部：公立学校、地方警察、济贫法
+		every_scope_state = {
+			limit = {
+				OR = {
+					state_region = s:STATE_NEW_YORK
+					state_region = s:STATE_NEW_JERSEY
+					state_region = s:STATE_PENNSYLVANIA
+					state_region = s:STATE_OHIO
+					state_region = s:STATE_INDIANA
+					state_region = s:STATE_ILLINOIS
+				}
+			}
+			bg_set_local_law_education_effect = { LAW = public }
+			bg_set_local_law_policing_effect = { LAW = local }
+			bg_set_local_law_welfare_effect = { LAW = poor_laws }
+		}
+
+		# 南部：无公立学校（私立/家庭学校为主）、军事化警察（奴隶巡逻）、济贫法
+		every_scope_state = {
+			limit = {
+				OR = {
+					state_region = s:STATE_VIRGINIA
+					state_region = s:STATE_NORTH_CAROLINA
+					state_region = s:STATE_SOUTH_CAROLINA
+					state_region = s:STATE_GEORGIA
+					state_region = s:STATE_ALABAMA
+					state_region = s:STATE_MISSISSIPPI
+					state_region = s:STATE_TENNESSEE
+					state_region = s:STATE_KENTUCKY
+					state_region = s:STATE_MARYLAND
+					state_region = s:STATE_DELAWARE
+					state_region = s:STATE_LOUISIANA
+					state_region = s:STATE_MISSOURI
+				}
+			}
+			bg_set_local_law_education_effect = { LAW = no_schools }
+			bg_set_local_law_policing_effect = { LAW = militarized }
+			bg_set_local_law_welfare_effect = { LAW = poor_laws }
+		}
+
+		# 全国一致：慈善医疗、无劳工权利
+		every_scope_state = {
+			limit = { has_variable = bg_governor_primary }
+			bg_set_local_law_health_effect = { LAW = charitable }
+			bg_set_local_law_labor_effect = { LAW = no_workers_rights }
+		}
+	}
+}

@@ -1,0 +1,73 @@
+﻿namespace = bg_election_interval
+
+bg_election_interval.1 = { # 从非选举制度转向选举制度时确立选举间隔
+	type = country_event
+	placement = ROOT
+	title = bg_election_interval.1.t
+	desc = bg_election_interval.1.d
+	flavor = bg_election_interval.1.f
+	duration = 30
+
+	event_image = {
+		video = "southamerica_election"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_election.dds"
+
+	immediate = {
+		# 清掉上一次残留的"存在模板国"标记，再重新挑选。
+		# 只有存在"关系达到善意（引擎 cordial）且为列强"的选举国时才置位；否则选项一不出现。
+		if = {
+			limit = { has_variable = bg_election_has_template }
+			remove_variable = bg_election_has_template
+		}
+		bg_election_pick_template_effect = yes
+	}
+
+	# 选项一：效仿交好列强。仅当存在合格列强时出现；选项名直接写出该国国名。
+	option = {
+		name = bg_election_interval.1.a
+		trigger = { has_variable = bg_election_has_template }
+		custom_tooltip = bg_election_interval.1.a.tt
+		bg_election_adopt_template_effect = yes
+		# add_journal_entry = { type = je_bg_election_interval }   # 日志暂时停用
+		ai_chance = { base = 60 }
+	}
+
+	# 选项二：恢复本国昔日间隔。仅当存有旧间隔时出现，AI 最优先。
+	option = {
+		name = bg_election_interval.1.b
+		trigger = { has_variable = bg_election_interval_saved }
+		bg_election_restore_saved_effect = yes
+		# add_journal_entry = { type = je_bg_election_interval }   # 日志暂时停用
+		ai_chance = { base = 100 }
+	}
+
+	# 选项三：直接定为 4 年一届。
+	option = {
+		name = bg_election_interval.1.opt4
+		custom_tooltip = bg_election_interval.1.opt4.tt
+		set_variable = { name = bg_election_interval value = 4 }
+		bg_election_reschedule_effect = yes
+		ai_chance = { base = 3 }
+	}
+
+	# 选项四：直接定为 5 年一届（默认选项——超时或 AI 无更强偏好时采用）。
+	option = {
+		name = bg_election_interval.1.opt5
+		default_option = yes
+		custom_tooltip = bg_election_interval.1.opt5.tt
+		set_variable = { name = bg_election_interval value = 5 }
+		bg_election_reschedule_effect = yes
+		ai_chance = { base = 20 }
+	}
+
+	# 选项五：直接定为 6 年一届。
+	option = {
+		name = bg_election_interval.1.opt6
+		custom_tooltip = bg_election_interval.1.opt6.tt
+		set_variable = { name = bg_election_interval value = 6 }
+		bg_election_reschedule_effect = yes
+		ai_chance = { base = 5 }
+	}
+}

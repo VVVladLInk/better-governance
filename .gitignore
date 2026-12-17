@@ -1,0 +1,18 @@
+# Local tooling / AI notes / editor config
+.trae/
+.workbuddy/
+.vscode/
+
+# Paradox launcher metadata (generated locally)
+.metadata/
+
+# Local screenshots
+.screenshots/
+
+# Windows / OS junk
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Personal research notes
+(1) 调研地方官及拓展MOD.md

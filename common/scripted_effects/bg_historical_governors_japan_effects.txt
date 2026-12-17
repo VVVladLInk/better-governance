@@ -1,0 +1,35 @@
+﻿# 日本：原版各大名（带 daimyo_var 的角色）出任其领国州区域的地方长官。
+
+bg_apply_historical_governor_japan_effect = {
+	if = {
+		limit = { NOT = { has_global_variable = bg_hist_japan_done } }
+		c:JAP ?= {
+			every_scope_character = {
+				limit = {
+					has_variable = daimyo_var
+					is_character_alive = yes
+					is_ruler_of_own_country = no
+					is_heir_of_own_country = no
+				}
+				save_scope_as = bg_new_governor
+				var:daimyo_var = { save_scope_as = bg_jap_domain }
+				c:JAP = {
+					ordered_scope_state = {
+						limit = {
+							state_region = scope:bg_jap_domain
+							NOT = { has_variable = bg_governor }
+						}
+						position = 0
+						check_range_bounds = no
+						save_scope_as = bg_jap_center
+					}
+				}
+				if = {
+					limit = { exists = scope:bg_jap_center }
+					scope:bg_jap_center = { bg_assign_existing_governor_effect = yes }
+				}
+			}
+		}
+		set_global_variable = { name = bg_hist_japan_done value = 0 }
+	}
+}

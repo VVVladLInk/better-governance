@@ -1,0 +1,182 @@
+﻿# 按国家变量 bg_election_interval（2-8 年）即时重排下次全国选举日。
+# call_election 会覆盖引擎默认排期，本体该 effect months 仅用字面值，故用 if 链映射。
+bg_election_reschedule_effect = {
+	if = {
+		limit = { var:bg_election_interval = 2 }
+		call_election = { months = 24 }
+	}
+	else_if = {
+		limit = { var:bg_election_interval = 3 }
+		call_election = { months = 36 }
+	}
+	else_if = {
+		limit = { var:bg_election_interval = 4 }
+		call_election = { months = 48 }
+	}
+	else_if = {
+		limit = { var:bg_election_interval = 5 }
+		call_election = { months = 60 }
+	}
+	else_if = {
+		limit = { var:bg_election_interval = 6 }
+		call_election = { months = 72 }
+	}
+	else_if = {
+		limit = { var:bg_election_interval = 7 }
+		call_election = { months = 84 }
+	}
+	else_if = {
+		limit = { var:bg_election_interval = 8 }
+		call_election = { months = 96 }
+	}
+
+	# 同步档位效果（先移除全部再加当前档；幂等）。
+	bg_election_apply_modifiers_effect = yes
+}
+
+# 按当前选举间隔切换修正案：先移除本系列全部档位，再按 interval 加对应档。
+# 照抄本体 remove_amendment(random_scope_amendment+limit type) + add_amendment 模式。
+bg_election_apply_modifiers_effect = {
+	# 只移除本系列 7 档选举间隔修正案，保留法律上其他修正案（如庇护主义选举、自由选举传统）。
+	# limit 里用 `type = amendment_type:xxx` 判类型，本体 remove_electoral_fraud / 天保改革同款。
+	active_law:lawgroup_distribution_of_power ?= {
+		every_scope_amendment = {
+			limit = {
+				OR = {
+					type = amendment_type:amendment_bg_election_term_2
+					type = amendment_type:amendment_bg_election_term_3
+					type = amendment_type:amendment_bg_election_term_4
+					type = amendment_type:amendment_bg_election_term_5
+					type = amendment_type:amendment_bg_election_term_6
+					type = amendment_type:amendment_bg_election_term_7
+					type = amendment_type:amendment_bg_election_term_8
+				}
+			}
+			remove_amendment = yes
+		}
+	}
+
+	if = {
+		limit = { var:bg_election_interval = 2 }
+		active_law:lawgroup_distribution_of_power ?= {
+			add_amendment = {
+				type = amendment_bg_election_term_2
+				sponsor = PREV.ig:ig_intelligentsia
+			}
+		}
+	}
+	else_if = {
+		limit = { var:bg_election_interval = 3 }
+		active_law:lawgroup_distribution_of_power ?= {
+			add_amendment = {
+				type = amendment_bg_election_term_3
+				sponsor = PREV.ig:ig_intelligentsia
+			}
+		}
+	}
+	else_if = {
+		limit = { var:bg_election_interval = 4 }
+		active_law:lawgroup_distribution_of_power ?= {
+			add_amendment = {
+				type = amendment_bg_election_term_4
+				sponsor = PREV.ig:ig_intelligentsia
+			}
+		}
+	}
+	else_if = {
+		limit = { var:bg_election_interval = 5 }
+		active_law:lawgroup_distribution_of_power ?= {
+			add_amendment = {
+				type = amendment_bg_election_term_5
+				sponsor = PREV.ig:ig_intelligentsia
+			}
+		}
+	}
+	else_if = {
+		limit = { var:bg_election_interval = 6 }
+		active_law:lawgroup_distribution_of_power ?= {
+			add_amendment = {
+				type = amendment_bg_election_term_6
+				sponsor = PREV.ig:ig_intelligentsia
+			}
+		}
+	}
+	else_if = {
+		limit = { var:bg_election_interval = 7 }
+		active_law:lawgroup_distribution_of_power ?= {
+			add_amendment = {
+				type = amendment_bg_election_term_7
+				sponsor = PREV.ig:ig_intelligentsia
+			}
+		}
+	}
+	else_if = {
+		limit = { var:bg_election_interval = 8 }
+		active_law:lawgroup_distribution_of_power ?= {
+			add_amendment = {
+				type = amendment_bg_election_term_8
+				sponsor = PREV.ig:ig_intelligentsia
+			}
+		}
+	}
+}
+
+# ==================== 从非选举制度转向选举制度：获得选举间隔 ====================
+# 初始化：记录各国投票权状态；有投票权但缺间隔变量的补 5 年（保证候选模板国有值可读）。
+bg_election_init_voting_state_effect = {
+	if = {
+		limit = { country_has_voting_franchise = yes }
+		set_variable = { name = bg_had_voting value = 1 }
+		if = {
+			limit = { NOT = { has_variable = bg_election_interval } }
+			set_variable = { name = bg_election_interval value = 5 }
+		}
+	}
+	else = {
+		set_variable = { name = bg_had_voting value = 0 }
+	}
+}
+
+# 法律激活时检测投票权转变：失去→保存旧间隔到隐藏变量；获得→弹事件。
+# 事件 immediate 调用：挑出"关系达到善意的列强"作模板国，不设任何兜底。
+# 语义：善意 = 引擎 cordial（阈值 20；注意引擎 friendly=80 对应中文"亲密"）；列强 = country_rank >= rank_value:great_power。
+# 找不到时不设 scope、不置标记 —— 事件选项一（效仿强国）因此完全不出现。
+# 找到时置变量 bg_election_has_template（供选项显隐判断，避免引用未定义的 scope）。
+bg_election_pick_template_effect = {
+	ordered_diplomatically_relevant_country = {
+		limit = {
+			NOT = { THIS = ROOT }
+			bg_country_has_election_trigger = yes
+			relations:root >= relations_threshold:cordial
+			country_rank >= rank_value:great_power
+		}
+		order_by = prestige
+		position = 0
+		check_range_bounds = no
+		save_scope_as = bg_election_template
+	}
+	if = {
+		limit = { exists = scope:bg_election_template }
+		set_variable = { name = bg_election_has_template value = 1 }
+		# 预先确定间隔，供选项 tooltip 显示年数；模板国无间隔变量时按 5 年基准。
+		if = {
+			limit = { scope:bg_election_template = { has_variable = bg_election_interval } }
+			set_variable = { name = bg_election_interval value = scope:bg_election_template.var:bg_election_interval }
+		}
+		else = {
+			set_variable = { name = bg_election_interval value = 5 }
+		}
+	}
+}
+
+# 事件选项一：间隔已在 immediate 确定，此处重排选举日并挂对应档修正案。
+bg_election_adopt_template_effect = {
+	bg_election_reschedule_effect = yes
+}
+
+# 事件选项二：恢复本国昔日保存的选举间隔。
+bg_election_restore_saved_effect = {
+	set_variable = { name = bg_election_interval value = var:bg_election_interval_saved }
+	remove_variable = bg_election_interval_saved
+	bg_election_reschedule_effect = yes
+}

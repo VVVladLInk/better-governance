@@ -1,0 +1,44 @@
+﻿# 集权制度在历史阶段确定：此时尚未进入游戏，不会产生“法律变更”通知。
+GLOBAL = {
+	# 联邦制：美国、中美洲联邦
+	c:USA ?= { activate_law = law_type:law_state_federal }
+	c:UCA ?= { activate_law = law_type:law_state_federal }
+	# 邦联制：瑞士、阿根廷邦联、德川日本（藩）、埃塞俄比亚（诸侯割据）
+	c:SWI ?= { activate_law = law_type:law_state_confederation }
+	c:ARG ?= { activate_law = law_type:law_state_confederation }
+	c:JAP ?= { activate_law = law_type:law_state_confederation }
+	c:ETH ?= { activate_law = law_type:law_state_confederation }
+	# 权力下放：英国（爱尔兰、苏格兰特殊建制）、奥地利（匈牙利与各王冠领）、西班牙（福罗斯）、
+	# 奥斯曼（行省自治）、波斯（部落与总督）、挪威（瑞挪共主）、巴西（1834 年补充法案）
+	c:GBR ?= { activate_law = law_type:law_state_devolution }
+	c:AUS ?= { activate_law = law_type:law_state_devolution }
+	c:SPA ?= { activate_law = law_type:law_state_devolution }
+	c:TUR ?= { activate_law = law_type:law_state_devolution }
+	c:PER ?= { activate_law = law_type:law_state_devolution }
+	c:NOR ?= { activate_law = law_type:law_state_devolution }
+	c:BRZ ?= { activate_law = law_type:law_state_devolution }
+	# 单一制：大清（行省制，督抚由中央直接任命）与其余受承认国家。
+	c:CHI ?= { activate_law = law_type:law_state_unitary }
+	every_country = {
+		limit = {
+			is_country_type = recognized
+			NOT = { has_law = law_type:law_state_unitary }
+			NOT = { has_law = law_type:law_state_devolution }
+			NOT = { has_law = law_type:law_state_federal }
+			NOT = { has_law = law_type:law_state_confederation }
+			NOT = { has_law = law_type:law_state_loose }
+		}
+		activate_law = law_type:law_state_unitary
+	}
+	# 其余国家（未受承认、松散政权等）：默认松散治理，无需逐国配置。
+	every_country = {
+		limit = {
+			NOT = { has_law = law_type:law_state_unitary }
+			NOT = { has_law = law_type:law_state_devolution }
+			NOT = { has_law = law_type:law_state_federal }
+			NOT = { has_law = law_type:law_state_confederation }
+			NOT = { has_law = law_type:law_state_loose }
+		}
+		activate_law = law_type:law_state_loose
+	}
+}

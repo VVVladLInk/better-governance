@@ -1,0 +1,385 @@
+﻿namespace = bg_local_election
+
+# 1) 人气地方长官为所属党派站台
+bg_local_election.1 = {
+	type = country_event
+	placement = root
+	title = bg_local_election.1.t
+	desc = bg_local_election.1.d
+	flavor = bg_local_election.1.f
+	duration = 3
+	cooldown = { days = very_long_modifier_time }
+	event_image = { video = "southamerica_election" }
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_election.dds"
+
+	trigger = {
+		in_election_campaign = yes
+		NOT = { has_variable = mute_election_events }
+		NOT = { has_variable = election_event_cooldown }
+		bg_country_has_election_trigger = yes
+		any_scope_state = {
+			limit = {
+				has_variable = bg_governor
+				bg_is_elected_bureaucracy_trigger = yes
+				var:bg_governor ?= {
+					popularity >= 25
+					interest_group ?= { has_party = yes }
+				}
+			}
+		}
+	}
+	cancellation_trigger = {
+		in_election_campaign = no
+	}
+	immediate = {
+		set_variable = { name = election_event_cooldown months = election_event_cooldown_months }
+		random_scope_state = {
+			limit = {
+				has_variable = bg_governor
+				bg_is_elected_bureaucracy_trigger = yes
+				var:bg_governor ?= {
+					popularity >= 25
+					interest_group ?= { has_party = yes }
+				}
+			}
+			save_scope_as = bg_le1_state
+			var:bg_governor ?= {
+				save_scope_as = bg_le1_gov
+				set_temporary_event_immortality = { DURATION = 3 }
+				interest_group ?= {
+					party ?= { save_scope_as = bg_le1_party }
+				}
+			}
+		}
+	}
+	option = {
+		name = bg_local_election.1.a
+		scope:bg_le1_party ?= { add_momentum = momentum_large }
+	}
+	option = {
+		name = bg_local_election.1.b
+		default_option = yes
+		scope:bg_le1_party ?= { add_momentum = momentum_small }
+	}
+	after = {
+		revoke_temporary_event_immortality = { CHARACTER = scope:bg_le1_gov }
+	}
+}
+
+# 2) 两位不同党派的高人气地方长官互相攻击
+bg_local_election.2 = {
+	type = country_event
+	placement = root
+	title = bg_local_election.2.t
+	desc = bg_local_election.2.d
+	flavor = bg_local_election.2.f
+	duration = 3
+	cooldown = { days = very_long_modifier_time }
+	event_image = { video = "southamerica_election" }
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_election.dds"
+
+	trigger = {
+		in_election_campaign = yes
+		NOT = { has_variable = mute_election_events }
+		NOT = { has_variable = election_event_cooldown }
+		bg_country_has_election_trigger = yes
+		any_scope_state = {
+			limit = {
+				has_variable = bg_governor
+				bg_is_elected_bureaucracy_trigger = yes
+				var:bg_governor ?= {
+					popularity >= 25
+					interest_group ?= { has_party = yes }
+				}
+			}
+			save_temporary_scope_as = bg_le2_state_a_tmp
+			var:bg_governor ?= {
+				save_temporary_scope_as = bg_le2_gov_a_tmp
+				interest_group ?= {
+					party ?= { save_temporary_scope_as = bg_le2_party_a_tmp }
+				}
+			}
+			any_scope_state = {
+				limit = {
+					NOT = { THIS = scope:bg_le2_state_a_tmp }
+					has_variable = bg_governor
+						bg_is_elected_bureaucracy_trigger = yes
+					var:bg_governor ?= {
+						NOT = { THIS = scope:bg_le2_gov_a_tmp }
+						popularity >= 25
+						interest_group ?= {
+							has_party = yes
+							party ?= { NOT = { THIS = scope:bg_le2_party_a_tmp } }
+						}
+					}
+				}
+			}
+		}
+	}
+	cancellation_trigger = {
+		in_election_campaign = no
+	}
+	immediate = {
+		set_variable = { name = election_event_cooldown months = election_event_cooldown_months }
+		random_scope_state = {
+			limit = {
+				has_variable = bg_governor
+				bg_is_elected_bureaucracy_trigger = yes
+				var:bg_governor ?= {
+					popularity >= 25
+					interest_group ?= { has_party = yes }
+				}
+			}
+			save_scope_as = bg_le2_state_a
+			var:bg_governor ?= {
+				save_scope_as = bg_le2_gov_a
+				set_temporary_event_immortality = { DURATION = 3 }
+				interest_group ?= {
+					party ?= { save_scope_as = bg_le2_party_a }
+				}
+			}
+		}
+		random_scope_state = {
+			limit = {
+				NOT = { THIS = scope:bg_le2_state_a }
+				has_variable = bg_governor
+				bg_is_elected_bureaucracy_trigger = yes
+				var:bg_governor ?= {
+					NOT = { THIS = scope:bg_le2_gov_a }
+					popularity >= 25
+					interest_group ?= {
+						has_party = yes
+						party ?= { NOT = { THIS = scope:bg_le2_party_a } }
+					}
+				}
+			}
+			save_scope_as = bg_le2_state_b
+			var:bg_governor ?= {
+				save_scope_as = bg_le2_gov_b
+				set_temporary_event_immortality = { DURATION = 3 }
+				interest_group ?= {
+					party ?= { save_scope_as = bg_le2_party_b }
+				}
+			}
+		}
+	}
+	option = {
+		name = bg_local_election.2.a
+		scope:bg_le2_party_a ?= { add_momentum = momentum_large }
+		scope:bg_le2_party_b ?= { add_momentum = momentum_small_decrease }
+	}
+	option = {
+		name = bg_local_election.2.b
+		scope:bg_le2_party_b ?= { add_momentum = momentum_large }
+		scope:bg_le2_party_a ?= { add_momentum = momentum_small_decrease }
+	}
+	option = {
+		name = bg_local_election.2.c
+		default_option = yes
+	}
+	after = {
+		revoke_temporary_event_immortality = { CHARACTER = scope:bg_le2_gov_a }
+		revoke_temporary_event_immortality = { CHARACTER = scope:bg_le2_gov_b }
+	}
+}
+
+# 3) 未整合地区的选举官僚长官提出诉求
+bg_local_election.3 = {
+	type = country_event
+	placement = root
+	title = bg_local_election.3.t
+	desc = bg_local_election.3.d
+	flavor = bg_local_election.3.f
+	duration = 3
+	cooldown = { days = very_long_modifier_time }
+	event_image = { video = "southamerica_election" }
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_election.dds"
+
+	trigger = {
+		in_election_campaign = yes
+		NOT = { has_variable = mute_election_events }
+		NOT = { has_variable = election_event_cooldown }
+		bg_country_has_election_trigger = yes
+		any_scope_state = {
+			limit = {
+				is_incorporated = no
+				has_variable = bg_governor
+				bg_is_elected_bureaucracy_trigger = yes
+				var:bg_governor ?= { interest_group ?= { has_party = yes } }
+			}
+		}
+	}
+	cancellation_trigger = {
+		in_election_campaign = no
+	}
+	immediate = {
+		set_variable = { name = election_event_cooldown months = election_event_cooldown_months }
+		random_scope_state = {
+			limit = {
+				is_incorporated = no
+				has_variable = bg_governor
+				bg_is_elected_bureaucracy_trigger = yes
+				var:bg_governor ?= { interest_group ?= { has_party = yes } }
+			}
+			save_scope_as = bg_le3_state
+			var:bg_governor ?= {
+				save_scope_as = bg_le3_gov
+				set_temporary_event_immortality = { DURATION = 3 }
+				interest_group ?= {
+					party ?= { save_scope_as = bg_le3_party }
+				}
+			}
+		}
+	}
+	option = {
+		name = bg_local_election.3.a
+		scope:bg_le3_party ?= { add_momentum = momentum_medium }
+	}
+	option = {
+		name = bg_local_election.3.b
+		default_option = yes
+		scope:bg_le3_party ?= { add_momentum = momentum_small_decrease }
+	}
+	after = {
+		revoke_temporary_event_immortality = { CHARACTER = scope:bg_le3_gov }
+	}
+}
+
+# 4) 位望卓著的地方长官举行巡回演讲
+bg_local_election.4 = {
+	type = country_event
+	placement = root
+	title = bg_local_election.4.t
+	desc = bg_local_election.4.d
+	flavor = bg_local_election.4.f
+	duration = 3
+	cooldown = { days = very_long_modifier_time }
+	event_image = { video = "southamerica_election" }
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_election.dds"
+
+	trigger = {
+		in_election_campaign = yes
+		NOT = { has_variable = mute_election_events }
+		NOT = { has_variable = election_event_cooldown }
+		bg_country_has_election_trigger = yes
+		any_scope_state = {
+			limit = {
+				has_variable = bg_governor
+				bg_is_elected_bureaucracy_trigger = yes
+				var:bg_governor ?= {
+					has_modifier = bg_governor_standing
+					popularity >= 25
+					interest_group ?= { has_party = yes }
+				}
+			}
+		}
+	}
+	cancellation_trigger = {
+		in_election_campaign = no
+	}
+	immediate = {
+		set_variable = { name = election_event_cooldown months = election_event_cooldown_months }
+		random_scope_state = {
+			limit = {
+				has_variable = bg_governor
+				bg_is_elected_bureaucracy_trigger = yes
+				var:bg_governor ?= {
+					has_modifier = bg_governor_standing
+					popularity >= 25
+					interest_group ?= { has_party = yes }
+				}
+			}
+			save_scope_as = bg_le4_state
+			var:bg_governor ?= {
+				save_scope_as = bg_le4_gov
+				set_temporary_event_immortality = { DURATION = 3 }
+				interest_group ?= {
+					party ?= { save_scope_as = bg_le4_party }
+				}
+			}
+		}
+	}
+	option = {
+		name = bg_local_election.4.a
+		scope:bg_le4_party ?= { add_momentum = momentum_large }
+	}
+	option = {
+		name = bg_local_election.4.b
+		default_option = yes
+		scope:bg_le4_party ?= { add_momentum = momentum_small }
+	}
+	after = {
+		revoke_temporary_event_immortality = { CHARACTER = scope:bg_le4_gov }
+	}
+}
+
+# 5) 不得人心的地方长官成为选举包袱
+bg_local_election.5 = {
+	type = country_event
+	placement = root
+	title = bg_local_election.5.t
+	desc = bg_local_election.5.d
+	flavor = bg_local_election.5.f
+	duration = 3
+	cooldown = { days = very_long_modifier_time }
+	event_image = { video = "southamerica_election" }
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_election.dds"
+
+	trigger = {
+		in_election_campaign = yes
+		NOT = { has_variable = mute_election_events }
+		NOT = { has_variable = election_event_cooldown }
+		bg_country_has_election_trigger = yes
+		any_scope_state = {
+			limit = {
+				has_variable = bg_governor
+				bg_is_elected_bureaucracy_trigger = yes
+				var:bg_governor ?= {
+					popularity < 0
+					interest_group ?= { has_party = yes }
+				}
+			}
+		}
+	}
+	cancellation_trigger = {
+		in_election_campaign = no
+	}
+	immediate = {
+		set_variable = { name = election_event_cooldown months = election_event_cooldown_months }
+		random_scope_state = {
+			limit = {
+				has_variable = bg_governor
+				bg_is_elected_bureaucracy_trigger = yes
+				var:bg_governor ?= {
+					popularity < 0
+					interest_group ?= { has_party = yes }
+				}
+			}
+			save_scope_as = bg_le5_state
+			var:bg_governor ?= {
+				save_scope_as = bg_le5_gov
+				set_temporary_event_immortality = { DURATION = 3 }
+				interest_group ?= {
+					party ?= { save_scope_as = bg_le5_party }
+				}
+			}
+		}
+	}
+	option = {
+		name = bg_local_election.5.a
+		scope:bg_le5_party ?= { add_momentum = momentum_small }
+	}
+	option = {
+		name = bg_local_election.5.b
+		default_option = yes
+		scope:bg_le5_party ?= { add_momentum = momentum_small_decrease }
+	}
+	after = {
+		revoke_temporary_event_immortality = { CHARACTER = scope:bg_le5_gov }
+	}
+}

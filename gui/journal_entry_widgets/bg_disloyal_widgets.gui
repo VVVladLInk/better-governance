@@ -1,0 +1,130 @@
+﻿### 「不忠的地方」：名望前三的不忠地方长官。
+### 真人头像仅在该 top 角色当前忠诚仍<25时显示；否则显示原版人物缺失的通用空缺剪影。
+### 实时校验而非依赖脚本刷新：日志结算后 top 变量不再刷新，也能正确把已回升者换成剪影。
+
+flowcontainer = {
+	name = "widget_je_bg_disloyal_provinces"
+	direction = vertical
+	parentanchor = hcenter
+	spacing = 2
+	margin = { 0 5 }
+	visible = "[JournalEntry.GetCountry.IsValid]"
+
+	container = {
+		name = "bg_disloyal_portrait_row"
+		size = { 538 300 }
+		parentanchor = hcenter
+
+		# 反对派放弃对抗文案（已无不忠者时显示，置于头像行上方）。
+		textbox = {
+			position = { 0 -32 }
+			size = { 538 32 }
+			visible = "[GetScriptedGui('bg_disloyal_none_sgui').IsShown( GuiScope.SetRoot( JournalEntry.GetCountry.MakeScope ).End )]"
+			align = center
+			using = fontsize_large
+			text = "je_bg_disloyal_no_opposition"
+		}
+
+		# left。
+		flowcontainer = {
+			name = "bg_disloyal_left_box"
+			direction = vertical
+			position = { 0 0 }
+
+			# 真人头像：仅当该 top 角色当前仍忠诚<25时显示。
+			character_portrait_large_torso = {
+				visible = "[And(JournalEntry.GetCountry.MakeScope.Var('bg_disloyal_top2').GetCharacter.IsValid, LessThan_CFixedPoint(JournalEntry.GetCountry.MakeScope.Var('bg_disloyal_top2').GetCharacter.GetLoyalty, '(CFixedPoint)25'))]"
+				datacontext = "[JournalEntry.GetCountry.MakeScope.Var('bg_disloyal_top2').GetCharacter]"
+				parentanchor = hcenter
+			}
+
+			# 原版空缺剪影：角色无效或忠诚已回升时显示（datacontext 指向未设置的变量→无效角色→引擎画默认剪影）。
+			character_portrait_large_torso = {
+				visible = "[Not(And(JournalEntry.GetCountry.MakeScope.Var('bg_disloyal_top2').GetCharacter.IsValid, LessThan_CFixedPoint(JournalEntry.GetCountry.MakeScope.Var('bg_disloyal_top2').GetCharacter.GetLoyalty, '(CFixedPoint)25')))]"
+				datacontext = "[JournalEntry.GetCountry.MakeScope.Var('bg_disloyal_silhouette_placeholder').GetCharacter]"
+				parentanchor = hcenter
+			}
+
+			textbox = {
+				visible = "[And(JournalEntry.GetCountry.MakeScope.Var('bg_disloyal_top2').GetCharacter.IsValid, LessThan_CFixedPoint(JournalEntry.GetCountry.MakeScope.Var('bg_disloyal_top2').GetCharacter.GetLoyalty, '(CFixedPoint)25'))]"
+				parentanchor = hcenter
+				autoresize = yes
+				align = nobaseline
+				fontsize = 16
+				max_width = 210
+				multiline = yes
+				text = "[JournalEntry.GetCountry.MakeScope.Var('bg_disloyal_top2').GetCharacter.GetFullName]"
+			}
+		}
+
+		# right。
+		flowcontainer = {
+			name = "bg_disloyal_right_box"
+			direction = vertical
+			position = { 321 0 }
+
+			# 真人头像：仅当该 top 角色当前仍忠诚<25时显示。
+			character_portrait_large_torso = {
+				visible = "[And(JournalEntry.GetCountry.MakeScope.Var('bg_disloyal_top3').GetCharacter.IsValid, LessThan_CFixedPoint(JournalEntry.GetCountry.MakeScope.Var('bg_disloyal_top3').GetCharacter.GetLoyalty, '(CFixedPoint)25'))]"
+				datacontext = "[JournalEntry.GetCountry.MakeScope.Var('bg_disloyal_top3').GetCharacter]"
+				parentanchor = hcenter
+			}
+
+			# 原版空缺剪影：角色无效或忠诚已回升时显示（datacontext 指向未设置的变量→无效角色→引擎画默认剪影）。
+			character_portrait_large_torso = {
+				visible = "[Not(And(JournalEntry.GetCountry.MakeScope.Var('bg_disloyal_top3').GetCharacter.IsValid, LessThan_CFixedPoint(JournalEntry.GetCountry.MakeScope.Var('bg_disloyal_top3').GetCharacter.GetLoyalty, '(CFixedPoint)25')))]"
+				datacontext = "[JournalEntry.GetCountry.MakeScope.Var('bg_disloyal_silhouette_placeholder').GetCharacter]"
+				parentanchor = hcenter
+			}
+
+			textbox = {
+				visible = "[And(JournalEntry.GetCountry.MakeScope.Var('bg_disloyal_top3').GetCharacter.IsValid, LessThan_CFixedPoint(JournalEntry.GetCountry.MakeScope.Var('bg_disloyal_top3').GetCharacter.GetLoyalty, '(CFixedPoint)25'))]"
+				parentanchor = hcenter
+				autoresize = yes
+				align = nobaseline
+				fontsize = 16
+				max_width = 210
+				multiline = yes
+				text = "[JournalEntry.GetCountry.MakeScope.Var('bg_disloyal_top3').GetCharacter.GetFullName]"
+			}
+		}
+
+		# center。
+		flowcontainer = {
+			name = "bg_disloyal_center_box"
+			direction = vertical
+			position = { 160 0 }
+
+			# 真人头像：仅当该 top 角色当前仍忠诚<25时显示。
+			character_portrait_large_torso = {
+				visible = "[And(JournalEntry.GetCountry.MakeScope.Var('bg_disloyal_top1').GetCharacter.IsValid, LessThan_CFixedPoint(JournalEntry.GetCountry.MakeScope.Var('bg_disloyal_top1').GetCharacter.GetLoyalty, '(CFixedPoint)25'))]"
+				datacontext = "[JournalEntry.GetCountry.MakeScope.Var('bg_disloyal_top1').GetCharacter]"
+				parentanchor = hcenter
+				blockoverride "portrait_size" {
+					size = { 196 268 }
+				}
+			}
+
+			# 原版空缺剪影：角色无效或忠诚已回升时显示（datacontext 指向未设置的变量→无效角色→引擎画默认剪影）。
+			character_portrait_large_torso = {
+				visible = "[Not(And(JournalEntry.GetCountry.MakeScope.Var('bg_disloyal_top1').GetCharacter.IsValid, LessThan_CFixedPoint(JournalEntry.GetCountry.MakeScope.Var('bg_disloyal_top1').GetCharacter.GetLoyalty, '(CFixedPoint)25')))]"
+				datacontext = "[JournalEntry.GetCountry.MakeScope.Var('bg_disloyal_silhouette_placeholder').GetCharacter]"
+				parentanchor = hcenter
+				blockoverride "portrait_size" {
+					size = { 196 268 }
+				}
+			}
+
+			textbox = {
+				visible = "[And(JournalEntry.GetCountry.MakeScope.Var('bg_disloyal_top1').GetCharacter.IsValid, LessThan_CFixedPoint(JournalEntry.GetCountry.MakeScope.Var('bg_disloyal_top1').GetCharacter.GetLoyalty, '(CFixedPoint)25'))]"
+				parentanchor = hcenter
+				autoresize = yes
+				align = nobaseline
+				fontsize = 16
+				max_width = 210
+				multiline = yes
+				text = "[JournalEntry.GetCountry.MakeScope.Var('bg_disloyal_top1').GetCharacter.GetFullName]"
+			}
+		}
+	}
+}

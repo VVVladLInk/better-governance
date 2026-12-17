@@ -1,0 +1,166 @@
+﻿# 「社会压力」进度条：0 → 100 单向累积，抵达 100 转入「政治危机」。
+# 除基础/激进派/合法性三项直接读取数据外，其余因子均由
+# common/scripted_effects/bg_constitutional_effects.txt 预先算成国家变量，
+# 进度条只读变量 —— 所有增量最后统一乘以本国识字率 literacy_rate。
+bg_constitutional_pressure_bar = {
+	name = "bg_constitutional_pressure_bar"
+	desc = "bg_constitutional_pressure_bar_desc"
+
+	# 样式对齐本体「幽灵在游荡」(communism_1_progress_bar)：默认红色单向条。
+	# 无左右图标、无双端描述，只是从 0 单纯积攒，不存在任何削减/对抗机制。
+	default_bad = yes
+
+	start_value = 0
+	min_value = 0
+	max_value = 100
+
+	monthly_progress = {
+
+		# 1) 时代矛盾：任何宪政体制都会随时代发展暴露新的矛盾。
+		add = {
+			desc = "bg_cp_monthly_base"
+			value = 0.10
+			multiply = literacy_rate
+		}
+
+		# 2) 激进派比例。
+		add = {
+			desc = "bg_cp_monthly_radicals"
+			value = radical_fraction
+			multiply = 1.50
+			multiply = literacy_rate
+		}
+
+		# 3) 政府合法性不足（低于 50 的缺口）。
+		add = {
+			desc = "bg_cp_monthly_legitimacy"
+			value = 50
+			subtract = legitimacy
+			divide = 100
+			min = 0
+			max = 0.35
+			multiply = literacy_rate
+		}
+
+		progress_condition = {
+			limit = { has_variable = bg_cp_movements }
+			add = {
+				desc = "bg_cp_monthly_movements"
+				value = var:bg_cp_movements
+				multiply = 0.15
+				multiply = literacy_rate
+			}
+		}
+
+		progress_condition = {
+			limit = { has_variable = bg_cp_insurrections }
+			add = {
+				desc = "bg_cp_monthly_insurrection"
+				value = var:bg_cp_insurrections
+				multiply = 0.30
+				multiply = literacy_rate
+			}
+		}
+
+		progress_condition = {
+			limit = { has_variable = bg_cp_unhappy_igs }
+			add = {
+				desc = "bg_cp_monthly_unhappy_ig"
+				value = var:bg_cp_unhappy_igs
+				multiply = 0.08
+				multiply = literacy_rate
+			}
+		}
+
+		progress_condition = {
+			limit = { has_variable = bg_cp_angry_igs }
+			add = {
+				desc = "bg_cp_monthly_angry_ig"
+				value = var:bg_cp_angry_igs
+				multiply = 0.15
+				multiply = literacy_rate
+			}
+		}
+
+		progress_condition = {
+			limit = { has_variable = bg_cp_flag_democracy_no_vote }
+			add = {
+				desc = "bg_cp_monthly_democracy_no_vote"
+				value = var:bg_cp_flag_democracy_no_vote
+				multiply = 0.30
+				multiply = literacy_rate
+			}
+		}
+
+		progress_condition = {
+			limit = { has_variable = bg_cp_flag_egalitarianism }
+			add = {
+				desc = "bg_cp_monthly_egalitarianism"
+				value = var:bg_cp_flag_egalitarianism
+				multiply = 0.25
+				multiply = literacy_rate
+			}
+		}
+
+		progress_condition = {
+			limit = { has_variable = bg_cp_flag_nationalism }
+			add = {
+				desc = "bg_cp_monthly_nationalism"
+				value = var:bg_cp_flag_nationalism
+				multiply = 0.25
+				multiply = literacy_rate
+			}
+		}
+
+		progress_condition = {
+			limit = { has_variable = bg_cp_flag_socialism }
+			add = {
+				desc = "bg_cp_monthly_socialism"
+				value = var:bg_cp_flag_socialism
+				multiply = 0.25
+				multiply = literacy_rate
+			}
+		}
+
+		progress_condition = {
+			limit = { has_variable = bg_cp_flag_agitation }
+			add = {
+				desc = "bg_cp_monthly_agitation"
+				value = var:bg_cp_flag_agitation
+				multiply = 0.20
+				multiply = literacy_rate
+			}
+		}
+
+		progress_condition = {
+			limit = { has_variable = bg_cp_flag_war_support }
+			add = {
+				desc = "bg_cp_monthly_war_support"
+				value = var:bg_cp_flag_war_support
+				multiply = 0.15
+				multiply = literacy_rate
+			}
+		}
+
+		progress_condition = {
+			limit = { has_variable = bg_cp_flag_war_support_critical }
+			add = {
+				desc = "bg_cp_monthly_war_support_critical"
+				value = var:bg_cp_flag_war_support_critical
+				multiply = 0.15
+				multiply = literacy_rate
+			}
+		}
+
+		progress_condition = {
+			limit = { has_variable = bg_cp_flag_default }
+			add = {
+				desc = "bg_cp_monthly_default"
+				value = var:bg_cp_flag_default
+				multiply = 0.50
+				multiply = literacy_rate
+			}
+		}
+
+	}
+}

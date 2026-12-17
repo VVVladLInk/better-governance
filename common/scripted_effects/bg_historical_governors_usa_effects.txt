@@ -1,0 +1,168 @@
+﻿# 1836 年美国各州州长（以 1836 年 1 月 1 日在任者为准）。
+# 每州一个辖区，SEAT 使用对应的 V3 州区域；密歇根、阿肯色按当年实际治理者配置。
+# 姓名键见 localization 中的 bg_name_us_*。
+
+bg_apply_historical_governor_usa_effect = {
+	c:USA ?= {
+		# 亚拉巴马州 克莱门特·克莱（民主党，1835–1837）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_us_clement LAST = bg_name_us_clay AGE = 46
+			CULTURE = cu:dixie RELIGION = rel:protestant IG = ig_landowners IDEOLOGY = ideology_jacksonian_democrat TRAIT = experienced_political_operator
+			HOME = STATE_ALABAMA SEAT = s:STATE_ALABAMA
+		}
+		# 阿肯色领地 威廉·富尔顿（民主党，1835–1836；6 月建州）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_us_william LAST = bg_name_us_fulton AGE = 40
+			CULTURE = cu:dixie RELIGION = rel:protestant IG = ig_rural_folk IDEOLOGY = ideology_jacksonian_democrat TRAIT = direct
+			HOME = STATE_ARKANSAS SEAT = s:STATE_ARKANSAS
+		}
+		# 康涅狄格州 亨利·爱德华兹（民主党，1835–1838）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_us_henry LAST = bg_name_us_edwards AGE = 56
+			CULTURE = cu:yankee RELIGION = rel:protestant IG = ig_rural_folk IDEOLOGY = ideology_jacksonian_democrat TRAIT = tactful
+			HOME = STATE_CONNECTICUT SEAT = s:STATE_CONNECTICUT
+		}
+		# 特拉华州 凯莱布·贝内特（民主党，1833–1836）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_us_caleb LAST = bg_name_us_bennett AGE = 77
+			CULTURE = cu:dixie RELIGION = rel:protestant IG = ig_landowners IDEOLOGY = ideology_jacksonian_democrat TRAIT = persistent
+			HOME = STATE_DELAWARE SEAT = s:STATE_DELAWARE
+		}
+		# 佐治亚州 威廉·施莱（民主党，1835–1837）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_us_william LAST = bg_name_us_schley AGE = 49
+			CULTURE = cu:dixie RELIGION = rel:protestant IG = ig_landowners IDEOLOGY = ideology_jacksonian_democrat TRAIT = direct
+			HOME = STATE_GEORGIA SEAT = s:STATE_GEORGIA
+		}
+		# 伊利诺伊州 约瑟夫·邓肯（辉格党，1834–1838）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_us_joseph LAST = bg_name_us_duncan AGE = 41
+			CULTURE = cu:yankee RELIGION = rel:protestant IG = ig_intelligentsia IDEOLOGY = ideology_moderate TRAIT = brave
+			HOME = STATE_ILLINOIS SEAT = s:STATE_ILLINOIS
+		}
+		# 印第安纳州 诺亚·诺布尔（辉格党，1831–1837）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_us_noah LAST = bg_name_us_noble AGE = 41
+			CULTURE = cu:yankee RELIGION = rel:protestant IG = ig_intelligentsia IDEOLOGY = ideology_moderate TRAIT = cautious
+			HOME = STATE_INDIANA SEAT = s:STATE_INDIANA
+		}
+		# 肯塔基州 詹姆斯·莫尔黑德（国家共和党，1834–1836）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_us_james LAST = bg_name_us_morehead AGE = 38
+			CULTURE = cu:dixie RELIGION = rel:protestant IG = ig_intelligentsia IDEOLOGY = ideology_moderate TRAIT = erudite
+			HOME = STATE_KENTUCKY SEAT = s:STATE_KENTUCKY
+		}
+		# 路易斯安那州 爱德华·怀特（辉格党，1835–1839）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_us_edward LAST = bg_name_us_white AGE = 40
+			CULTURE = cu:dixie RELIGION = rel:catholic IG = ig_intelligentsia IDEOLOGY = ideology_moderate TRAIT = experienced_political_operator
+			HOME = STATE_LOUISIANA SEAT = s:STATE_LOUISIANA
+		}
+		# 缅因州 罗伯特·邓拉普（民主党，1834–1838）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_us_robert LAST = bg_name_us_dunlap AGE = 41
+			CULTURE = cu:yankee RELIGION = rel:protestant IG = ig_rural_folk IDEOLOGY = ideology_jacksonian_democrat TRAIT = tactful
+			HOME = STATE_MAINE SEAT = s:STATE_MAINE
+		}
+		# 马里兰州 詹姆斯·托马斯（辉格党，1833–1836）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_us_james LAST = bg_name_us_thomas AGE = 50
+			CULTURE = cu:dixie RELIGION = rel:protestant IG = ig_intelligentsia IDEOLOGY = ideology_moderate TRAIT = cautious
+			HOME = STATE_MARYLAND SEAT = s:STATE_MARYLAND
+		}
+		# 哥伦比亚特区并入马里兰辖区（联邦直辖，不单设州长）。
+		bg_historical_attach_region_effect = { SEAT = s:STATE_DISTRICT_OF_COLUMBIA CENTER = s:STATE_MARYLAND }
+		# 马萨诸塞州 塞缪尔·阿姆斯特朗（辉格党，1835–1836）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_us_samuel LAST = bg_name_us_armstrong AGE = 51
+			CULTURE = cu:yankee RELIGION = rel:protestant IG = ig_intelligentsia IDEOLOGY = ideology_moderate TRAIT = erudite
+			HOME = STATE_MASSACHUSETTS SEAT = s:STATE_MASSACHUSETTS
+		}
+		# 密歇根州 史蒂文斯·梅森（民主党，1835–1840，“少年州长”）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_us_stevens LAST = bg_name_us_mason AGE = 24
+			CULTURE = cu:yankee RELIGION = rel:protestant IG = ig_rural_folk IDEOLOGY = ideology_jacksonian_democrat TRAIT = ambitious
+			HOME = STATE_MICHIGAN SEAT = s:STATE_MICHIGAN
+		}
+		# 密西西比州 约翰·奎特曼（辉格党，1835–1836）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_us_john LAST = bg_name_us_quitman AGE = 37
+			CULTURE = cu:dixie RELIGION = rel:protestant IG = ig_intelligentsia IDEOLOGY = ideology_moderate TRAIT = brave
+			HOME = STATE_MISSISSIPPI SEAT = s:STATE_MISSISSIPPI
+		}
+		# 密苏里州 丹尼尔·邓克林（民主党，1832–1836）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_us_daniel LAST = bg_name_us_dunklin AGE = 46
+			CULTURE = cu:dixie RELIGION = rel:protestant IG = ig_rural_folk IDEOLOGY = ideology_jacksonian_democrat TRAIT = direct
+			HOME = STATE_MISSOURI SEAT = s:STATE_MISSOURI
+		}
+		# 新罕布什尔州 威廉·巴杰（民主党，1834–1836）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_us_william LAST = bg_name_us_badger AGE = 56
+			CULTURE = cu:yankee RELIGION = rel:protestant IG = ig_rural_folk IDEOLOGY = ideology_jacksonian_democrat TRAIT = cautious
+			HOME = STATE_NEW_HAMPSHIRE SEAT = s:STATE_NEW_HAMPSHIRE
+		}
+		# 新泽西州 彼得·弗鲁姆（民主党，1833–1836）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_us_peter LAST = bg_name_us_vroom AGE = 44
+			CULTURE = cu:yankee RELIGION = rel:protestant IG = ig_rural_folk IDEOLOGY = ideology_jacksonian_democrat TRAIT = tactful
+			HOME = STATE_NEW_JERSEY SEAT = s:STATE_NEW_JERSEY
+		}
+		# 纽约州 威廉·马西（民主党，1833–1839）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_us_william LAST = bg_name_us_marcy AGE = 49
+			CULTURE = cu:yankee RELIGION = rel:protestant IG = ig_rural_folk IDEOLOGY = ideology_jacksonian_democrat TRAIT = experienced_political_operator
+			HOME = STATE_NEW_YORK SEAT = s:STATE_NEW_YORK
+		}
+		# 北卡罗来纳州 理查德·斯佩特（民主党，1835–1836）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_us_richard LAST = bg_name_us_spaight AGE = 40
+			CULTURE = cu:dixie RELIGION = rel:protestant IG = ig_landowners IDEOLOGY = ideology_jacksonian_democrat TRAIT = direct
+			HOME = STATE_NORTH_CAROLINA SEAT = s:STATE_NORTH_CAROLINA
+		}
+		# 俄亥俄州 罗伯特·卢卡斯（民主党，1832–1836）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_us_robert LAST = bg_name_us_lucas AGE = 54
+			CULTURE = cu:yankee RELIGION = rel:protestant IG = ig_rural_folk IDEOLOGY = ideology_jacksonian_democrat TRAIT = persistent
+			HOME = STATE_OHIO SEAT = s:STATE_OHIO
+		}
+		# 宾夕法尼亚州 约瑟夫·里特纳（反共济会，1835–1839）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_us_joseph LAST = bg_name_us_ritner AGE = 55
+			CULTURE = cu:yankee RELIGION = rel:protestant IG = ig_petty_bourgeoisie IDEOLOGY = ideology_moderate TRAIT = direct
+			HOME = STATE_PENNSYLVANIA SEAT = s:STATE_PENNSYLVANIA
+		}
+		# 罗得岛州 约翰·弗朗西斯（民主党，1833–1838）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_us_john LAST = bg_name_us_francis AGE = 44
+			CULTURE = cu:yankee RELIGION = rel:protestant IG = ig_rural_folk IDEOLOGY = ideology_jacksonian_democrat TRAIT = cautious
+			HOME = STATE_RHODE_ISLAND SEAT = s:STATE_RHODE_ISLAND
+		}
+		# 南卡罗来纳州 乔治·麦克达菲（民主党，1834–1836）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_us_george LAST = bg_name_us_mcduffie AGE = 45
+			CULTURE = cu:dixie RELIGION = rel:protestant IG = ig_landowners IDEOLOGY = ideology_jacksonian_democrat TRAIT = direct
+			HOME = STATE_SOUTH_CAROLINA SEAT = s:STATE_SOUTH_CAROLINA
+		}
+		# 田纳西州 牛顿·坎农（辉格党，1835–1839）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_us_newton LAST = bg_name_us_cannon AGE = 54
+			CULTURE = cu:dixie RELIGION = rel:protestant IG = ig_petty_bourgeoisie IDEOLOGY = ideology_moderate TRAIT = cautious
+			HOME = STATE_TENNESSEE SEAT = s:STATE_TENNESSEE
+		}
+		# 佛蒙特州 赛拉斯·詹尼森（辉格党，1835–1841）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_us_silas LAST = bg_name_us_jennison AGE = 44
+			CULTURE = cu:yankee RELIGION = rel:protestant IG = ig_petty_bourgeoisie IDEOLOGY = ideology_moderate TRAIT = tactful
+			HOME = STATE_VERMONT SEAT = s:STATE_VERMONT
+		}
+		# 弗吉尼亚州 利特尔顿·塔兹韦尔（辉格党，1834–1836）
+		bg_historical_governor_effect = {
+			FIRST = bg_name_us_littleton LAST = bg_name_us_tazewell AGE = 61
+			CULTURE = cu:dixie RELIGION = rel:protestant IG = ig_intelligentsia IDEOLOGY = ideology_moderate TRAIT = erudite
+			HOME = STATE_VIRGINIA SEAT = s:STATE_VIRGINIA
+		}
+		# 西弗吉尼亚 1836 年仍属弗吉尼亚，并入其辖区。
+		bg_historical_attach_region_effect = { SEAT = s:STATE_WEST_VIRGINIA CENTER = s:STATE_VIRGINIA }
+	}
+}

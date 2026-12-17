@@ -1,0 +1,727 @@
+﻿# 只在 after_lobby 初始化：lobby 阶段玩家尚未确定，此时创建的角色可能在正式开局时被清掉。
+on_game_started_after_lobby = {
+	on_actions = { bg_initialize_world_on_action }
+}
+
+on_state_created = {
+	on_actions = { bg_state_created_on_action }
+}
+
+on_state_owner_change = {
+	on_actions = { bg_state_owner_change_on_action }
+}
+
+on_character_death = {
+	on_actions = { bg_character_death_on_action }
+}
+
+on_yearly_pulse_state = {
+	on_actions = { bg_yearly_state_on_action }
+}
+
+on_monthly_pulse_state = {
+	on_actions = { bg_monthly_state_on_action }
+}
+
+# 全局月度脉冲（无 root）：AI 国家地方长官整国分批补全。
+on_monthly_pulse = {
+	on_actions = { bg_ai_governor_backfill_on_action }
+}
+
+on_yearly_pulse_country = {
+	on_actions = { bg_yearly_country_on_action }
+}
+
+on_law_activated = {
+	on_actions = { bg_law_activated_on_action }
+}
+
+# 机构投资等级变化会改变地方法律修正的倍率（institution_investment_level）。
+# 改为事件驱动，替代原先「每月每州全量重建」的轮询。
+on_investment_increased = {
+	on_actions = { bg_institution_investment_changed_on_action }
+}
+
+on_investment_decreased = {
+	on_actions = { bg_institution_investment_changed_on_action }
+}
+
+# 选举活动期月度触发的地方选举事件池
+on_monthly_pulse_country_elections = {
+	on_actions = { bg_local_election_monthly }
+}
+
+# 机构投资升降：只重建真正应用过地方法律修正的州。
+# root = institution（本体钩子），owner = 拥有该机构的国家。
+bg_institution_investment_changed_on_action = {
+	effect = {
+		owner = {
+			every_scope_state = {
+				limit = { has_variable = bg_local_law_modifiers_applied }
+				bg_refresh_local_institution_effect = yes
+			}
+		}
+	}
+}
+
+# 法律变更后立即校验全国各州（邦联制/松散治理下撤销地方长官）。
+bg_law_activated_on_action = {
+	effect = {
+		# 开局初始化期间法律批量激活，此时尚未建立长官，跳过校验以免触发“出缺”事件。
+		if = {
+			limit = { NOT = { has_global_variable = bg_initializing } }
+			owner ?= {
+				every_scope_state = {
+					bg_validate_governor_effect = yes
+				}
+			}
+			# 法律变更会重置机构等级或改变集中化档位：立即重建本国地方法律修正。
+			owner ?= { bg_refresh_local_institutions_country_effect = yes }
+
+			# 选举间隔：按刚激活的法律类型当场判定（root=本次激活的法律），不依赖投票权状态结算。
+			# 激活的是选举法且此前无选举制 → 立刻弹事件确立间隔。
+			# 照抄本体 on_law_enactment_pass：在 owner(国家) scope 用 has_law_or_variant 判断现行法律
+			if = {
+				limit = {
+					owner = {
+						OR = {
+							has_law = law_type:law_landed_voting
+							has_law = law_type:law_wealth_voting
+							has_law = law_type:law_census_voting
+							has_law = law_type:law_universal_suffrage
+							has_law = law_type:law_labour_suffrage
+							has_law = law_type:law_single_party_state
+						}
+						has_variable = bg_had_voting
+						var:bg_had_voting = 0
+					}
+				}
+				owner ?= {
+					set_variable = { name = bg_had_voting value = 1 }
+					trigger_event = { id = bg_election_interval.1 popup = yes }
+				}
+			}
+			# 激活的是非选举法且此前有选举制 → 保存旧间隔供日后恢复。
+			# 照抄本体 on_law_enactment_pass：在 owner(国家) scope 用 has_law_or_variant 判断现行法律
+			if = {
+				limit = {
+					owner = {
+						OR = {
+							has_law = law_type:law_autocracy
+							has_law = law_type:law_oligarchy
+							has_law = law_type:law_bakufu
+							has_law = law_type:law_neo_absolutism
+							has_law = law_type:law_technocracy
+							has_law = law_type:law_organic_regulation
+							has_law = law_type:law_elder_council
+							has_law = law_type:law_anarchy
+						}
+						has_variable = bg_had_voting
+						var:bg_had_voting = 1
+					}
+				}
+				owner ?= {
+					set_variable = { name = bg_had_voting value = 0 }
+					if = {
+						limit = { has_variable = bg_election_interval }
+						set_variable = { name = bg_election_interval_saved value = var:bg_election_interval }
+						# 当前间隔转入存档变量后即失效，防止非选举制国家误激活选举间隔日志
+						remove_variable = bg_election_interval
+					}
+				}
+			}
+
+			# 照抄本体 inherit_free_elections_effect：选举法之间切换时把间隔修正案重新挂到新法律，
+			# 使修正案跨选举法保持（root=刚激活的法律，等价于本体 relevant_voting_law scope）。
+			if = {
+				limit = {
+					owner = {
+						has_variable = bg_election_interval
+						bg_country_has_election_trigger = yes
+					}
+				}
+				owner ?= {
+					bg_election_apply_modifiers_effect = yes
+				}
+			}
+		}
+	}
+}
+
+# 地方选举事件池（挂载在本体 on_monthly_pulse_country_elections，选举活动期月度触发）
+bg_local_election_monthly = {
+	random_events = {
+		2 = bg_local_election.1
+		2 = bg_local_election.2
+		2 = bg_local_election.3
+		1 = bg_local_election.4
+		1 = bg_local_election.5
+	}
+}
+
+bg_initialize_world_on_action = {
+	effect = {
+		set_global_variable = { name = bg_initializing value = 0 }
+		# 原版西藏统治者（十世达赖楚臣嘉措）：annex 前保存其作用域。
+		# 吞并后西藏仍被引擎识别，楚臣嘉措保持"西藏统治者"身份——
+		# 其 IG（金刚乘佛教僧侣）与头衔（西藏的统治者）因此走西藏显示。
+		c:TIB ?= { ruler ?= { save_scope_as = bg_tibet_ruler } }
+		# 载入时把西藏并入大清：吞并优先，未生效则逐州转移所有权。
+		# 期间跳过逐州重建，避免以旧所有者创建长官（无效利益集团）。
+		set_global_variable = { name = bg_skip_governor_replace value = 0 }
+		c:CHI ?= {
+			if = {
+				limit = { exists = c:TIB }
+				annex = c:TIB
+			}
+		}
+		c:TIB ?= {
+			every_scope_state = {
+				set_state_owner = c:CHI
+			}
+		}
+		# 固定楚臣嘉措的身份：国籍保持西藏、统治者身份不丢——
+		# 其 IG 与头衔因此继续走西藏（金刚乘佛教僧侣 / 西藏的统治者）。
+		# annex 成功后 c:TIB 已不存在，transfer_character 会报 "invalid country"，
+		# 因此只在西藏仍存在时执行。
+		scope:bg_tibet_ruler ?= {
+			if = {
+				limit = { exists = c:TIB }
+				transfer_character = c:TIB
+				set_character_as_ruler = yes
+			}
+		}
+		# 大清：任命官僚制上挂“科举制度”修正案。
+		c:CHI ?= {
+			active_law:lawgroup_bureaucracy ?= {
+				add_amendment = {
+					type = amendment_imperial_examinations
+					sponsor = PREV.ig:ig_intelligentsia
+				}
+			}
+		}
+		remove_global_variable = bg_skip_governor_replace
+		# 历史集权制度已在 common/history/global/zz_bg_centralization.txt 的历史阶段设置。
+		# 开局角色创建配额（2026-11-29 崩溃修复）：
+		# 历史长官不受此限（史实角色，共约 55 个）；随机补建按配额分批，
+		# 配额耗尽者由后续月度 pulse 逐月补齐，避免 after-lobby 同秒数百角色。
+		set_global_variable = { name = bg_gov_spawn_quota value = 40 months = 1 }
+		bg_apply_historical_governors_effect = yes
+		# 历史配置完成前，on_state_created 等钩子不得生成随机长官，否则会占满所有州。
+		set_global_variable = { name = bg_ready value = 0 }
+		# 俄国：已整合的内地省份改行地方任命官僚制，未整合边疆保留军政；须在随机生成前设置。
+		bg_apply_historical_bureaucracy_laws_effect = yes
+		every_state = {
+			# 开局只为玩家国家创建地方长官，避免一次性创建数百名角色导致内存峰值过高
+			# （2026-11-29 崩溃：after-lobby 同秒创建约 730 名角色，系统内存耗尽）。
+			# AI 国家由每州月度脉冲的审计补建分支按月分批（约 1/4 概率）补齐。
+			if = {
+				limit = {
+					NOT = { has_variable = bg_governor }
+					owner = { is_player = yes }
+				}
+				bg_create_governor_effect = yes
+			}
+			else_if = {
+				limit = { has_variable = bg_governor }
+				bg_validate_governor_effect = yes
+			}
+		}
+		# 开局校验：边疆历史辖区各州必须已持有长官，否则日志留痕。
+		c:CHI ?= {
+			every_scope_state = {
+				limit = {
+					OR = {
+						state_region = s:STATE_DZUNGARIA
+						state_region = s:STATE_TIANSHAN
+						state_region = s:STATE_JETISY
+						state_region = s:STATE_KIRGHIZIA
+						state_region = s:STATE_LHASA
+						state_region = s:STATE_NGARI
+						state_region = s:STATE_EASTERN_HIMALAYAS
+						state_region = s:STATE_HINGGAN
+						state_region = s:STATE_ALXA
+						state_region = s:STATE_ULIASTAI
+						state_region = s:STATE_ALTAI
+						state_region = s:STATE_TUVA
+						state_region = s:STATE_URGA
+					}
+					NOT = { has_variable = bg_governor }
+				}
+				debug_log = "bg verify missing governor"
+			}
+		}
+		# 历史地方法律（需在地方长官建立后执行）。
+		bg_apply_historical_local_laws_effect = yes
+		bg_apply_historical_country_local_laws_effect = yes
+		# 地方法律修正改为事件驱动：开局/读档时统一清一次残留并按当前法律重建，
+		# 之后只在法律变更、州创建/易主、地方法律变更时刷新。
+		# 刷新效果内部只在确实加过修正时才清理，未加过的州一次变量判断即返回。
+		every_state = {
+			bg_refresh_local_institution_effect = yes
+		}
+		# 历史民族自治区（西藏、外蒙古）。
+		bg_apply_historical_autonomies_effect = yes
+		# 西藏长官强制自愈：init 结束前确保拉萨长官为十世达赖。
+		bg_enforce_tibet_governor_effect = yes
+		# 清理历史安装阶段使用的临时全局记录。
+		remove_global_variable = bg_attach_center
+		# 确保玩家持有地区行政地图日志。
+		every_country = {
+			if = {
+				limit = {
+					is_player = yes
+					NOT = { has_journal_entry = je_bg_local_administration }
+				}
+				add_journal_entry = { type = je_bg_local_administration }
+			}
+			# 大清玩家：西藏事务日志直接激活。
+			if = {
+				limit = {
+					is_player = yes
+						NOT = { has_journal_entry = je_bg_tibetan_affairs }
+				}
+				add_journal_entry = { type = je_bg_tibetan_affairs }
+			}
+		}
+		# 选举间隔：开局记录各国投票权状态；有选举权而无间隔变量者补 5 年基准
+		every_country = {
+			bg_election_init_voting_state_effect = yes
+		}
+		# 腐败日志与初始值：只在首次建立快照变量（新开局）时添加日志；
+		# 读档时日志已在存档中，重复 add 会报 "already has a journal entry"。
+		every_country = {
+			if = {
+				limit = { NOT = { has_variable = bg_corruption_value } }
+				bg_corruption_init_effect = yes
+			}
+			else = {
+				bg_corruption_apply_modifier_effect = yes
+			}
+			# 保证日志存在：用标记变量保证同一国家只添加一次（引擎对重复添加会报 already has）。
+			if = {
+				limit = { NOT = { has_variable = bg_corruption_je_added } }
+				if = {
+					limit = { has_journal_entry = je_bg_corruption }
+					set_variable = { name = bg_corruption_je_added value = 0 }
+				}
+				else = {
+					add_journal_entry = { type = je_bg_corruption }
+					set_variable = { name = bg_corruption_je_added value = 0 }
+				}
+			}
+		}
+		# 1836 年已建立完备宪政秩序的国家：开局预置宪法变量，锁定其史实现行的州权档位。
+		# 只写入变量，不改动各国现行法律——现行档位由 zz_bg_centralization.txt 按史实设定，
+		# 宪法将其冻结（非现行法律禁止进入立法），危机爆发后自动解锁为修宪窗口。
+		# 名单（欧洲）：美国(1787)、英国(1689)、法国(1830 七月宪章)、比利时(1831)、
+		#       荷兰(1815)、挪威(1814)、瑞典(1809)、西班牙(1836 恢复 1812 宪法)、葡萄牙(1826 宪章)、
+		#       瑞士(1815 联邦公约)、巴伐利亚(1818)、符腾堡(1819)、萨克森(1831)、巴登(1818)。
+		# 名单（美洲）：巴西(1824+1834)、智利(1833)、墨西哥(1824/1836 七法)、新格拉纳达(1832)、
+		#       委内瑞拉(1830)、厄瓜多尔(1830)、玻利维亚(1831)、乌拉圭(1830)、中美洲联邦(1824)。
+		# 门控见 common/scripted_triggers/bg_constitutional_triggers.txt。
+		c:USA ?= { bg_establish_constitution_effect = yes }
+		c:USA ?= { set_variable = { name = bg_const_law_presidential_republic value = 1 } }
+		c:GBR ?= { bg_establish_constitution_effect = yes }
+		c:GBR ?= { set_variable = { name = bg_const_law_monarchy value = 1 } }
+		c:FRA ?= { bg_establish_constitution_effect = yes }
+		c:FRA ?= { set_variable = { name = bg_const_law_monarchy value = 1 } }
+		c:BEL ?= { bg_establish_constitution_effect = yes }
+		c:BEL ?= { set_variable = { name = bg_const_law_monarchy value = 1 } }
+		c:NET ?= { bg_establish_constitution_effect = yes }
+		c:NET ?= { set_variable = { name = bg_const_law_monarchy value = 1 } }
+		c:NOR ?= { bg_establish_constitution_effect = yes }
+		c:NOR ?= { set_variable = { name = bg_const_law_monarchy value = 1 } }
+		c:BRZ ?= { bg_establish_constitution_effect = yes }
+		c:BRZ ?= { set_variable = { name = bg_const_law_monarchy value = 1 } }
+		c:SWE ?= { bg_establish_constitution_effect = yes }
+		c:SWE ?= { set_variable = { name = bg_const_law_monarchy value = 1 } }
+
+		# 欧洲主要立宪国（1836）
+		c:SPA ?= { bg_establish_constitution_effect = yes }
+		c:SPA ?= { set_variable = { name = bg_const_law_monarchy value = 1 } }
+		c:POR ?= { bg_establish_constitution_effect = yes }
+		c:POR ?= { set_variable = { name = bg_const_law_monarchy value = 1 } }
+		c:SWI ?= { bg_establish_constitution_effect = yes }
+		c:SWI ?= { set_variable = { name = bg_const_law_parliamentary_republic value = 1 } }
+		c:BAV ?= { bg_establish_constitution_effect = yes }
+		c:BAV ?= { set_variable = { name = bg_const_law_monarchy value = 1 } }
+		c:WUR ?= { bg_establish_constitution_effect = yes }
+		c:WUR ?= { set_variable = { name = bg_const_law_monarchy value = 1 } }
+		c:SAX ?= { bg_establish_constitution_effect = yes }
+		c:SAX ?= { set_variable = { name = bg_const_law_monarchy value = 1 } }
+		c:BAD ?= { bg_establish_constitution_effect = yes }
+		c:BAD ?= { set_variable = { name = bg_const_law_monarchy value = 1 } }
+
+		# 美洲主要立宪国（1836）
+		c:CHL ?= { bg_establish_constitution_effect = yes }
+		c:CHL ?= { set_variable = { name = bg_const_law_presidential_republic value = 1 } }
+		c:MEX ?= { bg_establish_constitution_effect = yes }
+		c:MEX ?= { set_variable = { name = bg_const_law_presidential_republic value = 1 } }
+		c:CLM ?= { bg_establish_constitution_effect = yes }
+		c:CLM ?= { set_variable = { name = bg_const_law_presidential_republic value = 1 } }
+		c:VNZ ?= { bg_establish_constitution_effect = yes }
+		c:VNZ ?= { set_variable = { name = bg_const_law_presidential_republic value = 1 } }
+		c:ECU ?= { bg_establish_constitution_effect = yes }
+		c:ECU ?= { set_variable = { name = bg_const_law_presidential_republic value = 1 } }
+		c:BOL ?= { bg_establish_constitution_effect = yes }
+		c:BOL ?= { set_variable = { name = bg_const_law_presidential_republic value = 1 } }
+		c:URU ?= { bg_establish_constitution_effect = yes }
+		c:URU ?= { set_variable = { name = bg_const_law_presidential_republic value = 1 } }
+		c:UCA ?= { bg_establish_constitution_effect = yes }
+		c:UCA ?= { set_variable = { name = bg_const_law_presidential_republic value = 1 } }
+
+		remove_global_variable = bg_initializing
+	}
+}
+
+bg_governor_succession_on_action = {
+	events = { bg_governor.1 }
+}
+
+bg_state_created_on_action = {
+	effect = {
+		# 开局初始化期间（bg_initializing 存在）不生成随机长官：
+		# 世界生成时的批量州创建会同 tick 产生大量角色，交给初始化流程统一处理。
+		if = {
+			limit = { NOT = { has_global_variable = bg_initializing } }
+			bg_create_governor_effect = yes
+		}
+		# 新建州按当前所属国的法律立即重建地方法律修正。
+		bg_refresh_local_institution_effect = yes
+	}
+}
+
+bg_state_owner_change_on_action = {
+	effect = {
+		# 北德意志邦联并入的州：交由原邦国君主出任长官，不走随机补任。
+		if = {
+			limit = {
+				has_variable = bg_ngf_annexed_state
+				var:bg_ngf_target_country ?= { this = root.owner }
+			}
+			owner = { bg_ngf_install_governors_effect = yes }
+		}
+		else = {
+			bg_replace_governor_effect = yes
+		}
+		# 易主后所属国法律/机构可能不同，立即重建地方法律修正。
+		bg_refresh_local_institution_effect = yes
+	}
+}
+
+bg_character_death_on_action = {
+	effect = {
+		if = {
+			limit = { has_variable = bg_governor_state }
+			debug_log = "bg governor died"
+			# 只有死者仍是该州现任地方长官时才继任，避免陈旧指针误触发换人。
+			if = {
+				limit = {
+					var:bg_governor_state ?= {
+						var:bg_governor ?= root
+					}
+				}
+				debug_log = "bg governor death triggers succession"
+				var:bg_governor_state = {
+					bg_governor_succession_effect = yes
+				}
+			}
+			else = {
+				debug_log = "bg governor death stale ref"
+			}
+			remove_variable = bg_governor_state
+		}
+	}
+}
+
+bg_yearly_state_on_action = {
+	effect = {
+		# 全图每州每年都会跑到这里：没有任何地方长官痕迹的州直接跳过整套年度校验，
+		# 只保留“具备设立条件但尚无长官”的州，交给校验里的补建分支兜底。
+		if = {
+			limit = {
+				OR = {
+					has_variable = bg_governor
+					has_variable = bg_governor_primary
+					has_variable = bg_governor_primary_state
+					has_variable = bg_law_bureaucracy
+					has_modifier = bg_unadministered
+					AND = {
+						has_global_variable = bg_ready
+						owner ?= { bg_has_local_officials_trigger = yes }
+					}
+				}
+			}
+			bg_validate_governor_effect = yes
+		}
+		if = {
+			limit = {
+				has_variable = bg_governor_primary
+				has_variable = bg_governor
+				owner = { is_player = yes }
+				var:bg_governor ?= {
+					prominence > 25
+					loyalty < 50
+				}
+			}
+			random_list = {
+				10 = { trigger_event = { id = bg_local_law.1 } }
+				90 = { }
+			}
+		}
+		if = {
+			limit = {
+				has_variable = bg_governor_primary
+				NOT = { is_capital = yes }
+				owner = { is_player = yes }
+				owner = { any_political_movement = { political_movement_support > 0.2 } }
+			}
+			random_list = {
+				5 = { trigger_event = { id = bg_local_law.2 } }
+				95 = { }
+			}
+		}
+		# 年度兜底：机构投资/法律变更已走事件驱动，此处捕捉迁都等罕见输入导致的修正陈旧。
+		# 一年一次，开销可忽略。
+		if = {
+			limit = {
+				has_variable = bg_local_law_modifiers_applied
+			}
+			bg_refresh_local_institution_effect = yes
+		}
+	}
+}
+
+bg_ai_governor_backfill_on_action = {
+	effect = {
+		bg_ai_governor_backfill_effect = yes
+	}
+}
+
+bg_monthly_state_on_action = {
+	effect = {
+		# 辖区成员缓存置脏后最迟一个月内重建（同时同步长官人物页面的州列表）。
+		if = {
+			limit = { has_variable = bg_jurisdiction_dirty }
+			bg_rebuild_jurisdiction_members_effect = yes
+		}
+		# 民族自治区：按原版衰减速率补偿该文化的州接纳度。
+		# add_acceptance 写入的是接纳度增量，原版每月衰减 CULTURAL_COMMUNITY_ACCEPTANCE_DELTA_DECAY_PER_MONTH = 0.25；
+		# 每月补回 0.25 即可让授予时的 +30 长期稳定，而不是持续累加到更高档位。
+		if = {
+			limit = {
+				OR = {
+					has_variable = bg_autonomy_culture
+					var:bg_governor_primary_state ?= { has_variable = bg_autonomy_culture }
+				}
+			}
+			if = {
+				limit = { has_variable = bg_autonomy_culture }
+				var:bg_autonomy_culture ?= { save_scope_as = bg_acceptance_culture }
+			}
+			else = {
+				var:bg_governor_primary_state ?= {
+					var:bg_autonomy_culture ?= { save_scope_as = bg_acceptance_culture }
+				}
+			}
+			if = {
+				limit = {
+					exists = scope:bg_acceptance_culture
+					any_scope_pop = { culture = scope:bg_acceptance_culture }
+				}
+				add_acceptance = {
+					target = scope:bg_acceptance_culture
+					value = 0.25
+				}
+			}
+		}
+		# 地方法律修正已改为事件驱动（法律变更 / 州易主 / 机构投资升降 / 地方法律变更），
+		# 月度不再逐州全量重建，避免分权国每州每月 23 次 remove_modifier。
+		if = {
+			# 先做便宜的变量判断：绝大多数州已有长官，直接短路，不再查 owner 法律。
+			limit = {
+				NOT = { has_variable = bg_governor }
+				NOT = { has_variable = bg_governor_pending }
+				owner = { bg_has_local_officials_trigger = yes }
+			}
+			bg_validate_governor_effect = yes
+		}
+	}
+}
+
+# 兼容旧存档：确保玩家持有地区行政地图日志。
+bg_yearly_country_on_action = {
+	effect = {
+		# 中途新建的国家（内战等）：补齐腐败快照；日志默认随国家继承，不再重复添加。
+		if = {
+			limit = { NOT = { has_variable = bg_corruption_value } }
+			bg_corruption_init_effect = yes
+		}
+		# 老存档或异常情况下补上就绪标记，否则新州不会生成地方长官。
+		if = {
+			limit = { NOT = { has_global_variable = bg_ready } }
+			set_global_variable = { name = bg_ready value = 0 }
+		}
+		if = {
+			limit = {
+				is_player = yes
+				NOT = { has_journal_entry = je_bg_local_administration }
+			}
+			add_journal_entry = { type = je_bg_local_administration }
+		}
+		# 兼容旧存档：大清玩家缺失西藏事务日志时补回。
+		if = {
+			limit = {
+				is_player = yes
+				NOT = { has_journal_entry = je_bg_tibetan_affairs }
+			}
+			add_journal_entry = { type = je_bg_tibetan_affairs }
+		}
+		# 西藏喇嘛接连早逝：若到史实年份喇嘛仍在世（死亡拦截未提前触发），则按年份强制触发传承事件链。
+		# 史实：十世1837、十一世1855、十二世1875 圆寂；十三世需已由掣签事件安装（generation=3）才停止。
+		if = {
+			limit = {
+				is_player = yes
+				NOT = { has_variable = bg_tibet_reincarnation_pending }
+				NOT = { has_variable = bg_tibet_lama_generation } # 仍在十世
+				year >= 1837
+				s:STATE_LHASA = { bg_is_tibet_lama_state_trigger = yes }
+			}
+			s:STATE_LHASA = { bg_tibet_reincarnation_effect = yes }
+		}
+		else_if = {
+			limit = {
+				is_player = yes
+				NOT = { has_variable = bg_tibet_reincarnation_pending }
+				var:bg_tibet_lama_generation = 1 # 十一世
+				year >= 1855
+				s:STATE_LHASA = { bg_is_tibet_lama_state_trigger = yes }
+			}
+			s:STATE_LHASA = { bg_tibet_reincarnation_effect = yes }
+		}
+		else_if = {
+			limit = {
+				is_player = yes
+				NOT = { has_variable = bg_tibet_reincarnation_pending }
+				var:bg_tibet_lama_generation = 2 # 十二世
+				year >= 1875
+				s:STATE_LHASA = { bg_is_tibet_lama_state_trigger = yes }
+			}
+			s:STATE_LHASA = { bg_tibet_reincarnation_effect = yes }
+		}
+	}
+}
+
+on_monthly_pulse_country = {
+	on_actions = {
+		bg_regional_affairs_on_action
+		bg_disloyal_provinces_on_action
+		bg_constitution_movement_radicalism_on_action
+	}
+}
+
+# 地区事务：国内出现有分量的非主流文化运动时，为该国开启通用民族诉求日志。
+bg_regional_affairs_on_action = {
+	effect = {
+		if = {
+			limit = {
+				NOT = { has_journal_entry = je_bg_regional_self_rule }
+				bg_regional_movement_candidate_trigger = yes
+			}
+			add_journal_entry = { type = je_bg_regional_self_rule }
+		}
+	}
+}
+
+# 不忠的地方：出现忠诚为负的地方长官时开启日志；结局后有冷却期，避免立刻重开。
+bg_disloyal_provinces_on_action = {
+	effect = {
+		if = {
+			limit = {
+				NOT = { has_journal_entry = je_bg_disloyal_provinces }
+				NOT = { has_variable = bg_disloyal_cooldown }
+			}
+			# 每月只扫描一次州，并写入缓存供 GUI / 进度条复用。
+			if = {
+				limit = { bg_has_disloyal_governor_trigger = yes }
+				set_variable = { name = bg_disloyal_exists value = 0 }
+				add_journal_entry = { type = je_bg_disloyal_provinces }
+			}
+			else = {
+				remove_variable = bg_disloyal_exists
+			}
+		}
+	}
+}
+
+# 宪法保护的法律组：希望改变该组的政治运动每季度刷新额外激进化修正。
+bg_constitution_movement_radicalism_on_action = {
+	effect = {
+		if = {
+			limit = {
+				# 1/4/7/10 月（month 为 0-11）
+				OR = {
+					month = 0
+					month = 3
+					month = 6
+					month = 9
+				}
+				has_variable = bg_constitution
+			}
+			every_political_movement = {
+				limit = { bg_movement_wants_protected_law_change_trigger = yes }
+				add_modifier = {
+					name = bg_protected_law_radicalism
+					days = 95
+				}
+			}
+		}
+	}
+}
+
+
+# ==================== 国家选举间隔（三档修正案）====================
+# 每次选举周期结束后，若该国通过了选举间隔修正案，按档位重排下次选举日期（全局通用）。
+# ==================== 国家选举间隔（日志驱动）====================
+# 每次选举周期结束后，按国家变量 bg_election_interval 重排下次选举日。
+# 该变量由「选举间隔」日志的进度条钟摆与增减按钮维护（2-8 年）。
+on_election_campaign_end = {
+	on_actions = { bg_election_interval_on_action }
+}
+
+bg_election_interval_on_action = {
+	effect = {
+		bg_election_reschedule_effect = yes
+	}
+}
+
+# ===== 选举间隔：法律通过时立刻弹事件（照抄本体 on_law_enactment_pass + is_enacting_law + trigger_event days=1）=====
+on_law_enactment_pass = {
+	on_actions = { bg_election_enactment_on_action }
+}
+
+bg_election_enactment_on_action = {
+	effect = {
+		debug_log = "bg election: on_law_enactment_pass fired"
+		if = {
+			limit = {
+				OR = {
+					is_enacting_law = law_type:law_landed_voting
+					is_enacting_law = law_type:law_wealth_voting
+					is_enacting_law = law_type:law_census_voting
+					is_enacting_law = law_type:law_universal_suffrage
+					is_enacting_law = law_type:law_labour_suffrage
+					is_enacting_law = law_type:law_single_party_state
+				}
+				OR = {
+					NOT = { has_variable = bg_had_voting }
+					var:bg_had_voting = 0
+				}
+			}
+			debug_log = "bg election: voting law matched, firing interval event"
+			set_variable = { name = bg_had_voting value = 1 }
+			trigger_event = { id = bg_election_interval.1 popup = yes days = 1 }
+		}
+	}
+}
