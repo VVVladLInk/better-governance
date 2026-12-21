@@ -54,4 +54,6 @@ git clone <repository-url> "Documents/Paradox Interactive/Victoria 3/mod/Better 
 
 ## License / 许可
 
-No license has been specified yet. Until one is added, all rights are reserved by the author.
+This project is licensed under the GNU General Public License v3.0 (GPL-3.0). See [LICENSE](LICENSE) for the full text.
+
+本项目采用 GNU General Public License v3.0（GPL-3.0）许可协议，完整条款见 [LICENSE](LICENSE)。
