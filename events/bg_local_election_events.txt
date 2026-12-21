@@ -14,6 +14,7 @@ bg_local_election.1 = {
 	icon = "gfx/interface/icons/event_icons/event_election.dds"
 
 	trigger = {
+		bg_mod_systems_active_trigger = yes
 		in_election_campaign = yes
 		NOT = { has_variable = mute_election_events }
 		NOT = { has_variable = election_event_cooldown }
@@ -30,7 +31,10 @@ bg_local_election.1 = {
 		}
 	}
 	cancellation_trigger = {
-		in_election_campaign = no
+		OR = {
+			in_election_campaign = no
+			bg_mod_systems_active_trigger = no
+		}
 	}
 	immediate = {
 		set_variable = { name = election_event_cooldown months = election_event_cooldown_months }
@@ -81,6 +85,7 @@ bg_local_election.2 = {
 	icon = "gfx/interface/icons/event_icons/event_election.dds"
 
 	trigger = {
+		bg_mod_systems_active_trigger = yes
 		in_election_campaign = yes
 		NOT = { has_variable = mute_election_events }
 		NOT = { has_variable = election_event_cooldown }
@@ -119,7 +124,10 @@ bg_local_election.2 = {
 		}
 	}
 	cancellation_trigger = {
-		in_election_campaign = no
+		OR = {
+			in_election_campaign = no
+			bg_mod_systems_active_trigger = no
+		}
 	}
 	immediate = {
 		set_variable = { name = election_event_cooldown months = election_event_cooldown_months }
@@ -199,6 +207,7 @@ bg_local_election.3 = {
 	icon = "gfx/interface/icons/event_icons/event_election.dds"
 
 	trigger = {
+		bg_mod_systems_active_trigger = yes
 		in_election_campaign = yes
 		NOT = { has_variable = mute_election_events }
 		NOT = { has_variable = election_event_cooldown }
@@ -213,7 +222,10 @@ bg_local_election.3 = {
 		}
 	}
 	cancellation_trigger = {
-		in_election_campaign = no
+		OR = {
+			in_election_campaign = no
+			bg_mod_systems_active_trigger = no
+		}
 	}
 	immediate = {
 		set_variable = { name = election_event_cooldown months = election_event_cooldown_months }
@@ -262,6 +274,7 @@ bg_local_election.4 = {
 	icon = "gfx/interface/icons/event_icons/event_election.dds"
 
 	trigger = {
+		bg_mod_systems_active_trigger = yes
 		in_election_campaign = yes
 		NOT = { has_variable = mute_election_events }
 		NOT = { has_variable = election_event_cooldown }
@@ -279,7 +292,10 @@ bg_local_election.4 = {
 		}
 	}
 	cancellation_trigger = {
-		in_election_campaign = no
+		OR = {
+			in_election_campaign = no
+			bg_mod_systems_active_trigger = no
+		}
 	}
 	immediate = {
 		set_variable = { name = election_event_cooldown months = election_event_cooldown_months }
@@ -331,6 +347,7 @@ bg_local_election.5 = {
 	icon = "gfx/interface/icons/event_icons/event_election.dds"
 
 	trigger = {
+		bg_mod_systems_active_trigger = yes
 		in_election_campaign = yes
 		NOT = { has_variable = mute_election_events }
 		NOT = { has_variable = election_event_cooldown }
@@ -347,7 +364,10 @@ bg_local_election.5 = {
 		}
 	}
 	cancellation_trigger = {
-		in_election_campaign = no
+		OR = {
+			in_election_campaign = no
+			bg_mod_systems_active_trigger = no
+		}
 	}
 	immediate = {
 		set_variable = { name = election_event_cooldown months = election_event_cooldown_months }

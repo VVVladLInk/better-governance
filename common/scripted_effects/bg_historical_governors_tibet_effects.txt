@@ -98,7 +98,12 @@ bg_apply_historical_governor_CHI_tibet_effect = {
 # ==== 喇嘛接连早逝 + 金瓶掣签事件链（2026-11-24）====
 # Root = 西藏首府州（拉萨）。死亡继任或历史年份兜底时调用：
 # 清掉旧长官辖区引用，写 pending 标记，让大清触发早逝/掣签事件链，而不是走常规随机继任。
+# 西藏事务豁免于无政府总开关：早逝继任在无政府期间照常触发。
 bg_tibet_reincarnation_effect = {
+	bg_tibet_reincarnation_impl_effect = yes
+}
+
+bg_tibet_reincarnation_impl_effect = {
 	save_scope_as = bg_tibet_death_center
 
 	# 清掉本州与全辖区旧长官引用/修正，避免事件期间残留已故喇嘛。
@@ -122,6 +127,7 @@ bg_tibet_reincarnation_effect = {
 
 	# 国家层：设置传承待办标记，触发早逝事件链（后续由掣签事件决定新喇嘛）。
 	c:CHI = {
+		remove_variable = bg_tibet_death_settled
 		set_variable = { name = bg_tibet_reincarnation_pending value = 1 }
 		trigger_event = { id = bg_tibet.1 days = 0 popup = yes }
 	}

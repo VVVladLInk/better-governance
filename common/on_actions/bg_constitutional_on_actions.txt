@@ -1,33 +1,82 @@
-﻿# 宪政：内战（革命 / 分离）与立法变更钩子。
+﻿# 宪政：内战（革命 / 分离）、立法变更与内战结束钩子。
 # 本体约定：Root = 原国家，scope:target = 新诞生的叛乱 / 分离国家。
-# 重复定义同名 on_action 时引擎会把 effect 追加合并，不会覆盖本体逻辑。
+# 本体 on_action 已有 effect 块，不能直接再写 effect 块（会冲突）；
+# 统一用 on_actions = { ... } 挂接子 on_action，写法同 bg_governor_on_actions.txt。
+
+on_revolution_start = {
+	on_actions = { bg_constitutional_on_revolution_start }
+}
 
 # 爆发革命：原国家立刻进入政治危机；叛乱国家是内战产物（无宪法，不触发社会/政治日志）。
-on_revolution_start = {
+bg_constitutional_on_revolution_start = {
 	effect = {
 		scope:target ?= { bg_mark_civil_war_born_effect = yes }
 		bg_trigger_constitutional_crisis_effect = { CAUSE = flag:bg_pc_cause_revolution }
 	}
 }
 
-# 分离（内战）：新国家无宪法，且不触发社会压力 / 政治危机日志；原国家不受影响。
 on_secession_start = {
+	on_actions = { bg_constitutional_on_secession_start }
+}
+
+# 分离（内战）：新国家无宪法，内战期间不触发社会压力 / 政治危机日志；原国家不受影响。
+bg_constitutional_on_secession_start = {
 	effect = {
 		scope:target ?= { bg_mark_civil_war_born_effect = yes }
 	}
 }
 
+# 内战结束：对仍带内战标记的起义 / 分离国家触发制宪事件（只把治理原则写入宪法），
+# 随后解除标记，使其恢复正常激活「社会压力」「政治危机」日志，
+# 并可在之后由革命 / 政变 / 修宪触发危机。root 与 scope:target 都尝试处理，
+# 以覆盖任一方存活的情况（scope:target 已失效时 ?= 安全跳过）。
+on_revolution_end = {
+	on_actions = { bg_constitutional_on_revolution_end }
+}
+
+bg_constitutional_on_revolution_end = {
+	effect = {
+		bg_handle_civil_war_end_effect = yes
+		scope:target ?= { bg_handle_civil_war_end_effect = yes }
+	}
+}
+
+on_secession_end = {
+	on_actions = { bg_constitutional_on_secession_end }
+}
+
+bg_constitutional_on_secession_end = {
+	effect = {
+		bg_handle_civil_war_end_effect = yes
+		scope:target ?= { bg_handle_civil_war_end_effect = yes }
+	}
+}
+
+# 革命内战的胜者（on_revolution_end 之后触发；root = 胜者）：兜底处理。
+on_civil_war_won = {
+	on_actions = { bg_constitutional_on_civil_war_won }
+}
+
+bg_constitutional_on_civil_war_won = {
+	effect = {
+		bg_handle_civil_war_end_effect = yes
+	}
+}
+
 # 社会压力日志期间，国家一旦变更宪法保护的法律组，立即引爆政治危机。
 # 主导势力逻辑与社会压力自然引爆一致（CAUSE = pressure）。
-on_law_enactment_pass = {
+# 顶层 on_law_enactment_pass 只在 bg_governor_on_actions.txt 声明一次
+# （同名 on_action 不能重复声明），本子 on_action 在其 on_actions 列表中挂接。
+bg_constitutional_on_law_enactment_pass = {
 	effect = {
 		if = {
 			limit = {
+				bg_mod_systems_active_trigger = yes
 				has_journal_entry = je_bg_constitutional_pressure
 				NOT = { has_variable = bg_cp_crisis_fired }
 				NOT = { has_variable = bg_civil_war_country }
-				has_variable = bg_const_group_state_centralization
-				currently_enacting_law ?= { is_same_law_group_as = law_type:law_state_unitary }
+				# 本次通过的法律属于本国宪法记录的任一保护法律组。
+				currently_enacting_law ?= { bg_law_is_constitutionally_protected_trigger = yes }
 			}
 			bg_trigger_constitutional_crisis_effect = { CAUSE = flag:bg_pc_cause_pressure }
 		}

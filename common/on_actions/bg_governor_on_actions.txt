@@ -55,6 +55,7 @@ on_monthly_pulse_country_elections = {
 # root = institution（本体钩子），owner = 拥有该机构的国家。
 bg_institution_investment_changed_on_action = {
 	effect = {
+		owner ?= { bg_anarchy_sync_country_effect = yes }
 		owner = {
 			every_scope_state = {
 				limit = { has_variable = bg_local_law_modifiers_applied }
@@ -67,9 +68,17 @@ bg_institution_investment_changed_on_action = {
 # 法律变更后立即校验全国各州（邦联制/松散治理下撤销地方长官）。
 bg_law_activated_on_action = {
 	effect = {
-		# 开局初始化期间法律批量激活，此时尚未建立长官，跳过校验以免触发“出缺”事件。
+		# 无政府切换必须先清理；其余法律变更只在国家机制运行时做常规校验。
 		if = {
 			limit = { NOT = { has_global_variable = bg_initializing } }
+			owner ?= { bg_anarchy_sync_country_effect = yes }
+		}
+		# 开局初始化期间法律批量激活，此时尚未建立长官，跳过校验以免触发“出缺”事件。
+		if = {
+			limit = {
+				NOT = { has_global_variable = bg_initializing }
+				owner ?= { bg_mod_systems_active_trigger = yes }
+			}
 			owner ?= {
 				every_scope_state = {
 					bg_validate_governor_effect = yes
@@ -371,6 +380,9 @@ bg_initialize_world_on_action = {
 		c:UCA ?= { bg_establish_constitution_effect = yes }
 		c:UCA ?= { set_variable = { name = bg_const_law_presidential_republic value = 1 } }
 
+		# 必须放在历史宪法预置之后：已是无政府的国家在所有初始化完成后统一停用，
+		# 正常国家此调用为空操作；旧存档若带 bg_anarchy_shutdown 也在此恢复。
+		every_country = { bg_anarchy_sync_country_effect = yes }
 		remove_global_variable = bg_initializing
 	}
 }
@@ -437,6 +449,8 @@ bg_character_death_on_action = {
 
 bg_yearly_state_on_action = {
 	effect = {
+		if = {
+			limit = { bg_state_mod_systems_active_trigger = yes }
 		# 全图每州每年都会跑到这里：没有任何地方长官痕迹的州直接跳过整套年度校验，
 		# 只保留“具备设立条件但尚无长官”的州，交给校验里的补建分支兜底。
 		if = {
@@ -490,6 +504,7 @@ bg_yearly_state_on_action = {
 			}
 			bg_refresh_local_institution_effect = yes
 		}
+		}
 	}
 }
 
@@ -501,6 +516,8 @@ bg_ai_governor_backfill_on_action = {
 
 bg_monthly_state_on_action = {
 	effect = {
+		if = {
+			limit = { bg_state_mod_systems_active_trigger = yes }
 		# 辖区成员缓存置脏后最迟一个月内重建（同时同步长官人物页面的州列表）。
 		if = {
 			limit = { has_variable = bg_jurisdiction_dirty }
@@ -547,12 +564,17 @@ bg_monthly_state_on_action = {
 			}
 			bg_validate_governor_effect = yes
 		}
+		}
 	}
 }
 
 # 兼容旧存档：确保玩家持有地区行政地图日志。
 bg_yearly_country_on_action = {
 	effect = {
+		# 先同步无政府状态：本年若恢复，后续初始化可正常执行；若进入无政府则跳过总开关内的初始化（西藏事务豁免除外）。
+		bg_anarchy_sync_country_effect = yes
+		if = {
+			limit = { bg_mod_systems_active_trigger = yes }
 		# 中途新建的国家（内战等）：补齐腐败快照；日志默认随国家继承，不再重复添加。
 		if = {
 			limit = { NOT = { has_variable = bg_corruption_value } }
@@ -570,6 +592,8 @@ bg_yearly_country_on_action = {
 			}
 			add_journal_entry = { type = je_bg_local_administration }
 		}
+		}
+		# 西藏事务豁免于无政府总开关：下列日志补发与史实年份兜底在无政府期间照常执行。
 		# 兼容旧存档：大清玩家缺失西藏事务日志时补回。
 		if = {
 			limit = {
@@ -615,10 +639,16 @@ bg_yearly_country_on_action = {
 
 on_monthly_pulse_country = {
 	on_actions = {
+		bg_anarchy_sync_on_action
 		bg_regional_affairs_on_action
 		bg_disloyal_provinces_on_action
 		bg_constitution_movement_radicalism_on_action
 	}
+}
+
+# 月度兜底：处理读档后已是无政府、或法律钩子因加载顺序未触发的情况。
+bg_anarchy_sync_on_action = {
+	effect = { bg_anarchy_sync_country_effect = yes }
 }
 
 # 地区事务：国内出现有分量的非主流文化运动时，为该国开启通用民族诉求日志。
@@ -626,6 +656,7 @@ bg_regional_affairs_on_action = {
 	effect = {
 		if = {
 			limit = {
+				bg_mod_systems_active_trigger = yes
 				NOT = { has_journal_entry = je_bg_regional_self_rule }
 				bg_regional_movement_candidate_trigger = yes
 			}
@@ -639,6 +670,7 @@ bg_disloyal_provinces_on_action = {
 	effect = {
 		if = {
 			limit = {
+				bg_mod_systems_active_trigger = yes
 				NOT = { has_journal_entry = je_bg_disloyal_provinces }
 				NOT = { has_variable = bg_disloyal_cooldown }
 			}
@@ -692,18 +724,27 @@ on_election_campaign_end = {
 
 bg_election_interval_on_action = {
 	effect = {
-		bg_election_reschedule_effect = yes
+		if = {
+			limit = { bg_mod_systems_active_trigger = yes }
+			bg_election_reschedule_effect = yes
+		}
 	}
 }
 
 # ===== 选举间隔：法律通过时立刻弹事件（照抄本体 on_law_enactment_pass + is_enacting_law + trigger_event days=1）=====
 on_law_enactment_pass = {
-	on_actions = { bg_election_enactment_on_action }
+	on_actions = {
+		bg_election_enactment_on_action
+		bg_constitutional_on_law_enactment_pass
+	}
 }
 
 bg_election_enactment_on_action = {
 	effect = {
 		debug_log = "bg election: on_law_enactment_pass fired"
+		bg_anarchy_sync_country_effect = yes
+		if = {
+			limit = { bg_mod_systems_active_trigger = yes }
 		if = {
 			limit = {
 				OR = {
@@ -722,6 +763,7 @@ bg_election_enactment_on_action = {
 			debug_log = "bg election: voting law matched, firing interval event"
 			set_variable = { name = bg_had_voting value = 1 }
 			trigger_event = { id = bg_election_interval.1 popup = yes days = 1 }
+		}
 		}
 	}
 }

@@ -20,6 +20,8 @@ bg_tibet.1 = {
 	}
 
 	immediate = {
+		# 标记早逝已结算；事件链若被异常中断，恢复时只重开掣签，不重复加这 10 点。
+		set_variable = { name = bg_tibet_death_settled value = 0 }
 		# 早逝本身累加传承动荡。
 		change_variable = { name = bg_tibet_succession_crisis add = 10 }
 		# 按当前世系触发对应掣签事件。

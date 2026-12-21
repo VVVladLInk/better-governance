@@ -3,6 +3,7 @@
 bg_governor_merge_jurisdiction = {
 	icon = "gfx/interface/icons/generic_icons/state.dds"
 	potential = {
+		owner ?= { bg_mod_systems_active_trigger = yes }
 		has_role = character_role_bg_governor
 		owner ?= scope:actor
 		has_variable = bg_governor_state
@@ -90,6 +91,7 @@ bg_governor_merge_jurisdiction = {
 bg_governor_split_jurisdiction = {
 	icon = "gfx/interface/icons/generic_icons/state.dds"
 	potential = {
+		owner ?= { bg_mod_systems_active_trigger = yes }
 		has_role = character_role_bg_governor
 		owner ?= scope:actor
 		var:bg_governor_state ?= { has_variable = bg_governor_primary }
@@ -144,6 +146,7 @@ bg_governor_dismiss = {
 	icon = "gfx/interface/icons/generic_icons/government_building_icon.dds"
 	show_requirements = yes
 	potential = {
+		owner ?= { bg_mod_systems_active_trigger = yes }
 		has_role = character_role_bg_governor
 		owner ?= scope:actor
 		has_variable = bg_governor_state
@@ -163,6 +166,7 @@ bg_governor_dismiss = {
 bg_governor_unify_local_laws = {
 	icon = "gfx/interface/icons/generic_icons/government_building_icon.dds"
 	potential = {
+		owner ?= { bg_mod_systems_active_trigger = yes }
 		has_role = character_role_bg_governor
 		owner ?= scope:actor
 		loyalty >= 50
@@ -213,6 +217,7 @@ bg_governor_establish_military_district = {
 	icon = "gfx/interface/icons/ig_icons/armed_forces.dds"
 	show_requirements = yes
 	potential = {
+		owner ?= { bg_mod_systems_active_trigger = yes }
 		has_role = character_role_bg_governor
 		owner ?= scope:actor
 		var:bg_governor_state ?= { has_variable = bg_governor_primary }
@@ -266,6 +271,7 @@ bg_governor_armed_suppression = {
 	icon = "gfx/interface/icons/generic_icons/ig_suppress.dds"
 	show_requirements = yes
 	potential = {
+		owner ?= { bg_mod_systems_active_trigger = yes }
 		has_role = character_role_bg_governor
 		owner ?= scope:actor
 		var:bg_governor_state ?= {
@@ -329,6 +335,7 @@ bg_governor_grant_autonomy = {
 	icon = "gfx/interface/icons/generic_icons/secession_culture_possible.dds"
 	show_requirements = yes
 	potential = {
+		owner ?= { bg_mod_systems_active_trigger = yes }
 		has_role = character_role_bg_governor
 		owner ?= scope:actor
 		var:bg_governor_state ?= { has_variable = bg_governor_primary }
@@ -407,6 +414,7 @@ bg_governor_revoke_autonomy = {
 	icon = "gfx/interface/icons/generic_icons/ig_suppress.dds"
 	show_requirements = yes
 	potential = {
+		owner ?= { bg_mod_systems_active_trigger = yes }
 		has_role = character_role_bg_governor
 		owner ?= scope:actor
 		var:bg_governor_state ?= { has_variable = bg_autonomy_culture }

@@ -206,9 +206,18 @@ bg_clear_local_law_modifiers_effect = {
 }
 
 # 州级：重建本州的地方法律修正。Root = state。
+# 无政府期间冻结全部刷新，避免刚清理的修正被州创建/易主等钩子重新添加。
+bg_refresh_local_institution_effect = {
+	if = {
+		limit = { owner ?= { bg_mod_systems_active_trigger = yes } }
+		bg_refresh_local_institution_impl_effect = yes
+	}
+}
+
+# 实际刷新实现；恢复流程在总开关重新开启后调用。
 # 单一制/权力下放不叠加任何地方法律修正：只有真正加过修正的州才做一次清理，
 # 其余州一次变量判断即返回，每月零修正开销。
-bg_refresh_local_institution_effect = {
+bg_refresh_local_institution_impl_effect = {
 	if = {
 		limit = { has_variable = bg_local_law_modifiers_applied }
 		bg_clear_local_law_modifiers_effect = yes

@@ -6,6 +6,7 @@ bg_appoint_governor_sgui = {
 	is_shown = {
 		owner = {
 			is_player = yes
+			bg_mod_systems_active_trigger = yes
 			bg_has_local_officials_trigger = yes
 		}
 		bg_is_appointed_bureaucracy_trigger = yes
@@ -61,6 +62,7 @@ bg_open_governor_picker_sgui = {
 		bg_is_appointed_bureaucracy_trigger = yes
 		owner = {
 			is_player = yes
+			bg_mod_systems_active_trigger = yes
 			has_law_or_variant = law_type:law_state_unitary
 		}
 		has_variable = bg_governor
@@ -108,7 +110,12 @@ bg_open_governor_picker_sgui = {
 bg_choose_governor_sgui = {
 	scope = character
 
-	is_shown = { owner = { is_player = yes } }
+	is_shown = {
+		owner = {
+			is_player = yes
+			bg_mod_systems_active_trigger = yes
+		}
+	}
 
 	effect = {
 		save_scope_as = bg_picked_governor
@@ -144,6 +151,7 @@ bg_local_laws_visible_sgui = {
 
 	is_shown = {
 		owner = {
+			bg_mod_systems_active_trigger = yes
 			NOT = { has_law_or_variant = law_type:law_state_unitary }
 		}
 	}
@@ -168,6 +176,7 @@ bg_election_extend_sgui = {
 	scope = country
 
 	is_shown = {
+		bg_mod_systems_active_trigger = yes
 		var:bg_election_tilt = 1
 		var:bg_election_interval < 8
 	}
@@ -184,6 +193,7 @@ bg_election_shorten_sgui = {
 	scope = country
 
 	is_shown = {
+		bg_mod_systems_active_trigger = yes
 		var:bg_election_tilt = -1
 		var:bg_election_interval > 2
 	}

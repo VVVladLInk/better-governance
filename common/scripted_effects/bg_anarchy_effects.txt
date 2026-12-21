@@ -1,0 +1,398 @@
+﻿# 无政府状态下停用 Better Governance 的全部国家运行机制。
+# Root = country。行政区划、地方法律选择保留；
+# 地方长官全部解除并清除，压力、危机、腐败、冲突、冷却和选举运行进度清空，
+# 离开无政府后由校验逻辑重新任命长官并重新初始化。
+# 西藏事务完全豁免：大清现任喇嘛留任拉萨长官，西藏事务日志、四个按钮、
+# 传承动荡与金瓶掣签事件链在无政府期间照常运行（见 bg_tibet_affairs、bg_tibet_events）。
+
+# 无政府没有地方长官：解除角色并清空全部长官引用。Root = state。
+# 兼任国家要职者只卸职，其余由本 Mod 产生的人物随停用一并移除。
+# 西藏事务完全豁免：大清现任喇嘛（藏族格鲁派首府长官或转世链指定角色）
+# 连同本州长官状态、特质修正与角色原样保留。
+bg_anarchy_purge_governor_effect = {
+	save_scope_as = bg_anarchy_purge_state
+	# 上一州的作用域可能残留，先清空本州标记再判断。
+	remove_variable = bg_anarchy_purge_keep
+	remove_variable = bg_anarchy_purge_exempt
+	remove_variable = bg_anarchy_purge_active
+	if = {
+		limit = { has_variable = bg_governor }
+		var:bg_governor ?= { save_scope_as = bg_anarchy_purge_char }
+		set_variable = { name = bg_anarchy_purge_active value = 0 }
+	}
+	# 西藏事务豁免：大清现任喇嘛所在州不做任何解除或清除。
+	if = {
+		limit = {
+			has_variable = bg_anarchy_purge_active
+			owner = { this = c:CHI }
+			OR = {
+				bg_is_tibet_lama_state_trigger = yes
+				owner = { var:bg_tibet_governor_char ?= scope:bg_anarchy_purge_char }
+			}
+		}
+		set_variable = { name = bg_anarchy_purge_exempt value = 0 }
+	}
+	# 豁免州连州级特质修正也保留；其余州照常清除（含无长官时的残留修正）。
+	if = {
+		limit = { NOT = { has_variable = bg_anarchy_purge_exempt } }
+		bg_clear_governor_trait_modifiers_effect = yes
+	}
+	# 关键人物（元首、继承人、将领、党派领袖、鼓动者）、国家历史人物与非大清的西藏喇嘛只卸职。
+	if = {
+		limit = {
+			has_variable = bg_anarchy_purge_active
+			NOT = { has_variable = bg_anarchy_purge_exempt }
+			OR = {
+				bg_is_tibet_lama_state_trigger = yes
+				owner = { var:bg_tibet_governor_char ?= scope:bg_anarchy_purge_char }
+				scope:bg_anarchy_purge_char = {
+					OR = {
+						has_variable = bg_historical_governor
+						is_ruler_of_own_country = yes
+						is_heir_of_own_country = yes
+						is_interest_group_leader = yes
+						has_role_of_type = general
+						has_role_of_type = admiral
+						has_role_of_type = agitator
+						has_role_of_type = executive
+						has_role_of_type = magnate
+						has_role = character_role_emperor_of_japan
+					}
+				}
+			}
+		}
+		set_variable = { name = bg_anarchy_purge_keep value = 0 }
+	}
+	if = {
+		limit = {
+			has_variable = bg_anarchy_purge_active
+			NOT = { has_variable = bg_anarchy_purge_exempt }
+		}
+		scope:bg_anarchy_purge_char = {
+			remove_variable = bg_governor_state
+			clear_variable_list = bg_governor_jurisdiction_states
+			remove_modifier = bg_disloyal_submission
+			remove_modifier = bg_governor_standing
+			if = {
+				limit = { has_role = character_role_bg_governor }
+				remove_character_role = character_role_bg_governor
+			}
+			if = {
+				limit = {
+					is_character_alive = yes
+					NOT = { scope:bg_anarchy_purge_state = { has_variable = bg_anarchy_purge_keep } }
+				}
+				kill_character = { hidden = yes }
+			}
+		}
+	}
+	# 继承人候选是本 Mod 在虚空池里生成的储备人物，随停用一并移除。
+	if = {
+		limit = {
+			has_variable = bg_governor_heir
+			NOT = { has_variable = bg_anarchy_purge_exempt }
+		}
+		var:bg_governor_heir ?= {
+			if = {
+				limit = { is_character_alive = yes }
+				kill_character = { hidden = yes }
+			}
+		}
+		remove_variable = bg_governor_heir
+	}
+	if = {
+		limit = { NOT = { has_variable = bg_anarchy_purge_exempt } }
+		remove_variable = bg_governor
+		remove_variable = bg_governor_primary_state
+		remove_variable = bg_governor_primary
+		remove_variable = bg_governor_pending
+		remove_variable = bg_governor_term
+		remove_variable = bg_governor_elected_serving
+		remove_variable = bg_governor_picker_open
+		remove_variable = bg_jurisdiction_dirty
+		remove_variable = bg_jurisdiction_multi
+		remove_variable = bg_joined_primary
+		clear_variable_list = bg_governor_candidate_list
+	}
+	remove_variable = bg_anarchy_purge_keep
+	remove_variable = bg_anarchy_purge_exempt
+	remove_variable = bg_anarchy_purge_active
+}
+
+# 清理一个州的即时生效内容；辖区划分与地方法律选择不在此删除。Root = state。
+bg_anarchy_cleanup_state_effect = {
+	# 未管辖标记是长期行政区划：暂存后移除数值修正，恢复时原样补回。
+	if = {
+		limit = { has_modifier = bg_unadministered }
+		set_variable = { name = bg_anarchy_restore_unadministered value = 0 }
+		remove_modifier = bg_unadministered
+	}
+	# 自治区文化保护同样在停用期间失效，恢复时按暂存标记重建。
+	if = {
+		limit = {
+			OR = {
+				has_modifier = bg_autonomy_assimilation
+				has_variable = bg_autonomy_culture
+			}
+		}
+		set_variable = { name = bg_anarchy_restore_assimilation value = 0 }
+		remove_modifier = bg_autonomy_assimilation
+	}
+
+	# 记住停用前是否实际挂过地方法律/首府机构修正；未管辖州原本可能没有。
+	if = {
+		limit = { has_variable = bg_local_law_modifiers_applied }
+		set_variable = { name = bg_anarchy_restore_local_law_modifiers value = 0 }
+	}
+	bg_clear_local_law_modifiers_effect = yes
+	remove_modifier = bg_armed_suppression
+	remove_modifier = bg_disloyal_autonomy
+	remove_modifier = bg_disloyal_coup
+	remove_modifier = bg_disloyal_civil_war
+
+	# 无政府没有地方长官：解除角色并清空全部长官引用与任期进度，
+	# 离开无政府后由年度校验按当时的国家状况重新任命。
+	bg_anarchy_purge_governor_effect = yes
+	remove_variable = bg_suppression_active
+	# 自治忠诚可能属于授予自治时的老长官，而不是当前继任者。
+	var:bg_autonomy_grantor ?= { remove_modifier = bg_autonomy_loyalty }
+}
+
+# 恢复一个州被暂停的结构修正与地方法律修正。Root = state。
+bg_anarchy_restore_state_effect = {
+	if = {
+		limit = { has_variable = bg_anarchy_restore_unadministered }
+		add_modifier = { name = bg_unadministered }
+		remove_variable = bg_anarchy_restore_unadministered
+	}
+	if = {
+		limit = { has_variable = bg_anarchy_restore_assimilation }
+		add_modifier = { name = bg_autonomy_assimilation }
+		remove_variable = bg_anarchy_restore_assimilation
+	}
+	if = {
+		limit = { has_variable = bg_autonomy_culture }
+		var:bg_autonomy_grantor ?= { add_modifier = { name = bg_autonomy_loyalty } }
+	}
+	# 仅恢复停用前确实存在的地方法律/首府机构修正，避免给未管辖州新增机制。
+	if = {
+		limit = { has_variable = bg_anarchy_restore_local_law_modifiers }
+		bg_clear_local_law_modifiers_effect = yes
+		bg_refresh_local_institution_effect = yes
+		remove_variable = bg_anarchy_restore_local_law_modifiers
+	}
+
+	# 任期从恢复时重新计算；仅首府的辖区成员列表需要在下一次月度州脉冲重建。
+	if = {
+		limit = { has_variable = bg_governor_primary }
+		set_variable = { name = bg_jurisdiction_dirty value = 0 }
+	}
+	bg_validate_governor_effect = yes
+}
+
+# 首次进入无政府时执行一次的全国清理。Root = country。
+bg_anarchy_cleanup_country_effect = {
+	# 暂时摘除宪法主标记：国体法、八组保护法、请愿和激进化共用此标记，
+	# 因而会一致解锁。组记录与逐部国体记录不删除，恢复时直接启用。
+	if = {
+		limit = { has_variable = bg_constitution }
+		set_variable = { name = bg_anarchy_restore_constitution value = 0 }
+		remove_variable = bg_constitution
+	}
+	if = { limit = { has_modifier = bg_constitutional_legitimacy_floor } remove_modifier = bg_constitutional_legitimacy_floor }
+	if = { limit = { has_modifier = bg_corruption_modifier } remove_modifier = bg_corruption_modifier }
+	if = { limit = { has_modifier = bg_bureaucratic_capture_modifier } remove_modifier = bg_bureaucratic_capture_modifier }
+	if = { limit = { has_modifier = bg_disloyal_victory } remove_modifier = bg_disloyal_victory }
+	if = { limit = { has_modifier = bg_autonomy_authority_cost } remove_modifier = bg_autonomy_authority_cost }
+	if = { limit = { has_modifier = bg_military_district_authority_cost } remove_modifier = bg_military_district_authority_cost }
+
+	# 社会压力与政治危机：逐项清理运行变量，保留宪法结构记录。
+	remove_variable = bg_cp_movements
+	remove_variable = bg_cp_insurrections
+	remove_variable = bg_cp_unhappy_igs
+	remove_variable = bg_cp_angry_igs
+	remove_variable = bg_cp_flag_democracy_no_vote
+	remove_variable = bg_cp_flag_egalitarianism
+	remove_variable = bg_cp_flag_nationalism
+	remove_variable = bg_cp_flag_socialism
+	remove_variable = bg_cp_flag_agitation
+	remove_variable = bg_cp_flag_war_support
+	remove_variable = bg_cp_flag_war_support_critical
+	remove_variable = bg_cp_flag_default
+	remove_variable = bg_cp_pressure_value
+	remove_variable = bg_cp_crisis_fired
+	remove_variable = bg_pc_cause
+	remove_variable = bg_pc_dominant_faction
+	remove_variable = bg_pc_foreign_power_friendly
+	remove_variable = bg_pc_foreign_power_hostile
+	remove_variable = bg_pc_fp_max_relations
+	remove_variable = bg_pc_fp_max_prestige
+	remove_variable = bg_reform_zeal
+
+	# 腐败：删除当前值，退出后按新的国家状况从目标值重新开始。
+	remove_variable = bg_corruption_value
+	remove_variable = bg_corruption_je_added
+	remove_variable = bg_admin_expense_timer
+	remove_variable = bg_admin_net_expense_value
+
+	# 选举间隔：移除本系列修正案，旧档位不保留，恢复时统一为五年。
+	remove_variable = bg_election_interval
+	remove_variable = bg_election_interval_saved
+	remove_variable = bg_election_swing
+	remove_variable = bg_election_tilt
+	remove_variable = bg_election_has_template
+	remove_variable = bg_had_voting
+	bg_election_apply_modifiers_effect = yes
+
+	# 不忠地方与地区事务：清空统计、头像缓存和冷却。
+	remove_variable = bg_disloyal_top1
+	remove_variable = bg_disloyal_top2
+	remove_variable = bg_disloyal_top3
+	remove_variable = bg_disloyal_count
+	remove_variable = bg_disloyal_loyalty_sum
+	remove_variable = bg_disloyal_radicals_sum
+	remove_variable = bg_disloyal_turmoil_sum
+	remove_variable = bg_disloyal_movement
+	remove_variable = bg_disloyal_exists
+	remove_variable = bg_disloyal_cooldown
+	remove_variable = bg_regional_culture
+	remove_variable = bg_regional_acceptance
+	remove_variable = bg_regional_support
+	remove_variable = bg_regional_local_governor
+	remove_variable = bg_regional_autonomy
+	remove_variable = bg_regional_cooldown
+
+	# 西藏事务完全豁免：传承动荡、达赖世系、候选角色与转世链均不清空。
+
+	remove_variable = bg_governor_picker_target
+	remove_variable = bg_standing_count
+
+	every_scope_state = { bg_anarchy_cleanup_state_effect = yes }
+	# 文化接纳度 +10 是全国修正，按自治区保留的文化逐项移除；州级一次性变化不回溯。
+	every_scope_state = {
+		limit = { has_variable = bg_autonomy_culture }
+		var:bg_autonomy_culture = { save_scope_as = bg_autonomy_culture }
+		owner = { bg_remove_autonomy_acceptance_modifier_effect = yes }
+	}
+	every_political_movement = {
+		limit = { has_modifier = bg_protected_law_radicalism }
+		remove_modifier = bg_protected_law_radicalism
+	}
+
+	set_variable = { name = bg_anarchy_shutdown value = 0 }
+}
+
+# 离开无政府：恢复宪法与结构修正，并重新初始化可重开的国家系统。Root = country。
+bg_anarchy_restore_country_effect = {
+	if = {
+		limit = { has_variable = bg_anarchy_restore_constitution }
+		set_variable = { name = bg_constitution value = 1 }
+		remove_variable = bg_anarchy_restore_constitution
+		bg_apply_constitution_legitimacy_floor_effect = yes
+	}
+
+	# 有投票权的国家从默认五年档重新开始；无投票权国家只记录状态。
+	bg_election_init_voting_state_effect = yes
+	if = {
+		limit = { country_has_voting_franchise = yes }
+		set_variable = { name = bg_election_interval value = 5 }
+		set_variable = { name = bg_election_swing value = 3 }
+		set_variable = { name = bg_election_tilt value = 0 }
+		bg_election_reschedule_effect = yes
+	}
+
+	bg_corruption_init_effect = yes
+	# can_deactivate 只让日志退回潜在状态；显式补回可同时覆盖 AI 和异常存档。
+	if = {
+		limit = { NOT = { has_journal_entry = je_bg_corruption } }
+		add_journal_entry = { type = je_bg_corruption }
+	}
+	if = {
+		limit = {
+			is_player = yes
+			NOT = { has_journal_entry = je_bg_local_administration }
+		}
+		add_journal_entry = { type = je_bg_local_administration }
+	}
+	if = {
+		limit = {
+			this = c:CHI
+			NOT = { has_journal_entry = je_bg_tibetan_affairs }
+		}
+		add_journal_entry = { type = je_bg_tibetan_affairs }
+	}
+	# 西藏地方长官随大清一起初始化：恢复时与开局走同一条强制自愈路径，
+	# 保证拉萨的现任喇嘛始终在位（转世链待办期间交给事件链，不在此抢装）。
+	if = {
+		limit = {
+			this = c:CHI
+			NOT = { has_variable = bg_tibet_reincarnation_pending }
+		}
+		bg_enforce_tibet_governor_effect = yes
+	}
+	every_scope_state = { bg_anarchy_restore_state_effect = yes }
+	every_scope_state = {
+		limit = { has_variable = bg_autonomy_culture }
+		var:bg_autonomy_culture = { save_scope_as = bg_autonomy_culture }
+		owner = {
+			add_culture_acceptance_modifier = {
+				culture = scope:bg_autonomy_culture
+				multiplier = 10
+			}
+		}
+	}
+	# 已完成早逝结算的待转世事件只重开掣签，不重复增加传承动荡。
+	if = {
+		limit = { has_variable = bg_tibet_reincarnation_pending }
+		c:CHI ?= {
+			if = {
+				limit = { has_variable = bg_tibet_death_settled }
+				if = {
+					limit = { NOT = { has_variable = bg_tibet_lama_generation } }
+					trigger_event = { id = bg_tibet.2 days = 0 popup = yes }
+				}
+				else_if = {
+					limit = { var:bg_tibet_lama_generation = 1 }
+					trigger_event = { id = bg_tibet.3 days = 0 popup = yes }
+				}
+				else_if = {
+					limit = { var:bg_tibet_lama_generation = 2 }
+					trigger_event = { id = bg_tibet.4 days = 0 popup = yes }
+				}
+			}
+			else = {
+				trigger_event = { id = bg_tibet.1 days = 0 popup = yes }
+			}
+		}
+	}
+	remove_variable = bg_anarchy_shutdown
+}
+
+# 法律切换、月度兜底与开局统一调用。Root = country。
+bg_anarchy_sync_country_effect = {
+	if = {
+		limit = { has_law = law_type:law_anarchy }
+		# 即使停用期间有兼容事件重新写入宪法，也立即再次暂停。
+		if = {
+			limit = {
+				has_variable = bg_constitution
+				NOT = { has_variable = bg_anarchy_shutdown }
+				NOT = { has_variable = bg_anarchy_restore_constitution }
+			}
+			set_variable = { name = bg_anarchy_restore_constitution value = 0 }
+		}
+		if = {
+			limit = { has_variable = bg_constitution }
+			remove_variable = bg_constitution
+			if = { limit = { has_modifier = bg_constitutional_legitimacy_floor } remove_modifier = bg_constitutional_legitimacy_floor }
+		}
+		if = {
+			limit = { NOT = { has_variable = bg_anarchy_shutdown } }
+			bg_anarchy_cleanup_country_effect = yes
+		}
+	}
+	else_if = {
+		limit = { has_variable = bg_anarchy_shutdown }
+		bg_anarchy_restore_country_effect = yes
+	}
+}

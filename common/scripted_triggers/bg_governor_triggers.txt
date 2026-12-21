@@ -96,7 +96,19 @@ bg_traditional_elite_ig_trigger = {
 	}
 }
 
-# Country scope: 松散政权（原版 decentralized 国家）与松散治理下不再设立地方长官。
+# Country scope: Better Governance 的国家机制总开关。
+# 无政府期间停止全部周期结算、玩家行动与新角色生成；结构性数据保留。
+bg_mod_systems_active_trigger = {
+	NOT = { has_law = law_type:law_anarchy }
+}
+
+# State scope: 州所属国家的 Mod 机制是否运行。
+bg_state_mod_systems_active_trigger = {
+	owner ?= { bg_mod_systems_active_trigger = yes }
+}
+
+# Country scope: 仅判断政体是否允许设立地方长官。
+# 不要把无政府总开关混进来：审计逻辑会把“不允许设官”理解成应当罢免并清除现有长官。
 bg_has_local_officials_trigger = {
 	NOT = { is_country_type = decentralized }
 	NOT = { has_law_or_variant = law_type:law_state_loose }
@@ -121,15 +133,19 @@ bg_is_tibet_lama_state_trigger = {
 	}
 }
 
-# Country scope: 该国采用有全国选举的权力分配法律。
+# Country scope: 该国采用有全国选举的权力分配法律，且选举系统未因无政府停用。
 bg_country_has_election_trigger = {
+	bg_mod_systems_active_trigger = yes
 	country_has_voting_franchise = yes
 }
 
 # State scope: 尚未配置地方长官、未在继任排队中，且不属于不设长官的情况。
 bg_state_needs_governor_initialization_trigger = {
 	exists = owner
-	owner = { bg_has_local_officials_trigger = yes }
+	owner = {
+		bg_mod_systems_active_trigger = yes
+		bg_has_local_officials_trigger = yes
+	}
 	NOT = { has_variable = bg_governor }
 	NOT = { has_variable = bg_governor_pending }
 	NOT = { has_modifier = bg_unadministered }
@@ -138,6 +154,7 @@ bg_state_needs_governor_initialization_trigger = {
 # Country scope: AI 国家仍有需要整批补建地方长官的州。
 bg_ai_governor_backfill_candidate_trigger = {
 	is_player = no
+	bg_mod_systems_active_trigger = yes
 	bg_has_local_officials_trigger = yes
 	any_scope_state = { bg_state_needs_governor_initialization_trigger = yes }
 }

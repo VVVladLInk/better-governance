@@ -644,15 +644,22 @@ bg_local_law.2.d_welfare: "当地的高支持度政治运动经由代表它的�
 # 社会/政治体制：社会压力 / 政治危机
  je_group_bg_constitution: "宪政体制"
  je_bg_constitutional_pressure: "社会压力"
- je_bg_constitutional_pressure_desc: "宪法写下的每一项承诺，都会在现实中显出裂缝。识字的人越多，裂缝就越难被忽视：激进派走上街头，利益集团在宫廷里抱怨，政治运动在报纸上互相攻讦——他们追问的都是同一个问题：这套制度还能代表我们吗？\n\n下方量表是这些追问的总和。它随时代推移、激进情绪、合法性缺口、政治运动与利益集团的不满而不断累积；思想与现实的落差会让它加速——有民主思想却无选举、有平等主义却非共和、有民族主义却仍为臣属、有社会主义却无委员会。所有增量都乘以本国识字率：能读懂宪法的人越多，宪法的矛盾越尖锐。\n\n压力累积至 100 时，政治危机爆发。"
+ je_bg_constitutional_pressure_desc: "宪法写下的每一项承诺，都会在现实中显出裂缝。识字的人越多，裂缝就越难被忽视：激进派走上街头，利益集团在宫廷里抱怨，政治运动在报纸上互相攻讦——他们追问的都是同一个问题：这套制度还能代表我们吗？\n\n下方量表是这些追问的总和。它随时代推移、激进情绪、合法性缺口、政治运动与利益集团的不满而不断累积；思想与现实的落差会让它加速——有民主思想却无选举、有平等主义却非共和、有民族主义却仍实行臣民身份法律、有社会主义却无委员会。所有增量都乘以本国识字率：能读懂宪法的人越多，宪法的矛盾越尖锐。\n\n压力累积至 100 时，政治危机爆发。"
  je_bg_constitutional_pressure_activation: "本国已掌握#b 民主#!思想，宪政体制的内在矛盾开始被公开讨论。"
  je_bg_constitutional_crisis: "政治危机"
  je_bg_constitutional_crisis_desc: "压力越过了制度能够承受的那条线。街头、议会与报纸同时在质问：这部宪法还剩下多少合法性？\n\n危机的走向，取决于接下来如何应对。"
  je_bg_constitutional_crisis_activation: "社会压力抵达极限，制度本身的正当性成了问题。"
 
+ # 内战结束后的制宪事件
+ bg_constitutional.1.t: "制宪时刻"
+ bg_constitutional.1.d: "内战结束，[ROOT.GetCountry.GetName]的新政权开始重建国家。制宪会议随即召开，代表们首先确认的，是这个国家由谁、依照什么原则统治：[ROOT.GetCountry.GetActiveLawFromGroup('lawgroup_governance_principles').GetName]被写入宪法。\n\n#italic 治理原则已受宪法保护：在政治危机爆发之前，其他政体无法进入立法程序。其余法律组暂未纳入宪法。#!"
+ bg_constitutional.1.f: "先约束统治者的权力，再谈其他一切。"
+ bg_constitutional.1.a: "宪法已经生效。"
+
 # 宪政日志动态状态：按国家宪法变量显示（两个日志共用）
 # 宪法状态：融合为一句（无宪政 / 宪政列出所有受保护法律组及其现行法律）
- bg_const_status_head: "我国是宪政国家，在社会压力高于50前，以下受宪法保护的法律组无法改革：治理原则（[ROOT.GetCountry.GetActiveLawFromGroup('lawgroup_governance_principles').GetName]）"
+ bg_const_status_head: "我国是宪政国家。治理原则（[ROOT.GetCountry.GetActiveLawFromGroup('lawgroup_governance_principles').GetName]）在政治危机爆发前无法改革；在社会压力不高于50期间，以下受宪法保护的法律组同样无法改革："
+ bg_const_status_head_crisis: "我国正处于政治危机：宪法保护暂时失效，修宪窗口已经打开，下列法律组可以被改革。"
  bg_const_status_none: "我国目前不是宪政国家。"
  bg_seg_state_centralization: "、国家集权（[ROOT.GetCountry.GetActiveLawFromGroup('lawgroup_state_centralization').GetName]）"
  bg_seg_church_and_state: "、教会与国家（[ROOT.GetCountry.GetActiveLawFromGroup('lawgroup_church_and_state').GetName]）"
@@ -715,7 +722,7 @@ bg_local_law.2.d_welfare: "当地的高支持度政治运动经由代表它的�
  bg_cp_monthly_angry_ig: "愤怒的利益集团"
  bg_cp_monthly_democracy_no_vote: "民主思想与无选举的矛盾"
  bg_cp_monthly_egalitarianism: "平等主义与非共和制的矛盾"
- bg_cp_monthly_nationalism: "民族主义与臣属地位的矛盾"
+ bg_cp_monthly_nationalism: "民族主义与臣民身份法律的矛盾"
  bg_cp_monthly_socialism: "社会主义与非委员会共和制的矛盾"
  bg_cp_monthly_agitation: "政治煽动"
  bg_cp_monthly_war_support: "战争支持度不足 50"

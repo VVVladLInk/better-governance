@@ -645,15 +645,22 @@ bg_local_law.2.d_welfare: "A high-support political movement in [SCOPE.sState('b
 # Social/political system: social pressure / political crisis
  je_group_bg_constitution: "Constitutional System"
  je_bg_constitutional_pressure: "Social Pressure"
- je_bg_constitutional_pressure_desc: "Every promise written into a constitution eventually shows its cracks. The more people can read, the harder those cracks are to ignore: radicals take to the streets, interest groups grumble at court, political movements tear at each other in the papers — all asking the same question: can this system still speak for us?\n\nThe gauge below sums up those questions. It accumulates with the passage of time, with radical sentiment, with the legitimacy gap, with political movements and with the discontent of interest groups; and it accelerates wherever ideas have outrun reality — democratic thought without elections, egalitarianism without a republic, nationalism under subjecthood, socialism without a council republic. Every increment is multiplied by our literacy rate: the more people who can read the constitution, the sharper its contradictions become.\n\nAt 100, the political crisis breaks out."
+ je_bg_constitutional_pressure_desc: "Every promise written into a constitution eventually shows its cracks. The more people can read, the harder those cracks are to ignore: radicals take to the streets, interest groups grumble at court, political movements tear at each other in the papers — all asking the same question: can this system still speak for us?\n\nThe gauge below sums up those questions. It accumulates with the passage of time, with radical sentiment, with the legitimacy gap, with political movements and with the discontent of interest groups; and it accelerates wherever ideas have outrun reality — democratic thought without elections, egalitarianism without a republic, nationalism under a subjecthood law, socialism without a council republic. Every increment is multiplied by our literacy rate: the more people who can read the constitution, the sharper its contradictions become.\n\nAt 100, the political crisis breaks out."
  je_bg_constitutional_pressure_activation: "Our country has embraced #b democratic#! thought, and the inner contradictions of its constitution are now openly debated."
  je_bg_constitutional_crisis: "Political Crisis"
  je_bg_constitutional_crisis_desc: "The pressure has passed the line the system could bear. The streets, the chamber and the press ask at once: how much legitimacy does this constitution have left?\n\nWhere the crisis leads depends on how it is met."
  je_bg_constitutional_crisis_activation: "Social pressure has reached its limit; the legitimacy of the system itself is now in question."
 
+ # Post-civil-war constitution event
+ bg_constitutional.1.t: "A Constitution Is Drafted"
+ bg_constitutional.1.d: "The civil war is over, and the new regime of [ROOT.GetCountry.GetName] sets about rebuilding the state. A constituent assembly is convened at once, and the first thing it affirms is who rules this country and by what principle: [ROOT.GetCountry.GetActiveLawFromGroup('lawgroup_governance_principles').GetName] is written into the constitution.\n\n#italic The governance principles are now constitutionally protected: until a political crisis breaks out, no other governance law can enter the legislative process. The other law groups are not yet entrenched.#!"
+ bg_constitutional.1.f: "Restrain the ruler's power first; everything else can wait."
+ bg_constitutional.1.a: "The constitution is now in force."
+
 # JE dynamic status (shared by both constitutional JEs)
 # Constitutional status: fused single sentence (no constitution / all protected law groups + current law)
- bg_const_status_head: "This country is a constitutional state. Until social pressure falls below 50, the following constitutionally protected law groups cannot be reformed: Governance Principles ([ROOT.GetCountry.GetActiveLawFromGroup('lawgroup_governance_principles').GetName])"
+ bg_const_status_head: "This country is a constitutional state. Governance Principles ([ROOT.GetCountry.GetActiveLawFromGroup('lawgroup_governance_principles').GetName]) cannot be reformed until a political crisis breaks out. While social pressure is at or below 50, the following constitutionally protected law groups cannot be reformed either:"
+ bg_const_status_head_crisis: "This country is in a political crisis: constitutional protections are suspended and the window for constitutional reform is open. The law groups below can now be reformed."
  bg_const_status_none: "This country is not yet a constitutional state."
  bg_seg_state_centralization: ", State Centralization ([ROOT.GetCountry.GetActiveLawFromGroup('lawgroup_state_centralization').GetName])"
  bg_seg_church_and_state: ", Church and State ([ROOT.GetCountry.GetActiveLawFromGroup('lawgroup_church_and_state').GetName])"
@@ -716,7 +723,7 @@ bg_local_law.2.d_welfare: "A high-support political movement in [SCOPE.sState('b
  bg_cp_monthly_angry_ig: "Angry interest groups"
  bg_cp_monthly_democracy_no_vote: "Democratic thought without elections"
  bg_cp_monthly_egalitarianism: "Egalitarianism without a republic"
- bg_cp_monthly_nationalism: "Nationalism under subjecthood"
+ bg_cp_monthly_nationalism: "Nationalism under a subjecthood law"
  bg_cp_monthly_socialism: "Socialism without a council republic"
  bg_cp_monthly_agitation: "Political agitation"
  bg_cp_monthly_war_support: "War support below 50"

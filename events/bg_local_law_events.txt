@@ -38,6 +38,7 @@ bg_local_law.1 = { # 高地位、低忠诚的地方官自行改法
 	icon = "gfx/interface/icons/event_icons/event_portrait.dds"
 
 	trigger = {
+		bg_state_mod_systems_active_trigger = yes
 		has_variable = bg_governor_primary
 		has_variable = bg_governor
 		# 只有分权国家才有地方法律（单一制与权力下放不适用）。
@@ -53,6 +54,7 @@ bg_local_law.1 = { # 高地位、低忠诚的地方官自行改法
 			loyalty < 50
 		}
 	}
+	cancellation_trigger = { bg_state_mod_systems_active_trigger = no }
 
 	immediate = {
 		save_scope_as = bg_law_state
@@ -105,6 +107,7 @@ bg_local_law.2 = { # 高支持度运动在地方推动法律
 	icon = "gfx/interface/icons/event_icons/event_portrait.dds"
 
 	trigger = {
+		bg_state_mod_systems_active_trigger = yes
 		has_variable = bg_governor_primary
 		NOT = { is_capital = yes }
 		owner = {
@@ -116,6 +119,7 @@ bg_local_law.2 = { # 高支持度运动在地方推动法律
 			any_political_movement = { political_movement_support > 0.2 }
 		}
 	}
+	cancellation_trigger = { bg_state_mod_systems_active_trigger = no }
 
 	immediate = {
 		save_scope_as = bg_law_state

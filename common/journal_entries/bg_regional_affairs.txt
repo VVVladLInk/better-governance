@@ -14,14 +14,27 @@ je_bg_regional_self_rule = {
 
 	# 潜在列表始终可见（与地区行政组的日志一致），便于玩家知道有此机制；实际激活仍由下方 possible 触发。
 	is_shown_when_inactive = {
+		bg_mod_systems_active_trigger = yes
 		is_player = yes
 	}
 
 	possible = {
-		bg_regional_movement_candidate_trigger = yes
+		bg_mod_systems_active_trigger = yes
+		OR = {
+			# 已开启的地区事务按原结局继续，不因运动支持度短期消失而中断。
+			has_journal_entry = je_bg_regional_self_rule
+			bg_regional_movement_candidate_trigger = yes
+		}
 	}
 
+	can_deactivate = yes
+
 	immediate = {
+		# 新地区事务或无政府停用后重开，都回到两条进度条的初始值。
+		scope:journal_entry ?= {
+			set_bar_progress = { value = 10 name = bg_regional_autonomy_bar }
+			set_bar_progress = { value = 20 name = bg_regional_unrest_bar }
+		}
 		bg_regional_pick_culture_effect = yes
 		bg_regional_refresh_effect = yes
 	}

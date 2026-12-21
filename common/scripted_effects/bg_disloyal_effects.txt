@@ -4,6 +4,13 @@
 # 无需锁定（锁定会把忠诚回升者的头像钉住不再更新）。
 
 bg_disloyal_refresh_effect = {
+	if = {
+		limit = { bg_mod_systems_active_trigger = yes }
+		bg_disloyal_refresh_impl_effect = yes
+	}
+}
+
+bg_disloyal_refresh_impl_effect = {
 	# 头像目标：先清除上一轮结果，再按当前不忠者重选。
 	remove_variable = bg_disloyal_top1
 	remove_variable = bg_disloyal_top2

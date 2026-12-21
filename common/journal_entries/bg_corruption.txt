@@ -8,9 +8,18 @@ je_bg_corruption = {
 	activation_description = { always = yes }
 
 	# 潜在列表只对玩家展示；实际激活由国家初始化/年度兜底添加。
-	is_shown_when_inactive = { is_player = yes }
+	is_shown_when_inactive = {
+		bg_mod_systems_active_trigger = yes
+		is_player = yes
+	}
 
-	possible = { has_variable = bg_corruption_value }
+	possible = {
+		bg_mod_systems_active_trigger = yes
+		has_variable = bg_corruption_value
+	}
+
+	# 无政府清理掉腐败值后允许日志退回未激活状态。
+	can_deactivate = yes
 
 	# 进度条：脚本进度条，显示 0-100 的真实腐败值（由 set_bar_progress 同步）。
 	scripted_progress_bar = bg_corruption_bar

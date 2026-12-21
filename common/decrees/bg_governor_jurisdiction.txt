@@ -2,7 +2,7 @@
 	texture = "gfx/interface/icons/decree/decree_road_maintenance.dds"
 	modifier = { }
 	cost = 0
-	country_trigger = { always = yes }
-	state_trigger = { always = yes }
+	country_trigger = { bg_mod_systems_active_trigger = yes }
+	state_trigger = { bg_state_mod_systems_active_trigger = yes }
 	ai_weight = { value = 0 }
 }

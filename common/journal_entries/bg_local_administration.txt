@@ -7,8 +7,15 @@ je_bg_local_administration = {
 	group = je_group_bg_local_administration
 	context = country
 
-	is_shown_when_inactive = { is_player = yes }
-	possible = { is_player = yes }
+	is_shown_when_inactive = {
+		bg_mod_systems_active_trigger = yes
+		is_player = yes
+	}
+	possible = {
+		bg_mod_systems_active_trigger = yes
+		is_player = yes
+	}
+	can_deactivate = yes
 
 	activation_description = { always = yes }
 

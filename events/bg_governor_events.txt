@@ -17,9 +17,11 @@ bg_governor.1 = { # 任命制地方官继任
 
 	trigger = {
 		owner = { is_player = yes }
+		bg_state_mod_systems_active_trigger = yes
 		has_variable = bg_governor_pending
 		has_variable = bg_governor_primary
 	}
+	cancellation_trigger = { bg_state_mod_systems_active_trigger = no }
 
 	immediate = {
 		save_scope_as = bg_succession_state

@@ -37,6 +37,13 @@ bg_regional_pick_culture_effect = {
 # 每月刷新进度条所需数值（脚本进度条的 add 只读数值变量，避免作用域问题）。
 bg_regional_refresh_effect = {
 	if = {
+		limit = { bg_mod_systems_active_trigger = yes }
+		bg_regional_refresh_impl_effect = yes
+	}
+}
+
+bg_regional_refresh_impl_effect = {
+	if = {
 		limit = { exists = var:bg_regional_culture }
 		var:bg_regional_culture = { save_scope_as = bg_regional_cul }
 

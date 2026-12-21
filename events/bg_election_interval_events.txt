@@ -14,6 +14,10 @@ bg_election_interval.1 = { # 从非选举制度转向选举制度时确立选举
 	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
 	icon = "gfx/interface/icons/event_icons/event_election.dds"
 
+	# 无政府切换后，已排队的选举制度转型事件不再执行。
+	trigger = { bg_mod_systems_active_trigger = yes }
+	cancellation_trigger = { bg_mod_systems_active_trigger = no }
+
 	immediate = {
 		# 清掉上一次残留的"存在模板国"标记，再重新挑选。
 		# 只有存在"关系达到善意（引擎 cordial）且为列强"的选举国时才置位；否则选项一不出现。

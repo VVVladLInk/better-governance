@@ -2,6 +2,13 @@
 # 都放在这里（Root = country），结果写入国家变量，进度条只读变量，
 # 避免在 progress bar 里依赖未经证实的作用域解析。
 bg_constitutional_pressure_update_effect = {
+	if = {
+		limit = { bg_mod_systems_active_trigger = yes }
+		bg_constitutional_pressure_update_impl_effect = yes
+	}
+}
+
+bg_constitutional_pressure_update_impl_effect = {
 	save_scope_as = bg_cp_country
 
 	# 计数类：政治运动 / 暴动运动 / 不满 IG / 愤怒 IG
@@ -70,11 +77,11 @@ bg_constitutional_pressure_update_effect = {
 		set_variable = { name = bg_cp_flag_egalitarianism value = 1 }
 	}
 
-	# 10) 有民族主义却仍为臣属
+	# 10) 有民族主义却仍实行臣民身份法律
 	if = {
 		limit = {
 			has_technology_researched = nationalism
-			is_subject = yes
+			has_law = law_type:law_subjecthood
 		}
 		set_variable = { name = bg_cp_flag_nationalism value = 1 }
 	}
@@ -115,17 +122,27 @@ bg_constitutional_pressure_update_effect = {
 # CAUSE = 危机成因标记（flag:bg_pc_cause_pressure / _coup / _revolution），用于初始化主导势力。
 # 置标记后「社会压力」日志立刻失效（possible 带 NOT bg_cp_crisis_fired），进度条数值随之丢失，
 # 所以压力值由压力日志每月预先存入 bg_cp_pressure_value，供「政治危机」日志初始化改革热情。
-# 内战诞生的新国家（bg_civil_war_country）永不触发。
+# 内战期间（仍带 bg_civil_war_country）不触发；内战结束后标记解除即恢复正常。
 bg_trigger_constitutional_crisis_effect = {
 	if = {
 		limit = {
+			bg_mod_systems_active_trigger = yes
 			NOT = { has_variable = bg_cp_crisis_fired }
 			NOT = { has_variable = bg_civil_war_country }
 		}
 		set_variable = { name = bg_pc_cause value = $CAUSE$ }
-		# 压力值由「社会压力」日志每月写入 bg_cp_pressure_value；
-		# 从未有过该日志（无民主科技 / 内战新国家）时按 0 处理。
+		# 危机可能在任何时刻由政变/革命/违宪立法引爆，而日志只在月初写入快照。
+		# 若「社会压力」日志仍在，直接读取进度条当前值，避免改革热情与 50 阈值
+		# 使用上月快照（最多 1 个月偏差）。
 		if = {
+			limit = { has_journal_entry = je_bg_constitutional_pressure }
+			set_variable = {
+				name = bg_cp_pressure_value
+				value = "je:je_bg_constitutional_pressure.scripted_bar_progress(bg_constitutional_pressure_bar)"
+			}
+		}
+		else_if = {
+			# 从未有过该日志（无民主科技 / 内战新国家）时按 0 处理。
 			limit = { NOT = { has_variable = bg_cp_pressure_value } }
 			set_variable = { name = bg_cp_pressure_value value = 0 }
 		}
@@ -144,7 +161,7 @@ bg_trigger_constitutional_crisis_effect = {
 #   flag:bg_faction_head_of_state         国家元首
 #   flag:bg_faction_foreign_powers        外部势力
 # 初始化规则：
-#   社会压力 → 宪政国家为议会；非宪政国家中独裁 = 国家元首、寡头 = 寡头。
+#   社会压力 → 按现行权力分配法律映射国家元首 / 寡头 / 官僚 / 群众 / 议会。
 #   原版政变 → 军队。
 #   原版革命 → 合法性 > 70 套用社会压力规则，否则为政治结社。
 bg_pc_initialize_dominant_faction_effect = {
@@ -167,22 +184,47 @@ bg_pc_initialize_dominant_faction_effect = {
 	}
 }
 
-# 社会压力逻辑：宪政国家 → 议会；非宪政国家按权力分配：独裁 → 国家元首，寡头 → 寡头。
+# 社会压力逻辑：按现行权力分配法律确定主导势力，与是否立宪无关。
+# 独裁及其变体（幕府 / 新绝对主义）→ 国家元首；
+# 寡头及其变体（有机条例 / 长老会议）→ 寡头；
+# 技术官僚制 → 官僚；无政府 → 群众；
+# 其余法律只有在确有投票权时才对应议会，避免初始化出已禁用的议会。
 bg_pc_initialize_pressure_dominant_effect = {
 	if = {
-		limit = { has_variable = bg_constitution }
-		set_variable = { name = bg_pc_dominant_faction value = flag:bg_faction_parliament }
-	}
-	else_if = {
-		limit = { has_law = law_type:law_autocracy }
+		limit = {
+			OR = {
+				has_law = law_type:law_autocracy
+				has_law = law_type:law_bakufu
+				has_law = law_type:law_neo_absolutism
+			}
+		}
 		set_variable = { name = bg_pc_dominant_faction value = flag:bg_faction_head_of_state }
 	}
 	else_if = {
-		limit = { has_law = law_type:law_oligarchy }
+		limit = {
+			OR = {
+				has_law = law_type:law_oligarchy
+				has_law = law_type:law_organic_regulation
+				has_law = law_type:law_elder_council
+			}
+		}
 		set_variable = { name = bg_pc_dominant_faction value = flag:bg_faction_oligarchs }
 	}
-	else = {
+	else_if = {
+		limit = { has_law = law_type:law_technocracy }
+		set_variable = { name = bg_pc_dominant_faction value = flag:bg_faction_bureaucracy }
+	}
+	else_if = {
+		limit = { has_law = law_type:law_anarchy }
+		set_variable = { name = bg_pc_dominant_faction value = flag:bg_faction_masses }
+	}
+	else_if = {
+		limit = { NOT = { bg_pc_faction_parliament_disabled_trigger = yes } }
 		set_variable = { name = bg_pc_dominant_faction value = flag:bg_faction_parliament }
+	}
+	else = {
+		# 未覆盖的无投票权法律以官僚体系作为政府执行机构兜底，不落回已禁用的议会。
+		set_variable = { name = bg_pc_dominant_faction value = flag:bg_faction_bureaucracy }
 	}
 }
 
@@ -405,11 +447,20 @@ bg_pc_pick_hostile_great_power_effect = {
 	}
 }
 
-# 内战（革命 / 分离）诞生的新国家：清空宪法状态，并永久标记为内战产物。
-# 后果：该国家不会激活「社会压力」「政治危机」日志（两者 possible 均排除此标记）。
+# 内战（革命 / 分离）诞生的新国家：清空宪法状态，并标记为内战国家。
+# 内战期间不激活「社会压力」「政治危机」日志（两者 possible 均排除此标记）；
+# 内战结束（on_revolution_end / on_secession_end / on_civil_war_won）由
+# bg_handle_civil_war_end_effect 触发制宪事件并解除标记，此后可正常激活日志与触发危机。
 bg_mark_civil_war_born_effect = {
 	remove_variable = bg_constitution
 	remove_variable = bg_const_group_state_centralization
+	remove_variable = bg_const_group_church_and_state
+	remove_variable = bg_const_group_distribution_of_power
+	remove_variable = bg_const_group_free_speech
+	remove_variable = bg_const_group_land_reform
+	remove_variable = bg_const_group_citizenship
+	remove_variable = bg_const_group_slavery
+	remove_variable = bg_const_group_education
 	remove_variable = bg_const_law_chiefdom
 	remove_variable = bg_const_law_monarchy
 	remove_variable = bg_const_law_colonial_administration
@@ -422,7 +473,41 @@ bg_mark_civil_war_born_effect = {
 	remove_variable = bg_cp_crisis_fired
 	remove_variable = bg_cp_pressure_value
 	remove_variable = bg_reform_zeal
+	remove_variable = bg_post_civil_war_constitution_fired
+	if = {
+		limit = { has_modifier = bg_constitutional_legitimacy_floor }
+		remove_modifier = bg_constitutional_legitimacy_floor
+	}
 	set_variable = { name = bg_civil_war_country value = 1 }
+}
+
+# 解除内战国家标记：内战结束后恢复社会压力 / 政治危机的激活资格。
+# Root = 该内战国家。
+bg_clear_civil_war_country_effect = {
+	if = {
+		limit = { has_variable = bg_civil_war_country }
+		remove_variable = bg_civil_war_country
+	}
+}
+
+# 内战结束处理：仅对仍带内战标记的国家触发制宪事件，随后解除标记。
+# Root = 可能的内战国家（由 on_revolution_end / on_secession_end / on_civil_war_won 调用）。
+bg_handle_civil_war_end_effect = {
+	if = {
+		limit = { has_variable = bg_civil_war_country }
+		# 制宪事件只在国家机制运行时触发；无政府期间结束内战也必须解除标记，
+		# 否则离开无政府后社会压力/危机日志会被永久挡住。
+		if = {
+			limit = {
+				bg_mod_systems_active_trigger = yes
+				NOT = { has_variable = bg_post_civil_war_constitution_fired }
+				NOT = { has_variable = bg_constitution }
+			}
+			set_variable = { name = bg_post_civil_war_constitution_fired value = 1 }
+			trigger_event = { id = bg_constitutional.1 days = 0 popup = yes }
+		}
+		bg_clear_civil_war_country_effect = yes
+	}
 }
 
 # 覆盖本体 ip4_coup_victory_effect：政变成功 → 立刻引发宪政危机。
@@ -473,6 +558,15 @@ bg_establish_constitution_effect = {
 
 	# 承认本国现行权力原则法律：立宪国只允许宪法承认的政体进入立法，
 	# 否则现行法律也会被门控挡住。后来立宪的国家据此自动获得承认。
+	bg_recognize_current_governance_law_effect = yes
+
+	# 宪法保障：每纳入 1 部法律，最低合法性 +5。
+	bg_apply_constitution_legitimacy_floor_effect = yes
+}
+
+# 承认本国现行治理原则法律（写入对应的 bg_const_law_* 变量）。
+# 供完整立宪与内战后的制宪事件复用；每次立宪只承认当前实际执政的那一部。
+bg_recognize_current_governance_law_effect = {
 	if = {
 		limit = { has_law = law_type:law_chiefdom }
 		set_variable = { name = bg_const_law_chiefdom value = 1 }
@@ -509,9 +603,18 @@ bg_establish_constitution_effect = {
 		limit = { has_law = law_type:law_social_monarchy }
 		set_variable = { name = bg_const_law_social_monarchy value = 1 }
 	}
+}
 
-	# 宪法保障：每纳入 1 部法律，最低合法性 +5。
-	bg_apply_constitution_legitimacy_floor_effect = yes
+# 内战结束后的制宪：只把现行治理原则写入宪法，其余法律组暂不纳入。
+# 由 bg_constitutional.1 的 immediate 调用（该国内战出生时宪法已被清空）。
+bg_establish_post_civil_war_constitution_effect = {
+	if = {
+		limit = { NOT = { has_variable = bg_constitution } }
+		set_variable = { name = bg_constitution value = 1 }
+		bg_recognize_current_governance_law_effect = yes
+		# 宪法保障：仅治理原则 1 部，最低合法性 +5。
+		bg_apply_constitution_legitimacy_floor_effect = yes
+	}
 }
 
 # 宪法保障：按 bg_constitution_law_count（纳入法律数）× 5 提高最低合法性。

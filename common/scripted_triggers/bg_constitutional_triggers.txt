@@ -31,17 +31,22 @@ law_is_valid_for_ig_petition = {
 			OR = {
 				# 权力原则（国体）组：宪法只承认现行那一部，其余不可请愿。
 				is_same_law_group_as = law_type:law_monarchy
-				# 州权/地方行政组：宪法锁定生效时不可请愿。
+				# 州权/地方行政组：宪法记录了该组且锁定生效时不可请愿
+				# （战后制宪国只记录了治理原则，不排除该组请愿，与 can_enact 一致）。
 				AND = {
 					is_same_law_group_as = law_type:law_state_unitary
-					root = { bg_constitutional_lock_active = yes }
+					root = {
+						has_variable = bg_const_group_state_centralization
+						bg_constitutional_lock_active = yes
+					}
 				}
 			}
 		}
 	}
 }
 
-# 政治危机参与势力是否被现行法律禁用（后续玩法判定用；初始化主导势力时不检测）。
+# 政治危机参与势力是否被现行法律禁用（后续玩法判定用）。
+# 议会禁用条件同时用于主导势力初始化的兜底分流，避免生成已禁用的议会。
 # 国家民兵禁用军队。
 bg_pc_faction_army_disabled_trigger = {
 	has_law = law_type:law_national_militia
@@ -69,75 +74,202 @@ bg_constitution_records_state_centralization = {
 	has_variable = bg_const_group_state_centralization
 }
 
+# 本次通过的法律是否属于本国宪法记录的任一受保护法律组（law 作用域，root = 国家）。
+# 与 8 个受保护组及其法律 can_enact 中的 bg_const_group_* 标记一一对应；
+# 治理原则组在压力日志期间被 bg_const_law_* 门控锁定，不会通过，故不列入。
+# 仅当该组已被写入本国宪法（如战后制宪国只记录了治理原则）时才判定为违宪立法。
+bg_law_is_constitutionally_protected_trigger = {
+	OR = {
+		AND = {
+			root = { has_variable = bg_const_group_state_centralization }
+			is_same_law_group_as = law_type:law_state_unitary
+		}
+		AND = {
+			root = { has_variable = bg_const_group_church_and_state }
+			is_same_law_group_as = law_type:law_state_religion
+		}
+		AND = {
+			root = { has_variable = bg_const_group_distribution_of_power }
+			is_same_law_group_as = law_type:law_autocracy
+		}
+		AND = {
+			root = { has_variable = bg_const_group_free_speech }
+			is_same_law_group_as = law_type:law_outlawed_dissent
+		}
+		AND = {
+			root = { has_variable = bg_const_group_land_reform }
+			is_same_law_group_as = law_type:law_serfdom
+		}
+		AND = {
+			root = { has_variable = bg_const_group_citizenship }
+			is_same_law_group_as = law_type:law_subjecthood
+		}
+		AND = {
+			root = { has_variable = bg_const_group_slavery }
+			is_same_law_group_as = law_type:law_slavery_banned
+		}
+		AND = {
+			root = { has_variable = bg_const_group_education }
+			is_same_law_group_as = law_type:law_no_schools
+		}
+	}
+}
+
 # 政治运动是否希望改变某个受宪法保护的法律组（作用域 = 政治运动）。
 # 判定方式：运动反对该组现行法律（law_stance < neutral），与本体自身
 # “现行法律带来激进化”的逻辑一致。
+# 每个组先校验本国宪法确实记录了该组（bg_const_group_*），并按该组实际的
+# 锁定规则校验保护是否生效：
+#   治理原则：宪法存在且未进入政治危机（压力 > 50 不解锁，can_enact 只认危机）；
+#   其余 8 组：bg_constitutional_lock_active（压力 <= 50 且未进入政治危机）。
 bg_movement_wants_protected_law_change_trigger = {
 	OR = {
-		# 州权/地方行政
-		AND = { owner = { has_law = law_type:law_state_unitary } law_stance = { law = law_type:law_state_unitary value < neutral } }
-		AND = { owner = { has_law = law_type:law_state_devolution } law_stance = { law = law_type:law_state_devolution value < neutral } }
-		AND = { owner = { has_law = law_type:law_state_federal } law_stance = { law = law_type:law_state_federal value < neutral } }
-		AND = { owner = { has_law = law_type:law_state_confederation } law_stance = { law = law_type:law_state_confederation value < neutral } }
-		AND = { owner = { has_law = law_type:law_state_loose } law_stance = { law = law_type:law_state_loose value < neutral } }
-		# 宗教与教会
-		AND = { owner = { has_law = law_type:law_state_religion } law_stance = { law = law_type:law_state_religion value < neutral } }
-		AND = { owner = { has_law = law_type:law_caesaropapism } law_stance = { law = law_type:law_caesaropapism value < neutral } }
-		AND = { owner = { has_law = law_type:law_millet_system } law_stance = { law = law_type:law_millet_system value < neutral } }
-		AND = { owner = { has_law = law_type:law_people_of_the_book } law_stance = { law = law_type:law_people_of_the_book value < neutral } }
-		AND = { owner = { has_law = law_type:law_freedom_of_conscience } law_stance = { law = law_type:law_freedom_of_conscience value < neutral } }
-		AND = { owner = { has_law = law_type:law_total_separation } law_stance = { law = law_type:law_total_separation value < neutral } }
-		AND = { owner = { has_law = law_type:law_state_atheism } law_stance = { law = law_type:law_state_atheism value < neutral } }
-		# 权力分配
-		AND = { owner = { has_law = law_type:law_autocracy } law_stance = { law = law_type:law_autocracy value < neutral } }
-		AND = { owner = { has_law = law_type:law_bakufu } law_stance = { law = law_type:law_bakufu value < neutral } }
-		AND = { owner = { has_law = law_type:law_neo_absolutism } law_stance = { law = law_type:law_neo_absolutism value < neutral } }
-		AND = { owner = { has_law = law_type:law_technocracy } law_stance = { law = law_type:law_technocracy value < neutral } }
-		AND = { owner = { has_law = law_type:law_oligarchy } law_stance = { law = law_type:law_oligarchy value < neutral } }
-		AND = { owner = { has_law = law_type:law_organic_regulation } law_stance = { law = law_type:law_organic_regulation value < neutral } }
-		AND = { owner = { has_law = law_type:law_elder_council } law_stance = { law = law_type:law_elder_council value < neutral } }
-		AND = { owner = { has_law = law_type:law_landed_voting } law_stance = { law = law_type:law_landed_voting value < neutral } }
-		AND = { owner = { has_law = law_type:law_wealth_voting } law_stance = { law = law_type:law_wealth_voting value < neutral } }
-		AND = { owner = { has_law = law_type:law_census_voting } law_stance = { law = law_type:law_census_voting value < neutral } }
-		AND = { owner = { has_law = law_type:law_universal_suffrage } law_stance = { law = law_type:law_universal_suffrage value < neutral } }
-		AND = { owner = { has_law = law_type:law_anarchy } law_stance = { law = law_type:law_anarchy value < neutral } }
-		AND = { owner = { has_law = law_type:law_single_party_state } law_stance = { law = law_type:law_single_party_state value < neutral } }
-		AND = { owner = { has_law = law_type:law_labour_suffrage } law_stance = { law = law_type:law_labour_suffrage value < neutral } }
-		# 言论自由
-		AND = { owner = { has_law = law_type:law_outlawed_dissent } law_stance = { law = law_type:law_outlawed_dissent value < neutral } }
-		AND = { owner = { has_law = law_type:law_censorship } law_stance = { law = law_type:law_censorship value < neutral } }
-		AND = { owner = { has_law = law_type:law_right_of_assembly } law_stance = { law = law_type:law_right_of_assembly value < neutral } }
-		AND = { owner = { has_law = law_type:law_protected_speech } law_stance = { law = law_type:law_protected_speech value < neutral } }
-		# 土地制度
-		AND = { owner = { has_law = law_type:law_serfdom } law_stance = { law = law_type:law_serfdom value < neutral } }
-		AND = { owner = { has_law = law_type:law_manorialism } law_stance = { law = law_type:law_manorialism value < neutral } }
-		AND = { owner = { has_law = law_type:law_tenant_farmers } law_stance = { law = law_type:law_tenant_farmers value < neutral } }
-		AND = { owner = { has_law = law_type:law_latifundias } law_stance = { law = law_type:law_latifundias value < neutral } }
-		AND = { owner = { has_law = law_type:law_expanded_latifundias } law_stance = { law = law_type:law_expanded_latifundias value < neutral } }
-		AND = { owner = { has_law = law_type:law_commercialized_agriculture } law_stance = { law = law_type:law_commercialized_agriculture value < neutral } }
-		AND = { owner = { has_law = law_type:law_peasant_proprietorship } law_stance = { law = law_type:law_peasant_proprietorship value < neutral } }
-		AND = { owner = { has_law = law_type:law_homesteading } law_stance = { law = law_type:law_homesteading value < neutral } }
-		AND = { owner = { has_law = law_type:law_collectivized_agriculture } law_stance = { law = law_type:law_collectivized_agriculture value < neutral } }
-		# 公民身份
-		AND = { owner = { has_law = law_type:law_subjecthood } law_stance = { law = law_type:law_subjecthood value < neutral } }
-		AND = { owner = { has_law = law_type:law_official_nationality } law_stance = { law = law_type:law_official_nationality value < neutral } }
-		AND = { owner = { has_law = law_type:law_ethnostate } law_stance = { law = law_type:law_ethnostate value < neutral } }
-		AND = { owner = { has_law = law_type:law_national_supremacy } law_stance = { law = law_type:law_national_supremacy value < neutral } }
-		AND = { owner = { has_law = law_type:law_racial_segregation } law_stance = { law = law_type:law_racial_segregation value < neutral } }
-		AND = { owner = { has_law = law_type:law_cultural_exclusion } law_stance = { law = law_type:law_cultural_exclusion value < neutral } }
-		AND = { owner = { has_law = law_type:law_multicultural } law_stance = { law = law_type:law_multicultural value < neutral } }
-		# 奴隶制
-		AND = { owner = { has_law = law_type:law_slavery_banned } law_stance = { law = law_type:law_slavery_banned value < neutral } }
-		AND = { owner = { has_law = law_type:law_colonial_slavery } law_stance = { law = law_type:law_colonial_slavery value < neutral } }
-		AND = { owner = { has_law = law_type:law_debt_slavery } law_stance = { law = law_type:law_debt_slavery value < neutral } }
-		AND = { owner = { has_law = law_type:law_slave_trade } law_stance = { law = law_type:law_slave_trade value < neutral } }
-		AND = { owner = { has_law = law_type:law_legacy_slavery } law_stance = { law = law_type:law_legacy_slavery value < neutral } }
-		# 教育
-		AND = { owner = { has_law = law_type:law_no_schools } law_stance = { law = law_type:law_no_schools value < neutral } }
-		AND = { owner = { has_law = law_type:law_religious_schools } law_stance = { law = law_type:law_religious_schools value < neutral } }
-		AND = { owner = { has_law = law_type:law_private_schools } law_stance = { law = law_type:law_private_schools value < neutral } }
-		AND = { owner = { has_law = law_type:law_terakoya } law_stance = { law = law_type:law_terakoya value < neutral } }
-		AND = { owner = { has_law = law_type:law_public_schools } law_stance = { law = law_type:law_public_schools value < neutral } }
+		# 治理原则（9 部）
+		AND = {
+			owner = {
+				has_variable = bg_constitution
+				NOT = { has_variable = bg_cp_crisis_fired }
+			}
+			OR = {
+				AND = { owner = { has_law = law_type:law_chiefdom } law_stance = { law = law_type:law_chiefdom value < neutral } }
+				AND = { owner = { has_law = law_type:law_monarchy } law_stance = { law = law_type:law_monarchy value < neutral } }
+				AND = { owner = { has_law = law_type:law_colonial_administration } law_stance = { law = law_type:law_colonial_administration value < neutral } }
+				AND = { owner = { has_law = law_type:law_presidential_republic } law_stance = { law = law_type:law_presidential_republic value < neutral } }
+				AND = { owner = { has_law = law_type:law_parliamentary_republic } law_stance = { law = law_type:law_parliamentary_republic value < neutral } }
+				AND = { owner = { has_law = law_type:law_theocracy } law_stance = { law = law_type:law_theocracy value < neutral } }
+				AND = { owner = { has_law = law_type:law_council_republic } law_stance = { law = law_type:law_council_republic value < neutral } }
+				AND = { owner = { has_law = law_type:law_corporate_state } law_stance = { law = law_type:law_corporate_state value < neutral } }
+				AND = { owner = { has_law = law_type:law_social_monarchy } law_stance = { law = law_type:law_social_monarchy value < neutral } }
+			}
+		}
+		# 州权/地方行政（5 部）
+		AND = {
+			owner = {
+				has_variable = bg_const_group_state_centralization
+				bg_constitutional_lock_active = yes
+			}
+			OR = {
+				AND = { owner = { has_law = law_type:law_state_unitary } law_stance = { law = law_type:law_state_unitary value < neutral } }
+				AND = { owner = { has_law = law_type:law_state_devolution } law_stance = { law = law_type:law_state_devolution value < neutral } }
+				AND = { owner = { has_law = law_type:law_state_federal } law_stance = { law = law_type:law_state_federal value < neutral } }
+				AND = { owner = { has_law = law_type:law_state_confederation } law_stance = { law = law_type:law_state_confederation value < neutral } }
+				AND = { owner = { has_law = law_type:law_state_loose } law_stance = { law = law_type:law_state_loose value < neutral } }
+			}
+		}
+		# 宗教与教会（7 部）
+		AND = {
+			owner = {
+				has_variable = bg_const_group_church_and_state
+				bg_constitutional_lock_active = yes
+			}
+			OR = {
+				AND = { owner = { has_law = law_type:law_state_religion } law_stance = { law = law_type:law_state_religion value < neutral } }
+				AND = { owner = { has_law = law_type:law_caesaropapism } law_stance = { law = law_type:law_caesaropapism value < neutral } }
+				AND = { owner = { has_law = law_type:law_millet_system } law_stance = { law = law_type:law_millet_system value < neutral } }
+				AND = { owner = { has_law = law_type:law_people_of_the_book } law_stance = { law = law_type:law_people_of_the_book value < neutral } }
+				AND = { owner = { has_law = law_type:law_freedom_of_conscience } law_stance = { law = law_type:law_freedom_of_conscience value < neutral } }
+				AND = { owner = { has_law = law_type:law_total_separation } law_stance = { law = law_type:law_total_separation value < neutral } }
+				AND = { owner = { has_law = law_type:law_state_atheism } law_stance = { law = law_type:law_state_atheism value < neutral } }
+			}
+		}
+		# 权力分配（14 部）
+		AND = {
+			owner = {
+				has_variable = bg_const_group_distribution_of_power
+				bg_constitutional_lock_active = yes
+			}
+			OR = {
+				AND = { owner = { has_law = law_type:law_autocracy } law_stance = { law = law_type:law_autocracy value < neutral } }
+				AND = { owner = { has_law = law_type:law_bakufu } law_stance = { law = law_type:law_bakufu value < neutral } }
+				AND = { owner = { has_law = law_type:law_neo_absolutism } law_stance = { law = law_type:law_neo_absolutism value < neutral } }
+				AND = { owner = { has_law = law_type:law_technocracy } law_stance = { law = law_type:law_technocracy value < neutral } }
+				AND = { owner = { has_law = law_type:law_oligarchy } law_stance = { law = law_type:law_oligarchy value < neutral } }
+				AND = { owner = { has_law = law_type:law_organic_regulation } law_stance = { law = law_type:law_organic_regulation value < neutral } }
+				AND = { owner = { has_law = law_type:law_elder_council } law_stance = { law = law_type:law_elder_council value < neutral } }
+				AND = { owner = { has_law = law_type:law_landed_voting } law_stance = { law = law_type:law_landed_voting value < neutral } }
+				AND = { owner = { has_law = law_type:law_wealth_voting } law_stance = { law = law_type:law_wealth_voting value < neutral } }
+				AND = { owner = { has_law = law_type:law_census_voting } law_stance = { law = law_type:law_census_voting value < neutral } }
+				AND = { owner = { has_law = law_type:law_universal_suffrage } law_stance = { law = law_type:law_universal_suffrage value < neutral } }
+				AND = { owner = { has_law = law_type:law_anarchy } law_stance = { law = law_type:law_anarchy value < neutral } }
+				AND = { owner = { has_law = law_type:law_single_party_state } law_stance = { law = law_type:law_single_party_state value < neutral } }
+				AND = { owner = { has_law = law_type:law_labour_suffrage } law_stance = { law = law_type:law_labour_suffrage value < neutral } }
+			}
+		}
+		# 言论自由（4 部）
+		AND = {
+			owner = {
+				has_variable = bg_const_group_free_speech
+				bg_constitutional_lock_active = yes
+			}
+			OR = {
+				AND = { owner = { has_law = law_type:law_outlawed_dissent } law_stance = { law = law_type:law_outlawed_dissent value < neutral } }
+				AND = { owner = { has_law = law_type:law_censorship } law_stance = { law = law_type:law_censorship value < neutral } }
+				AND = { owner = { has_law = law_type:law_right_of_assembly } law_stance = { law = law_type:law_right_of_assembly value < neutral } }
+				AND = { owner = { has_law = law_type:law_protected_speech } law_stance = { law = law_type:law_protected_speech value < neutral } }
+			}
+		}
+		# 土地制度（9 部）
+		AND = {
+			owner = {
+				has_variable = bg_const_group_land_reform
+				bg_constitutional_lock_active = yes
+			}
+			OR = {
+				AND = { owner = { has_law = law_type:law_serfdom } law_stance = { law = law_type:law_serfdom value < neutral } }
+				AND = { owner = { has_law = law_type:law_manorialism } law_stance = { law = law_type:law_manorialism value < neutral } }
+				AND = { owner = { has_law = law_type:law_tenant_farmers } law_stance = { law = law_type:law_tenant_farmers value < neutral } }
+				AND = { owner = { has_law = law_type:law_latifundias } law_stance = { law = law_type:law_latifundias value < neutral } }
+				AND = { owner = { has_law = law_type:law_expanded_latifundias } law_stance = { law = law_type:law_expanded_latifundias value < neutral } }
+				AND = { owner = { has_law = law_type:law_commercialized_agriculture } law_stance = { law = law_type:law_commercialized_agriculture value < neutral } }
+				AND = { owner = { has_law = law_type:law_peasant_proprietorship } law_stance = { law = law_type:law_peasant_proprietorship value < neutral } }
+				AND = { owner = { has_law = law_type:law_homesteading } law_stance = { law = law_type:law_homesteading value < neutral } }
+				AND = { owner = { has_law = law_type:law_collectivized_agriculture } law_stance = { law = law_type:law_collectivized_agriculture value < neutral } }
+			}
+		}
+		# 公民身份（7 部）
+		AND = {
+			owner = {
+				has_variable = bg_const_group_citizenship
+				bg_constitutional_lock_active = yes
+			}
+			OR = {
+				AND = { owner = { has_law = law_type:law_subjecthood } law_stance = { law = law_type:law_subjecthood value < neutral } }
+				AND = { owner = { has_law = law_type:law_official_nationality } law_stance = { law = law_type:law_official_nationality value < neutral } }
+				AND = { owner = { has_law = law_type:law_ethnostate } law_stance = { law = law_type:law_ethnostate value < neutral } }
+				AND = { owner = { has_law = law_type:law_national_supremacy } law_stance = { law = law_type:law_national_supremacy value < neutral } }
+				AND = { owner = { has_law = law_type:law_racial_segregation } law_stance = { law = law_type:law_racial_segregation value < neutral } }
+				AND = { owner = { has_law = law_type:law_cultural_exclusion } law_stance = { law = law_type:law_cultural_exclusion value < neutral } }
+				AND = { owner = { has_law = law_type:law_multicultural } law_stance = { law = law_type:law_multicultural value < neutral } }
+			}
+		}
+		# 奴隶制（5 部）
+		AND = {
+			owner = {
+				has_variable = bg_const_group_slavery
+				bg_constitutional_lock_active = yes
+			}
+			OR = {
+				AND = { owner = { has_law = law_type:law_slavery_banned } law_stance = { law = law_type:law_slavery_banned value < neutral } }
+				AND = { owner = { has_law = law_type:law_colonial_slavery } law_stance = { law = law_type:law_colonial_slavery value < neutral } }
+				AND = { owner = { has_law = law_type:law_debt_slavery } law_stance = { law = law_type:law_debt_slavery value < neutral } }
+				AND = { owner = { has_law = law_type:law_slave_trade } law_stance = { law = law_type:law_slave_trade value < neutral } }
+				AND = { owner = { has_law = law_type:law_legacy_slavery } law_stance = { law = law_type:law_legacy_slavery value < neutral } }
+			}
+		}
+		# 教育（5 部）
+		AND = {
+			owner = {
+				has_variable = bg_const_group_education
+				bg_constitutional_lock_active = yes
+			}
+			OR = {
+				AND = { owner = { has_law = law_type:law_no_schools } law_stance = { law = law_type:law_no_schools value < neutral } }
+				AND = { owner = { has_law = law_type:law_religious_schools } law_stance = { law = law_type:law_religious_schools value < neutral } }
+				AND = { owner = { has_law = law_type:law_private_schools } law_stance = { law = law_type:law_private_schools value < neutral } }
+				AND = { owner = { has_law = law_type:law_terakoya } law_stance = { law = law_type:law_terakoya value < neutral } }
+				AND = { owner = { has_law = law_type:law_public_schools } law_stance = { law = law_type:law_public_schools value < neutral } }
+			}
+		}
 	}
 }
 

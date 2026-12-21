@@ -1,0 +1,27 @@
+﻿namespace = bg_constitutional
+
+# 革命 / 分离国家赢得内战后的制宪事件。
+# 触发：bg_handle_civil_war_end_effect（on_revolution_end / on_secession_end / on_civil_war_won）。
+# 效果：立刻建立宪法，并只把现行治理原则写入宪法。
+bg_constitutional.1 = {
+	type = country_event
+	placement = ROOT
+	title = bg_constitutional.1.t
+	desc = bg_constitutional.1.d
+	flavor = bg_constitutional.1.f
+	event_image = { video = "unspecific_politicians_arguing" }
+	icon = "gfx/interface/icons/event_icons/event_revolutionary_flag.dds"
+	duration = 30
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	trigger = { bg_mod_systems_active_trigger = yes }
+	cancellation_trigger = { bg_mod_systems_active_trigger = no }
+
+	immediate = {
+		bg_establish_post_civil_war_constitution_effect = yes
+	}
+
+	option = {
+		name = bg_constitutional.1.a
+	}
+}

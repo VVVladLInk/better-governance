@@ -14,12 +14,21 @@ je_bg_disloyal_provinces = {
 
 	# 潜在列表始终可见（与同组“地方行政”一致），便于玩家知道有此日志；实际激活仍由下方 possible 触发。
 	is_shown_when_inactive = {
+		bg_mod_systems_active_trigger = yes
 		is_player = yes
 	}
 
 	possible = {
-		bg_has_disloyal_governor_trigger = yes
+		bg_mod_systems_active_trigger = yes
+		OR = {
+			# 已激活的冲突即使长官暂时忠诚回升，也继续推进到原有结局。
+			has_journal_entry = je_bg_disloyal_provinces
+			bg_has_disloyal_governor_trigger = yes
+		}
 	}
+
+	# 无政府时总开关为假，日志退回未激活；平时不因忠诚回升中途放弃冲突。
+	can_deactivate = yes
 
 	widget = {
 		gui = "gui/journal_entry_widgets/bg_disloyal_widgets.gui"
@@ -31,6 +40,11 @@ je_bg_disloyal_provinces = {
 	scripted_progress_bar = bg_disloyal_demand_bar
 
 	immediate = {
+		# 新冲突或无政府停用后重开，都回到两条进度条的初始值。
+		scope:journal_entry ?= {
+			set_bar_progress = { value = 50 name = bg_disloyal_balance_bar }
+			set_bar_progress = { value = 20 name = bg_disloyal_demand_bar }
+		}
 		bg_disloyal_refresh_effect = yes
 	}
 

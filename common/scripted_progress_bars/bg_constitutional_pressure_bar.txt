@@ -43,7 +43,10 @@ bg_constitutional_pressure_bar = {
 		}
 
 		progress_condition = {
-			limit = { has_variable = bg_cp_movements }
+			limit = {
+				has_variable = bg_cp_movements
+				var:bg_cp_movements > 0
+			}
 			add = {
 				desc = "bg_cp_monthly_movements"
 				value = var:bg_cp_movements
@@ -53,7 +56,10 @@ bg_constitutional_pressure_bar = {
 		}
 
 		progress_condition = {
-			limit = { has_variable = bg_cp_insurrections }
+			limit = {
+				has_variable = bg_cp_insurrections
+				var:bg_cp_insurrections > 0
+			}
 			add = {
 				desc = "bg_cp_monthly_insurrection"
 				value = var:bg_cp_insurrections
@@ -63,7 +69,10 @@ bg_constitutional_pressure_bar = {
 		}
 
 		progress_condition = {
-			limit = { has_variable = bg_cp_unhappy_igs }
+			limit = {
+				has_variable = bg_cp_unhappy_igs
+				var:bg_cp_unhappy_igs > 0
+			}
 			add = {
 				desc = "bg_cp_monthly_unhappy_ig"
 				value = var:bg_cp_unhappy_igs
@@ -73,7 +82,10 @@ bg_constitutional_pressure_bar = {
 		}
 
 		progress_condition = {
-			limit = { has_variable = bg_cp_angry_igs }
+			limit = {
+				has_variable = bg_cp_angry_igs
+				var:bg_cp_angry_igs > 0
+			}
 			add = {
 				desc = "bg_cp_monthly_angry_ig"
 				value = var:bg_cp_angry_igs
@@ -83,7 +95,10 @@ bg_constitutional_pressure_bar = {
 		}
 
 		progress_condition = {
-			limit = { has_variable = bg_cp_flag_democracy_no_vote }
+			limit = {
+				has_variable = bg_cp_flag_democracy_no_vote
+				var:bg_cp_flag_democracy_no_vote = 1
+			}
 			add = {
 				desc = "bg_cp_monthly_democracy_no_vote"
 				value = var:bg_cp_flag_democracy_no_vote
@@ -93,7 +108,10 @@ bg_constitutional_pressure_bar = {
 		}
 
 		progress_condition = {
-			limit = { has_variable = bg_cp_flag_egalitarianism }
+			limit = {
+				has_variable = bg_cp_flag_egalitarianism
+				var:bg_cp_flag_egalitarianism = 1
+			}
 			add = {
 				desc = "bg_cp_monthly_egalitarianism"
 				value = var:bg_cp_flag_egalitarianism
@@ -103,7 +121,10 @@ bg_constitutional_pressure_bar = {
 		}
 
 		progress_condition = {
-			limit = { has_variable = bg_cp_flag_nationalism }
+			limit = {
+				has_variable = bg_cp_flag_nationalism
+				var:bg_cp_flag_nationalism = 1
+			}
 			add = {
 				desc = "bg_cp_monthly_nationalism"
 				value = var:bg_cp_flag_nationalism
@@ -113,7 +134,10 @@ bg_constitutional_pressure_bar = {
 		}
 
 		progress_condition = {
-			limit = { has_variable = bg_cp_flag_socialism }
+			limit = {
+				has_variable = bg_cp_flag_socialism
+				var:bg_cp_flag_socialism = 1
+			}
 			add = {
 				desc = "bg_cp_monthly_socialism"
 				value = var:bg_cp_flag_socialism
@@ -123,7 +147,10 @@ bg_constitutional_pressure_bar = {
 		}
 
 		progress_condition = {
-			limit = { has_variable = bg_cp_flag_agitation }
+			limit = {
+				has_variable = bg_cp_flag_agitation
+				var:bg_cp_flag_agitation = 1
+			}
 			add = {
 				desc = "bg_cp_monthly_agitation"
 				value = var:bg_cp_flag_agitation
@@ -133,7 +160,10 @@ bg_constitutional_pressure_bar = {
 		}
 
 		progress_condition = {
-			limit = { has_variable = bg_cp_flag_war_support }
+			limit = {
+				has_variable = bg_cp_flag_war_support
+				var:bg_cp_flag_war_support = 1
+			}
 			add = {
 				desc = "bg_cp_monthly_war_support"
 				value = var:bg_cp_flag_war_support
@@ -143,7 +173,10 @@ bg_constitutional_pressure_bar = {
 		}
 
 		progress_condition = {
-			limit = { has_variable = bg_cp_flag_war_support_critical }
+			limit = {
+				has_variable = bg_cp_flag_war_support_critical
+				var:bg_cp_flag_war_support_critical = 1
+			}
 			add = {
 				desc = "bg_cp_monthly_war_support_critical"
 				value = var:bg_cp_flag_war_support_critical
@@ -153,7 +186,10 @@ bg_constitutional_pressure_bar = {
 		}
 
 		progress_condition = {
-			limit = { has_variable = bg_cp_flag_default }
+			limit = {
+				has_variable = bg_cp_flag_default
+				var:bg_cp_flag_default = 1
+			}
 			add = {
 				desc = "bg_cp_monthly_default"
 				value = var:bg_cp_flag_default

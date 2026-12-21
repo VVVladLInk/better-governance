@@ -265,7 +265,10 @@ bg_create_governor_effect = {
 			exists = owner
 			# 松散政权 / 松散治理不设地方长官：提前返回，避免为国家每个州各做数次
 			# ordered_scope_state 排序（这类国家最终也建不出辖区，属于纯浪费）。
-			owner = { bg_has_local_officials_trigger = yes }
+			owner = {
+				bg_mod_systems_active_trigger = yes
+				bg_has_local_officials_trigger = yes
+			}
 			NOT = { has_variable = bg_governor }
 			NOT = { has_modifier = bg_unadministered }
 			has_global_variable = bg_ready
@@ -406,7 +409,10 @@ bg_create_new_governor_effect = {
 	if = {
 		limit = {
 			global_var:bg_gov_spawn_quota > 0
-			owner = { bg_has_local_officials_trigger = yes }
+			owner = {
+				bg_mod_systems_active_trigger = yes
+				bg_has_local_officials_trigger = yes
+			}
 			NOT = { has_modifier = bg_unadministered }
 		}
 		change_global_variable = { name = bg_gov_spawn_quota add = -1 }
@@ -817,7 +823,8 @@ bg_hereditary_succession_effect = {
 }
 
 bg_governor_succession_effect = {
-	# 西藏喇嘛（藏族+格鲁派首府）死亡：走"接连早逝+金瓶掣签"事件链，不进入常规随机继任。
+	# 西藏喇嘛（藏族+格鲁派首府）死亡：西藏事务豁免于无政府停用，
+	# 照常走"接连早逝+金瓶掣签"事件链，不进入常规随机继任。
 	if = {
 		limit = {
 			bg_is_tibet_lama_state_trigger = yes
@@ -825,6 +832,12 @@ bg_governor_succession_effect = {
 			owner = { this = c:CHI }
 		}
 		bg_tibet_reincarnation_effect = yes
+	}
+	else = {
+	# 无政府期间冻结继任；保留死亡角色的旧引用清理，不在此时生成新人。
+	if = {
+		limit = { NOT = { bg_state_mod_systems_active_trigger = yes } }
+		remove_variable = bg_governor_pending
 	}
 	else = {
 	if = {
@@ -863,6 +876,7 @@ bg_governor_succession_effect = {
 		else = {
 			bg_create_new_governor_effect = yes
 		}
+	}
 	}
 	}
 }
@@ -953,6 +967,13 @@ bg_assign_picked_governor_effect = {
 
 # 州易主：本州脱离旧辖区，并入新所有者的辖区或新建。
 bg_replace_governor_effect = {
+	if = {
+		limit = { bg_state_mod_systems_active_trigger = yes }
+		bg_replace_governor_impl_effect = yes
+	}
+}
+
+bg_replace_governor_impl_effect = {
 	# 批量易主（如载入时吞并）期间跳过，交由随后的历史人物预置与随机生成处理。
 	if = {
 		limit = { NOT = { has_global_variable = bg_skip_governor_replace } }
@@ -989,6 +1010,14 @@ bg_replace_governor_effect = {
 # ==== 年度校验 ====
 
 bg_validate_governor_effect = {
+	if = {
+		limit = { bg_state_mod_systems_active_trigger = yes }
+		bg_validate_governor_impl_effect = yes
+	}
+}
+
+# 实际审计实现；只有总开关开启时由上方包装器调用。
+bg_validate_governor_impl_effect = {
 	save_scope_as = bg_audit_state
 	# 国家官僚法律与地方一致时撤销地方性官僚法律（保持一致即不显示）。
 	if = {

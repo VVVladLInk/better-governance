@@ -75,6 +75,7 @@ law_crownland_diets = {
 		country_aristocrats_pol_str_add = 10
 		country_bureaucrats_pol_str_add = 5
 		state_bureaucracy_population_base_cost_factor_mult = -0.25
+		country_corruption_target_add = 10
 	}
 
 	on_enact = {
@@ -120,6 +121,7 @@ law_military_bureaucrats = {
 		country_bureaucrats_pol_str_add = 5
 		country_officers_pol_str_add = 5
 		state_bureaucracy_population_base_cost_factor_mult = -0.25
+		country_corruption_target_add = 3
 	}
 
 	on_enact = {
@@ -237,7 +239,6 @@ law_elected_bureaucrats = {
 		country_aristocrats_pol_str_add = 5
 		country_bureaucrats_pol_str_add = 10
 		country_bureaucracy_investment_cost_factor_mult = -0.15
-		country_corruption_target_add = -8
 	}
 
 	ai_enact_weight_modifier = { #Petitions
@@ -294,6 +295,7 @@ law_communal_administration = {
 		country_bureaucrats_pol_str_add = 10
 		state_bureaucracy_population_base_cost_factor_mult = -0.25
 		country_government_wages_mult = -0.15
+		country_corruption_target_add = -5
 	}
 
 	ai_enact_weight_modifier = { #Petitions

@@ -2,6 +2,13 @@
 # call_election 会覆盖引擎默认排期，本体该 effect months 仅用字面值，故用 if 链映射。
 bg_election_reschedule_effect = {
 	if = {
+		limit = { bg_mod_systems_active_trigger = yes }
+		bg_election_reschedule_impl_effect = yes
+	}
+}
+
+bg_election_reschedule_impl_effect = {
+	if = {
 		limit = { var:bg_election_interval = 2 }
 		call_election = { months = 24 }
 	}

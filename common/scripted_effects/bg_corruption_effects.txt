@@ -13,6 +13,13 @@ bg_corruption_init_effect = {
 # 再把进度条同步为显示值并刷新修正。
 bg_corruption_weekly_effect = {
 	if = {
+		limit = { bg_mod_systems_active_trigger = yes }
+		bg_corruption_weekly_impl_effect = yes
+	}
+}
+
+bg_corruption_weekly_impl_effect = {
+	if = {
 		limit = { NOT = { has_variable = bg_corruption_value } }
 		set_variable = { name = bg_corruption_value value = bg_corruption_target }
 	}

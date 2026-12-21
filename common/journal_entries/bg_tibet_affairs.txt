@@ -19,8 +19,20 @@ je_bg_tibetan_affairs = {
 		this = c:CHI
 	}
 
+	# 西藏事务豁免于无政府总开关：无政府期间日志保持激活，三条进度不重置。
 	possible = {
 		this = c:CHI
+	}
+
+	can_deactivate = yes
+
+	# 每次重新激活都从初始立场开始，不保留停用前的三条进度。
+	immediate = {
+		scope:journal_entry ?= {
+			set_bar_progress = { value = 40 name = bg_tibet_central_authority_bar }
+			set_bar_progress = { value = 60 name = bg_tibet_local_power_bar }
+			set_bar_progress = { value = 50 name = bg_tibet_local_favor_bar }
+		}
 	}
 
 	# 卡片顶部：现任西藏地方长官角色。

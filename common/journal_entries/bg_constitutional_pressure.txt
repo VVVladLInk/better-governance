@@ -16,19 +16,25 @@ je_bg_constitutional_pressure = {
 	# 缺少 is_shown_when_inactive 会导致日志既不激活、也不出现在「潜在日志」列表。
 	# 这里放宽到「所有正常国家」，未研究民主科技前显示为潜在日志。
 	is_shown_when_inactive = {
+		bg_mod_systems_active_trigger = yes
 		NOT = { has_variable = bg_cp_crisis_fired }
 		NOT = { has_variable = bg_civil_war_country }
 	}
 
 	possible = {
+		bg_mod_systems_active_trigger = yes
 		has_technology_researched = democracy
 		# 危机一旦爆发即由「宪政危机」日志接管；清掉该变量可让压力重新累积。
 		NOT = { has_variable = bg_cp_crisis_fired }
-		# 内战诞生的新国家无宪法，永不触发社会压力。
+		# 内战期间不触发社会压力；内战结束后由 end 钩子解除该标记。
 		NOT = { has_variable = bg_civil_war_country }
 	}
 
 	scripted_progress_bar = bg_constitutional_pressure_bar
+
+	# 危机爆发写入 bg_cp_crisis_fired 后 possible 变假，需允许已激活日志退回未激活，
+	# 否则「社会压力」会与「政治危机」同时激活并继续月度脉冲。
+	can_deactivate = yes
 
 	# 动态状态：按国家宪法变量显示该国宪法承认/限制的法律；无宪法则提示尚未走向宪政。
 	# root = 拥有国；first_valid 取第一条满足的 triggered_desc。
@@ -105,6 +111,10 @@ je_bg_constitutional_pressure = {
 
 		# 初始化压力快照，供 scaling_modifiers_while_active 使用（避免变量缺失）。
 		set_variable = { name = bg_cp_pressure_value value = 0 }
+		# 日志停用再激活时实例可能保留旧进度，每次激活都从零开始。
+		scope:journal_entry ?= {
+			set_bar_progress = { value = 0 name = bg_constitutional_pressure_bar }
+		}
 
 		# 不在此处立宪：无宪法国家同样运行压力日志（状态显示「尚未走向宪政」），
 		# 宪法仅由史实预置（bg_initialize_world_on_action）或后续危机内容/其他立宪条件授予。
@@ -155,15 +165,20 @@ je_bg_constitutional_crisis = {
 	# 同上：缺少 is_shown_when_inactive 时日志不会自动激活。
 	# 仅在危机标记写入后可见并激活，平时不进入潜在列表。
 	is_shown_when_inactive = {
+		bg_mod_systems_active_trigger = yes
 		has_variable = bg_cp_crisis_fired
 		NOT = { has_variable = bg_civil_war_country }
 	}
 
 	possible = {
+		bg_mod_systems_active_trigger = yes
 		has_variable = bg_cp_crisis_fired
-		# 内战诞生的新国家永不触发政治危机。
+		# 内战期间不触发政治危机；内战结束后由 end 钩子解除该标记。
 		NOT = { has_variable = bg_civil_war_country }
 	}
+
+	# 无政府清理掉危机标记后允许日志退回未激活状态。
+	can_deactivate = yes
 
 	# 危机开始时把「改革热情」初始化为爆发瞬间的社会压力。
 	# 压力值由社会压力日志每月写入 bg_cp_pressure_value。
@@ -184,8 +199,12 @@ je_bg_constitutional_crisis = {
 
 	# 与「社会压力」同一套状态描述：危机中同样显示宪法承认的政体 / 尚未立宪。
 	status_desc = {
-		# 第 1 行：宪政总起（含治理原则及其现行法律）或非宪政。
+		# 第 1 行：政治危机期间宪法保护已整体失效（修宪窗口），不再显示“无法改革”。
 		first_valid = {
+			triggered_desc = {
+				desc = bg_const_status_head_crisis
+				trigger = { has_variable = bg_cp_crisis_fired }
+			}
 			triggered_desc = {
 				desc = bg_const_status_head
 				trigger = { has_variable = bg_constitution }
